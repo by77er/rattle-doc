@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>h2_core::stream — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="connection.html">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html">hpack::table</a>
+<a href="hpack.text.html">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html" aria-current="page">stream</a>
+<a href="streams.html">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>h2_core::stream</code></h1>
+<p>One stream: its state, its windows, and how much of the body is still to come.</p>
+<p><span class="label">All 7 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Constants and statics</h2>
+<div class="item" id="START"><pre><code>pub const <a href="stream.html#START">START</a>: u32 = 65_535</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L13">source</a><p>How much of a message&#39;s body this side takes before the program has consumed any of it.</p>
+</div>
+<h2>Types</h2>
+<div class="item" id="Credit"><pre><code>pub struct <a href="stream.html#Credit">Credit</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L17">source</a><p>What a peer may still send, which this side gives back in larger pieces.</p>
+<p class="part">Always true of every <code>Credit</code></p><pre><code>small: left + owed ≤ most</code></pre></div>
+<div class="item" id="Credit.new"><span class="label">Proved</span><pre><code>pub const fn new(most: u32) -&gt; <a href="stream.html#Credit">Credit</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L27">source</a><p class="part">You must ensure</p><pre><code>most ≤ 2147483647</code></pre><p class="part">You get</p><pre><code>(result.left ≡ most) × (result.owed ≡ 0) × (result.most ≡ most)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Credit.take"><span class="label">Proved</span><pre><code>pub fn take(&amp;mut self, count: u32) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L35">source</a><p>Bytes from the peer. It is false if the peer may not send as many.</p>
+<p class="part">You get</p><pre><code>elim result [
+    | true ↦ (self.new.left + count ≡ self.old.left) × (self.new.owed ≡ self.old.owed)
+    | false ↦ (self.new.left ≡ self.old.left) × (self.new.owed ≡ self.old.owed) × (self.old.left &lt; count)
+]
+most: self.new.most ≡ self.old.most</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Credit.consume"><span class="label">Proved</span><pre><code>pub fn consume(&amp;mut self, count: usize) -&gt; u32</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L52">source</a><p>Bytes that the program has consumed. It gives what a WINDOW_UPDATE frame should say now, or 0.</p>
+<p class="part">You get</p><pre><code><a href="#Credit.consume~d-Connections-held">held</a> self.new ≡ <a href="#Credit.consume~d-Connections-held">held</a> self.old - count
+most: self.new.most ≡ self.old.most
+by: result ≤ self.new.left</code></pre><details id="Credit.consume~d-Connections-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : Credit → ℕ
+held credit = credit.most - (credit.left + credit.owed)</code></pre><p>How much of the bodies the program holds, or hasn&#39;t said that it has consumed.</p>
+<p class="small">In <a href="specs.html#d-Connections-held">specs/Connections.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Part"><pre><code>pub enum <a href="stream.html#Part">Part</a> {
+    /// The response.
+    Head,
+    /// The response to a HEAD request, which has no body, whatever length it gives.
+    HeadOnly,
+    /// The body, and then trailers.
+    Body,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L72">source</a><p>What this side waits for from the peer.</p>
+</div>
+<div class="item" id="Stream"><pre><code>pub struct <a href="stream.html#Stream">Stream</a> {
+    pub id: u32,
+    pub phase: <a href="phase.html#Phase">Phase</a>,
+    pub window: <a href="flow.html#Window">Window</a>,
+    pub credit: <a href="stream.html#Credit">Credit</a>,
+    pub missing: Option&lt;u64&gt;,
+    pub part: <a href="stream.html#Part">Part</a>,
+    pub owes: bool,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L82">source</a></div>
+<div class="item" id="Stream.take_data"><span class="label">Proved</span><pre><code>pub fn take_data(&amp;mut self, whole: u32, count: usize, ends: bool) -&gt; Result&lt;(), <a href="fault.html#Fault">Fault</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L116">source</a><p>A DATA frame from the peer. <code>whole</code> is its length with the padding.</p>
+<p class="part">You get</p><pre><code><a href="#Stream.take_data~d-Streams-TookFrame">TookFrame</a> (<span class="from" title="from Rattle.h2_core.types">Content</span> ends) result self.old self.new × (self.new.owes ≡ self.old.owes)
+part: result ≡ Ok tt → (self.old.part ≡ <span class="from" title="from Rattle.h2_core.types">Body</span>) × (self.new.part ≡ <span class="from" title="from Rattle.h2_core.types">Body</span>)
+counts: result ≡ Ok tt → <a href="#Stream.take_data~d-Streams-Counted">Counted</a> count ends self.old.missing self.new.missing</code></pre><details id="Stream.take_data~d-Streams-TookFrame"><summary>Definition used: TookFrame</summary><pre><code>abbrev pub TookFrame : Act → Result ⊤ Fault → (old new : Stream) → Type 0
+TookFrame act result old new =
+    (new.id ≡ old.id) × (new.window ≡ old.window)
+    × elim (after_receiving old.phase act old.id) [
+        | Err fault ↦ result ≡ Err fault
+        | Ok phase ↦ result ≡ Ok tt → new.phase ≡ phase
+      ]</code></pre><p>A stream after a frame from the client: the error is the RFC&#39;s if the state doesn&#39;t allow the frame.</p>
+<p class="small">In <a href="specs.html#d-Streams-TookFrame">specs/Streams.antt</a>.</p></details><details id="Stream.take_data~d-Streams-Counted"><summary>Definition used: Counted</summary><pre><code>abbrev pub Counted : (count : ℕ) → (ends : Bool) → (before after : Option ℕ) → Type 0
+Counted count ends None after = after ≡ None
+Counted count ends (Some left) after = (count ≤ left) × (after ≡ Some (left - count)) × (ends ≡ true → left ≡ count)</code></pre><p>So many bytes more have come. No more than were missing, and all of them if it <code>ends</code>.</p>
+<p class="small">In <a href="specs.html#d-Streams-Counted">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Stream.take_interim"><span class="label">Proved</span><pre><code>pub fn take_interim(&amp;mut self, ends: bool) -&gt; Result&lt;(), <a href="fault.html#Fault">Fault</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L135">source</a><p>A response that comes before the real one. It can&#39;t be the last (8.1).</p>
+<p class="part">You get</p><pre><code><a href="#Stream.take_interim~d-Streams-TookFrame">TookFrame</a> (<span class="from" title="from Rattle.h2_core.types">Fields</span> false) result self.old self.new × (result ≡ Ok tt → ends ≡ false)
+part: (self.new.owes ≡ self.old.owes) × (self.new.part ≡ self.old.part) × (self.new.missing ≡ self.old.missing)</code></pre><details id="Stream.take_interim~d-Streams-TookFrame"><summary>Definition used: TookFrame</summary><pre><code>abbrev pub TookFrame : Act → Result ⊤ Fault → (old new : Stream) → Type 0
+TookFrame act result old new =
+    (new.id ≡ old.id) × (new.window ≡ old.window)
+    × elim (after_receiving old.phase act old.id) [
+        | Err fault ↦ result ≡ Err fault
+        | Ok phase ↦ result ≡ Ok tt → new.phase ≡ phase
+      ]</code></pre><p>A stream after a frame from the client: the error is the RFC&#39;s if the state doesn&#39;t allow the frame.</p>
+<p class="small">In <a href="specs.html#d-Streams-TookFrame">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Stream.take_response"><span class="label">Proved</span><pre><code>pub fn take_response(&amp;mut self, status: <a href="message.html#Status">Status</a>, ends: bool) -&gt; Result&lt;(), <a href="fault.html#Fault">Fault</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L144">source</a><p>The response&#39;s first fields.</p>
+<p class="part">You get</p><pre><code><a href="#Stream.take_response~d-Streams-TookFrame">TookFrame</a> (<span class="from" title="from Rattle.h2_core.types">Fields</span> ends) result self.old self.new × (self.new.owes ≡ self.old.owes)
+part: result ≡ Ok tt → self.new.part ≡ <span class="from" title="from Rattle.h2_core.types">Body</span>
+counts: result ≡ Ok tt → <a href="#Stream.take_response~d-Streams-Counted">Counted</a> 0 ends (<a href="#Stream.take_response~d-Streams-length_due">length_due</a> self.old.part status) self.new.missing</code></pre><details id="Stream.take_response~d-Streams-TookFrame"><summary>Definition used: TookFrame</summary><pre><code>abbrev pub TookFrame : Act → Result ⊤ Fault → (old new : Stream) → Type 0
+TookFrame act result old new =
+    (new.id ≡ old.id) × (new.window ≡ old.window)
+    × elim (after_receiving old.phase act old.id) [
+        | Err fault ↦ result ≡ Err fault
+        | Ok phase ↦ result ≡ Ok tt → new.phase ≡ phase
+      ]</code></pre><p>A stream after a frame from the client: the error is the RFC&#39;s if the state doesn&#39;t allow the frame.</p>
+<p class="small">In <a href="specs.html#d-Streams-TookFrame">specs/Streams.antt</a>.</p></details><details id="Stream.take_response~d-Streams-Counted"><summary>Definition used: Counted</summary><pre><code>abbrev pub Counted : (count : ℕ) → (ends : Bool) → (before after : Option ℕ) → Type 0
+Counted count ends None after = after ≡ None
+Counted count ends (Some left) after = (count ≤ left) × (after ≡ Some (left - count)) × (ends ≡ true → left ≡ count)</code></pre><p>So many bytes more have come. No more than were missing, and all of them if it <code>ends</code>.</p>
+<p class="small">In <a href="specs.html#d-Streams-Counted">specs/Streams.antt</a>.</p></details><details id="Stream.take_response~d-Streams-length_due"><summary>Definition used: length_due</summary><pre><code>abbrev pub length_due : Part → Status → Option ℕ
+length_due HeadOnly status = Some 0
+length_due Head status = cond status.is_empty (Some 0) status.length
+length_due Body status = cond status.is_empty (Some 0) status.length</code></pre><p>The length of a response&#39;s body. The answer to a HEAD request has none, and nor has a 204 or 304 (RFC 9110, 6.4.1).</p>
+<p class="small">In <a href="specs.html#d-Streams-length_due">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Stream.take_trailers"><span class="label">Proved</span><pre><code>pub fn take_trailers(&amp;mut self, ends: bool) -&gt; Result&lt;(), <a href="fault.html#Fault">Fault</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/stream.rt#L156">source</a><p>Trailers from the peer.</p>
+<p class="part">You get</p><pre><code><a href="#Stream.take_trailers~d-Streams-TookFrame">TookFrame</a> (<span class="from" title="from Rattle.h2_core.types">Fields</span> ends) result self.old self.new × (self.new.owes ≡ self.old.owes) × (result ≡ Ok tt → ends ≡ true)
+part: result ≡ Ok tt → (self.old.part ≡ <span class="from" title="from Rattle.h2_core.types">Body</span>) × (self.new.part ≡ <span class="from" title="from Rattle.h2_core.types">Body</span>)
+counts: result ≡ Ok tt → <a href="#Stream.take_trailers~d-Streams-Counted">Counted</a> 0 true self.old.missing self.new.missing</code></pre><details id="Stream.take_trailers~d-Streams-TookFrame"><summary>Definition used: TookFrame</summary><pre><code>abbrev pub TookFrame : Act → Result ⊤ Fault → (old new : Stream) → Type 0
+TookFrame act result old new =
+    (new.id ≡ old.id) × (new.window ≡ old.window)
+    × elim (after_receiving old.phase act old.id) [
+        | Err fault ↦ result ≡ Err fault
+        | Ok phase ↦ result ≡ Ok tt → new.phase ≡ phase
+      ]</code></pre><p>A stream after a frame from the client: the error is the RFC&#39;s if the state doesn&#39;t allow the frame.</p>
+<p class="small">In <a href="specs.html#d-Streams-TookFrame">specs/Streams.antt</a>.</p></details><details id="Stream.take_trailers~d-Streams-Counted"><summary>Definition used: Counted</summary><pre><code>abbrev pub Counted : (count : ℕ) → (ends : Bool) → (before after : Option ℕ) → Type 0
+Counted count ends None after = after ≡ None
+Counted count ends (Some left) after = (count ≤ left) × (after ≡ Some (left - count)) × (ends ≡ true → left ≡ count)</code></pre><p>So many bytes more have come. No more than were missing, and all of them if it <code>ends</code>.</p>
+<p class="small">In <a href="specs.html#d-Streams-Counted">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

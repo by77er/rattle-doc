@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>Definitions of args</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>args</b></a>
+<span class="small">rattle_args 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="bytes.html" class="private">bytes</a>
+<a href="check.html">check</a>
+<a href="field.html">field</a>
+<a href="message.html" class="private">message</a>
+<a href="names.html">names</a>
+<a href="program.html" class="private">program</a>
+<a href="scan.html">scan</a>
+<a href="shape.html">shape</a>
+<a href="table.html">table</a>
+<a href="value.html">value</a>
+<a href="write.html">write</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Definitions of <code>args</code></h1>
+<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>
+<h2>Rattle.args.specs.Bytes</h2>
+<div class="item" id="d-Bytes-same"><pre><code>unfoldable pub same : List ℕ → List ℕ → Bool
+same [] [] = true
+same (a ∷ one) (b ∷ other) = cond (eqb a b) (same one other) false
+same [] (_ ∷ _) = false
+same (_ ∷ _) [] = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Bytes.antt#L8">source</a></div>
+<div class="item" id="d-Bytes-equals_sign"><pre><code>unfoldable pub equals_sign : List ℕ → ℕ
+equals_sign [] = 0
+equals_sign (a ∷ later) = cond (eqb a b&#39;=&#39;) 0 (suc (equals_sign later))</code></pre><p>Where the first <code>=</code> is, or the length if there is none.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Bytes.antt#L15">source</a></div>
+<div class="item" id="d-Bytes-dashed"><pre><code>abbrev pub dashed : List ℕ → Bool
+dashed (a ∷ _ ∷ _) = eqb a b&#39;-&#39;
+dashed _ = false</code></pre><p>Whether a text starts with a dash and has more after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Bytes.antt#L20">source</a></div>
+<div class="item" id="d-Bytes-is_empty"><pre><code>abbrev pub is_empty : List ℕ → Bool
+is_empty [] = true
+is_empty (_ ∷ _) = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Bytes.antt#L24">source</a></div>
+<h2>Rattle.args.specs.Fields</h2>
+<div class="item" id="d-Fields-Becomes"><pre><code>abbrev pub Becomes : List ℕ → (otherwise : table-Problem) → Result T table-Problem → Type 0
+Becomes text otherwise (Ok value) = reads text (Some value)
+Becomes text otherwise (Err problem) = reads text None × (problem ≡ otherwise)</code></pre><p>What <code>result</code> is, where the value is read from <code>text</code> and <code>otherwise</code> is the error.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L40">source</a></div>
+<div class="item" id="d-Fields-GathersOne"><pre><code>abbrev pub GathersOne : ℕ → Option (List ℕ) → List scan-Given → Result T table-Problem → Type 0
+GathersOne option _ (_ ∷ second ∷ _) result = result ≡ Err (Repeated second.at option)
+GathersOne option _ (only ∷ []) result = Becomes only.value (BadValue only.at option) result
+GathersOne option (Some default) [] result = Becomes default (BadDefault option) result
+GathersOne option None [] result = result ≡ Err (Missing option)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L44">source</a></div>
+<div class="item" id="d-Fields-BecomesSome"><pre><code>abbrev pub BecomesSome : List ℕ → (otherwise : table-Problem) → Result (Option T) table-Problem → Type 0
+BecomesSome text otherwise (Ok (Some value)) = reads text (Some value)
+BecomesSome text otherwise (Ok None) = ⊥
+BecomesSome text otherwise (Err problem) = reads text None × (problem ≡ otherwise)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L50">source</a></div>
+<div class="item" id="d-Fields-GathersMaybe"><pre><code>abbrev pub GathersMaybe : ℕ → Option (List ℕ) → List scan-Given → Result (Option T) table-Problem → Type 0
+GathersMaybe option _ (_ ∷ second ∷ _) result = result ≡ Err (Repeated second.at option)
+GathersMaybe option _ (only ∷ []) result = BecomesSome only.value (BadValue only.at option) result
+GathersMaybe option _ [] result = result ≡ Ok None</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L55">source</a></div>
+<div class="item" id="d-Fields-AllRead"><pre><code>unfoldable pub AllRead : List scan-Given → List T → Type 0
+AllRead [] [] = ⊤
+AllRead (one ∷ given) (value ∷ values) = reads one.value (Some value) × AllRead given values
+AllRead [] (_ ∷ _) = ⊥
+AllRead (_ ∷ _) [] = ⊥</code></pre><p>Each value is read from what was given at its place.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L61">source</a></div>
+<div class="item" id="d-Fields-Reading"><pre><code>abbrev pub Reading : List scan-Given → ℕ → List T → Type 0
+Reading given at values = (rest : List T) → AllRead (drop at given) rest → AllRead given (values ++ rest)</code></pre><p>What is left to read, from the one at <code>at</code> on, is all that <code>values</code> is short of.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L68">source</a></div>
+<div class="item" id="d-Fields-FirstBad"><pre><code>unfoldable pub FirstBad : ℕ → List scan-Given → table-Problem → Type 0
+FirstBad option [] _ = ⊥
+FirstBad option (one ∷ given) problem =
+    (reads one.value None × (problem ≡ BadValue one.at option))
+    ⊎ ((value : T) × reads one.value (Some value) × FirstBad option given problem)</code></pre><p>The first that can&#39;t be read is the error.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L72">source</a></div>
+<div class="item" id="d-Fields-NoneBad"><pre><code>abbrev pub NoneBad : ℕ → List scan-Given → ℕ → Type 0
+NoneBad option given at = (problem : table-Problem) → FirstBad option (drop at given) problem → FirstBad option given problem</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L78">source</a></div>
+<div class="item" id="d-Fields-GathersMany"><pre><code>abbrev pub GathersMany : ℕ → Option (List ℕ) → List scan-Given → Result (List T) table-Problem → Type 0
+GathersMany option _ given (Ok values) = AllRead given values
+GathersMany option _ given (Err problem) = FirstBad option given problem</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L81">source</a></div>
+<div class="item" id="d-Fields-GathersSome"><pre><code>abbrev pub GathersSome : ℕ → Option (List ℕ) → List scan-Given → Result (T × List T) table-Problem → Type 0
+GathersSome option _ [] result = result ≡ Err (Missing option)
+GathersSome option _ (one ∷ given) (Ok (first, rest)) = AllRead (one ∷ given) (first ∷ rest)
+GathersSome option _ (one ∷ given) (Err problem) = FirstBad option (one ∷ given) problem</code></pre><p>As for many, but none is an error.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L86">source</a></div>
+<div class="item" id="d-Fields-ScattersOne"><pre><code>abbrev pub ScattersOne : T → List (List ℕ) → Type 0
+ScattersOne value values = (text : List ℕ) × shows value text × (values ≡ [ text ])</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L92">source</a></div>
+<div class="item" id="d-Fields-ScattersMaybe"><pre><code>abbrev pub ScattersMaybe : Option T → List (List ℕ) → Type 0
+ScattersMaybe (Some value) values = ScattersOne value values
+ScattersMaybe None values = values ≡ []</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L95">source</a></div>
+<div class="item" id="d-Fields-ScattersMany"><pre><code>unfoldable pub ScattersMany : List T → List (List ℕ) → Type 0
+ScattersMany [] [] = ⊤
+ScattersMany (value ∷ values) (text ∷ texts) = shows value text × ScattersMany values texts
+ScattersMany [] (_ ∷ _) = ⊥
+ScattersMany (_ ∷ _) [] = ⊥</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L99">source</a></div>
+<div class="item" id="d-Fields-ScattersSome"><pre><code>abbrev pub ScattersSome : T × List T → List (List ℕ) → Type 0
+ScattersSome (first, rest) values = ScattersMany (first ∷ rest) values</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L105">source</a></div>
+<div class="item" id="d-Fields-IsSound"><pre><code>abbrev pub IsSound : (reads : List ℕ → Option T → Type 0) → Type 0
+IsSound reads = (value : T) (text : List ℕ) (result : Option T) → shows value text → reads text result → result ≡ Some value</code></pre><p>Whatever <code>show</code> writes for a value, <code>read</code> gives that value back.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L109">source</a></div>
+<div class="item" id="d-Fields-Showing"><pre><code>abbrev pub Showing : List T → List T → List (List ℕ) → Type 0
+Showing values left texts = (rest : List (List ℕ)) → ScattersMany left rest → ScattersMany values (texts ++ rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L112">source</a></div>
+<div class="item" id="d-Fields-text_of"><pre><code>abbrev pub text_of : Option (RefValue (List ℕ)) → Option (List ℕ)
+text_of (Some text) = Some text.now
+text_of None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L10">source</a></div>
+<div class="item" id="d-Fields-values_of"><pre><code>abbrev pub values_of : List scan-Given → List (List ℕ)
+values_of given = map (λ it. it.value) given</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L14">source</a></div>
+<div class="item" id="d-Fields-again"><pre><code>abbrev pub again : List scan-Given → Option ℕ
+again (_ ∷ second ∷ _) = Some second.at
+again _ = None</code></pre><p>Where something was given for the second time.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L18">source</a></div>
+<div class="item" id="d-Fields-gathered_flag"><pre><code>abbrev pub gathered_flag : (option : ℕ) → List scan-Given → Result Bool table-Problem
+gathered_flag option (_ ∷ second ∷ _) = Err (Repeated second.at option)
+gathered_flag option (_ ∷ []) = Ok true
+gathered_flag option [] = Ok false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L24">source</a></div>
+<div class="item" id="d-Fields-GathersFlag"><pre><code>abbrev pub GathersFlag : ℕ → Option (List ℕ) → List scan-Given → Result Bool table-Problem → Type 0
+GathersFlag option _ given result = result ≡ gathered_flag option given</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L29">source</a></div>
+<div class="item" id="d-Fields-ScattersFlag"><pre><code>abbrev pub ScattersFlag : Bool → List (List ℕ) → Type 0
+ScattersFlag true values = values ≡ [ [] ]
+ScattersFlag false values = values ≡ []</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L32">source</a></div>
+<div class="item" id="d-Fields-Fits"><pre><code>abbrev pub Fits : table-Takes → List (List ℕ) → Type 0
+Fits Nothing values = (values ≡ []) ⊎ (values ≡ [ [] ])
+Fits One values = (value : List ℕ) × (values ≡ [ value ])
+Fits Maybe values = (values ≡ []) ⊎ ((value : List ℕ) × (values ≡ [ value ]))
+Fits Many values = ⊤
+Fits AtLeastOne values = ⊤</code></pre><p>How many values an option can be written with.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L118">source</a></div>
+<div class="item" id="d-Fields-Back"><pre><code>abbrev pub Back : {Self : Type 0} → table-Takes
+    → (gathers : ℕ → Option (List ℕ) → List scan-Given → Result Self table-Problem → Type 0)
+    → (scatters : Self → List (List ℕ) → Type 0) → (is_sound : Type 0) → Type 0
+Back {Self} takes gathers scatters is_sound =
+    (self : Self) (values : List (List ℕ)) → scatters self values
+    → Fits takes values
+      × (is_sound → (option : ℕ) (default : Option (List ℕ)) (given : List scan-Given) (result : Result Self table-Problem)
+          → values_of given ≡ values → gathers option default given result → result ≡ Ok self)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Fields.antt#L125">source</a></div>
+<h2>Rattle.args.specs.Grammar</h2>
+<div class="item" id="d-Grammar-is_long"><pre><code>abbrev pub is_long : table-Opt → List ℕ → Bool
+is_long option name = cond option.positional false (cond (is_empty option.long.now) false (same option.long.now name))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L17">source</a></div>
+<div class="item" id="d-Grammar-is_short"><pre><code>abbrev pub is_short : table-Opt → ℕ → Bool
+is_short option letter = cond option.positional false (cond (eqb option.short 0) false (eqb option.short letter))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L20">source</a></div>
+<div class="item" id="d-Grammar-find_long"><pre><code>unfoldable pub find_long : List table-Opt → (name : List ℕ) → (at : ℕ) → Option ℕ
+find_long [] _ _ = None
+find_long (option ∷ later) name at = cond (is_long option name) (Some at) (find_long later name (suc at))</code></pre><p>The first option with this name, where the options are counted from <code>at</code> on.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L24">source</a></div>
+<div class="item" id="d-Grammar-find_short"><pre><code>unfoldable pub find_short : List table-Opt → (letter : ℕ) → (at : ℕ) → Option ℕ
+find_short [] _ _ = None
+find_short (option ∷ later) letter at = cond (is_short option letter) (Some at) (find_short later letter (suc at))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L28">source</a></div>
+<div class="item" id="d-Grammar-find_slot"><pre><code>unfoldable pub find_slot : List table-Opt → (slot : ℕ) → (at : ℕ) → Option ℕ
+find_slot [] _ _ = None
+find_slot (option ∷ later) slot at =
+    cond option.positional
+      (elim slot [ zero ↦ Some at | suc fewer ↦ find_slot later fewer (suc at) ])
+      (find_slot later slot (suc at))</code></pre><p>The positional argument that has <code>slot</code> others before it.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L33">source</a></div>
+<div class="item" id="d-Grammar-find_command"><pre><code>unfoldable pub find_command : List table-Named → (name : List ℕ) → (at : ℕ) → Option ℕ
+find_command [] _ _ = None
+find_command (command ∷ later) name at = cond (same command.name.now name) (Some at) (find_command later name (suc at))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L40">source</a></div>
+<div class="item" id="d-Grammar-meaning_of"><pre><code>abbrev pub meaning_of : Option ℕ → scan-Meaning
+meaning_of (Some option) = Names option
+meaning_of None = Nobody</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L44">source</a></div>
+<div class="item" id="d-Grammar-has_version"><pre><code>abbrev pub has_version : table-Table → Bool
+has_version table = ltb 0 (length table.version.now)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L48">source</a></div>
+<div class="item" id="d-Grammar-long_meaning"><pre><code>abbrev pub long_meaning : table-Table → List ℕ → scan-Meaning
+long_meaning table name =
+    cond (same name [ b&#39;h&#39;, b&#39;e&#39;, b&#39;l&#39;, b&#39;p&#39; ]) (Asks Help)
+      (cond (cond (has_version table) (same name [ b&#39;v&#39;, b&#39;e&#39;, b&#39;r&#39;, b&#39;s&#39;, b&#39;i&#39;, b&#39;o&#39;, b&#39;n&#39; ]) false) (Asks Version)
+        (meaning_of (find_long table.options.now name 0)))</code></pre><p>What <code>--name</code> stands for.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L52">source</a></div>
+<div class="item" id="d-Grammar-short_meaning"><pre><code>abbrev pub short_meaning : table-Table → ℕ → scan-Meaning
+short_meaning table letter =
+    cond (eqb letter b&#39;h&#39;) (Asks Help)
+      (cond (cond (has_version table) (eqb letter b&#39;V&#39;) false) (Asks Version)
+        (meaning_of (find_short table.options.now letter 0)))</code></pre><p>What <code>-n</code> stands for.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L59">source</a></div>
+<div class="item" id="d-Grammar-takes_nothing"><pre><code>abbrev pub takes_nothing : Option table-Opt → Bool
+takes_nothing (Some option) = elim option.takes [ Nothing ↦ true | _ ↦ false ]
+takes_nothing None = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L65">source</a></div>
+<div class="item" id="d-Grammar-takes_many"><pre><code>abbrev pub takes_many : Option table-Opt → Bool
+takes_many (Some option) = elim option.takes [ Many ↦ true | AtLeastOne ↦ true | _ ↦ false ]
+takes_many None = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L69">source</a></div>
+<div class="item" id="d-Grammar-is_flag"><pre><code>abbrev pub is_flag : List table-Opt → ℕ → Bool
+is_flag options option = takes_nothing (get_elem? options option)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L73">source</a></div>
+<div class="item" id="d-Grammar-is_many"><pre><code>abbrev pub is_many : List table-Opt → ℕ → Bool
+is_many options option = takes_many (get_elem? options option)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L76">source</a></div>
+<div class="item" id="d-Grammar-given"><pre><code>abbrev pub given : (option at : ℕ) → List ℕ → scan-Given
+given option at value = record { option = option; at = at; value = value }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L81">source</a></div>
+<div class="item" id="d-Grammar-long"><pre><code>abbrev pub long : table-Table → (slot at : ℕ) → List ℕ → scan-Step
+long table slot at text =
+    let has_value = ltb (equals_sign text) (length text) in
+    elim (long_meaning table (take (equals_sign text) text)) [
+      | Asks problem ↦ Fail problem
+      | Nobody ↦ Fail (UnknownOption at)
+      | Names option ↦
+          cond (is_flag table.options.now option)
+            (cond has_value (Fail (UnwantedValue at option)) (On [ given option at [] ] Open slot))
+            (cond has_value (On [ given option at (drop (equals_sign text + 1) text) ] Open slot) (On [] (Wants option at) slot))
+    ]</code></pre><p><code>--name</code> or <code>--name=value</code>, without the dashes.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L85">source</a></div>
+<div class="item" id="d-Grammar-attached"><pre><code>abbrev pub attached : (before : List scan-Given) → (option slot at : ℕ) → List ℕ → scan-Step
+attached before option slot at [] = On before (Wants option at) slot
+attached before option slot at (letter ∷ later) =
+    On (before ++ [ given option at (cond (eqb letter b&#39;=&#39;) later (letter ∷ later)) ]) Open slot</code></pre><p>An option of one letter, and what comes right after it: <code>-n</code>, <code>-nvalue</code> or <code>-n=value</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L98">source</a></div>
+<div class="item" id="d-Grammar-letters"><pre><code>unfoldable pub letters : table-Table → (slot at : ℕ) → (before : List scan-Given) → List ℕ → scan-Step
+letters table slot at before [] = On before Open slot
+letters table slot at before (letter ∷ later) =
+    elim (short_meaning table letter) [
+      | Asks problem ↦ Fail problem
+      | Nobody ↦ Fail (UnknownLetter at letter)
+      | Names option ↦
+          cond (is_flag table.options.now option)
+            (letters table slot at (before ++ [ given option at [] ]) later)
+            (attached before option slot at later)
+    ]</code></pre><p><code>-abc</code>, without the dash: flags, and then maybe an option.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L104">source</a></div>
+<div class="item" id="d-Grammar-word"><pre><code>abbrev pub word : table-Table → scan-Mode → (slot at : ℕ) → List ℕ → scan-Step
+word table mode slot at text =
+    elim (find_slot table.options.now slot 0) [
+      | None ↦ Fail (Unexpected at)
+      | Some option ↦ On [ given option at text ] mode (cond (is_many table.options.now option) slot (slot + 1))
+    ]</code></pre><p>A positional argument. The last one may take any number.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L117">source</a></div>
+<div class="item" id="d-Grammar-bare"><pre><code>abbrev pub bare : table-Table → (slot at : ℕ) → List ℕ → scan-Step
+bare table slot at text =
+    cond (eqb (length table.commands.now) 0) (word table Open slot at text)
+      (elim (find_command table.commands.now text 0) [
+        | Some command ↦ Enter command
+        | None ↦ Fail (UnknownCommand at)
+      ])</code></pre><p>With subcommands there are no positional arguments.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L125">source</a></div>
+<div class="item" id="d-Grammar-open_step"><pre><code>abbrev pub open_step : table-Table → (slot at : ℕ) → List ℕ → scan-Step
+open_step table slot at (a ∷ b ∷ later) =
+    cond (eqb a b&#39;-&#39;)
+      (cond (eqb b b&#39;-&#39;)
+        (elim later [ [] ↦ On [] Words slot | c ∷ others ↦ long table slot at (c ∷ others) ])
+        (letters table slot at [] (b ∷ later)))
+      (bare table slot at (a ∷ b ∷ later))
+open_step table slot at text = bare table slot at text</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L133">source</a></div>
+<div class="item" id="d-Grammar-step"><pre><code>unfoldable pub step : table-Table → scan-Mode → (slot at : ℕ) → List ℕ → scan-Step
+step table Words slot at text = word table Words slot at text
+step table (Wants option asked) slot at text =
+    cond (dashed text) (Fail (MissingValue asked option)) (On [ given option at text ] Open slot)
+step table Open slot at text = open_step table slot at text</code></pre><p>What the argument <code>text</code>, the <code>at</code>th, leads to.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L143">source</a></div>
+<div class="item" id="d-Grammar-finish"><pre><code>abbrev pub finish : scan-Mode → List scan-Given → Result scan-Line table-Problem
+finish (Wants option asked) _ = Err (MissingValue asked option)
+finish _ before = Ok (record { given = before; command = None })</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L151">source</a></div>
+<div class="item" id="d-Grammar-scan"><pre><code>unfoldable pub scan : table-Table → scan-Mode → (slot at : ℕ) → (before : List scan-Given) → List (List ℕ)
+    → Result scan-Line table-Problem
+scan table mode slot at before [] = finish mode before
+scan table mode slot at before (text ∷ later) =
+    elim (step table mode slot at text) [
+      | Fail problem ↦ Err problem
+      | Enter command ↦ Ok (record { given = before; command = Some (command, at) })
+      | On more next after ↦ scan table next after (at + 1) (before ++ more) later
+    ]</code></pre><p><code>before</code> is what earlier arguments gave, and the first of these arguments is the <code>at</code>th.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Grammar.antt#L156">source</a></div>
+<h2>Rattle.args.specs.Lib</h2>
+<div class="item" id="d-Lib-from"><pre><code>pub from Bytes use dashed, equals_sign, same</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lib.antt#L10">source</a></div>
+<h2>Rattle.args.specs.Lines</h2>
+<div class="item" id="d-Lines-Letters"><pre><code>pub data Letters (table : table-Table) (at : ℕ) : List ℕ → List scan-Given → scan-Mode → Type 0 where
+  no_more : Letters table at [] [] Open
+  -- A flag, and then more letters.
+  a_flag : (letter option : ℕ) (later : List ℕ) (gives : List scan-Given) (next : scan-Mode)
+      → short_meaning table letter ≡ Names option → is_flag table.options.now option ≡ true → Letters table at later gives next
+      → Letters table at (letter ∷ later) (given option at [] ∷ gives) next
+  -- An option whose value is the next argument.
+  its_value_next : (letter option : ℕ) → short_meaning table letter ≡ Names option → is_flag table.options.now option ≡ false
+      → Letters table at [ letter ] [] (Wants option at)
+  -- `=` and the value.
+  its_value : (letter option : ℕ) (value : List ℕ) → short_meaning table letter ≡ Names option
+      → is_flag table.options.now option ≡ false → Letters table at (letter ∷ b&#39;=&#39; ∷ value) [ given option at value ] Open
+  -- The value at once.
+  its_value_at_once : (letter option first : ℕ) (value : List ℕ) → short_meaning table letter ≡ Names option
+      → is_flag table.options.now option ≡ false → eqb first b&#39;=&#39; ≡ false
+      → Letters table at (letter ∷ first ∷ value) [ given option at (first ∷ value) ] Open</code></pre><p>The letters after a single <code>-</code>: <code>Letters table at text gives next</code> is that <code>text</code>, in the <code>at</code>th argument, gives this, and that <code>next</code> is what may follow the argument.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L20">source</a></div>
+<div class="item" id="d-Lines-Argument"><pre><code>pub data Argument (table : table-Table) (slot at : ℕ) : List ℕ → List scan-Given → scan-Mode → ℕ → Type 0 where
+  -- `--name`, a flag.
+  flag : (name : List ℕ) (option : ℕ) → equals_sign name ≡ length name → long_meaning table name ≡ Names option
+      → is_flag table.options.now option ≡ true → Argument table slot at (b&#39;-&#39; ∷ b&#39;-&#39; ∷ name) [ given option at [] ] Open slot
+  -- `--name=value`.
+  with_value : (name value : List ℕ) (option : ℕ) → equals_sign name ≡ length name → long_meaning table name ≡ Names option
+      → is_flag table.options.now option ≡ false
+      → Argument table slot at (b&#39;-&#39; ∷ b&#39;-&#39; ∷ name ++ b&#39;=&#39; ∷ value) [ given option at value ] Open slot
+  -- `--name`, whose value is the next argument.
+  value_next : (name : List ℕ) (option : ℕ) → equals_sign name ≡ length name → long_meaning table name ≡ Names option
+      → is_flag table.options.now option ≡ false → Argument table slot at (b&#39;-&#39; ∷ b&#39;-&#39; ∷ name) [] (Wants option at) slot
+  -- `-abc`.
+  letters : (first : ℕ) (text : List ℕ) (gives : List scan-Given) (next : scan-Mode) → eqb first b&#39;-&#39; ≡ false
+      → Letters table at (first ∷ text) gives next → Argument table slot at (b&#39;-&#39; ∷ first ∷ text) gives next slot
+  -- `--`, after which all are positional.
+  mark : Argument table slot at [ b&#39;-&#39;, b&#39;-&#39; ] [] Words slot
+  -- A positional argument. The last may take any number.
+  word : (text : List ℕ) (option : ℕ) → dashed text ≡ false → length table.commands.now ≡ 0
+      → find_slot table.options.now slot 0 ≡ Some option
+      → Argument table slot at text [ given option at text ] Open (cond (is_many table.options.now option) slot (slot + 1))</code></pre><p><code>Argument table slot at text gives next after</code> is that the <code>at</code>th argument may be <code>text</code> where any argument may come, that it gives this, and what may follow it. <code>slot</code> positional arguments have been filled before it, and <code>after</code> after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L39">source</a></div>
+<div class="item" id="d-Lines-Line"><pre><code>pub data Line (table : table-Table) : scan-Mode → (slot at : ℕ) → List (List ℕ) → List scan-Given → Option (ℕ × ℕ) → Type 0 where
+  ends : (slot at : ℕ) → Line table Open slot at [] [] None
+  words_end : (slot at : ℕ) → Line table Words slot at [] [] None
+  argument : (slot at after : ℕ) (text : List ℕ) (later : List (List ℕ)) (gives more : List scan-Given) (next : scan-Mode)
+      (command : Option (ℕ × ℕ)) → Argument table slot at text gives next after → Line table next after (at + 1) later more command
+      → Line table Open slot at (text ∷ later) (gives ++ more) command
+  -- The value that an option waits for. It can&#39;t look like an option.
+  value : (slot at option asked : ℕ) (text : List ℕ) (later : List (List ℕ)) (more : List scan-Given)
+      (command : Option (ℕ × ℕ)) → dashed text ≡ false → Line table Open slot (at + 1) later more command
+      → Line table (Wants option asked) slot at (text ∷ later) (given option at text ∷ more) command
+  -- A positional argument after `--`.
+  after_mark : (slot at option : ℕ) (text : List ℕ) (later : List (List ℕ)) (more : List scan-Given)
+      (command : Option (ℕ × ℕ)) → find_slot table.options.now slot 0 ≡ Some option
+      → Line table Words (cond (is_many table.options.now option) slot (slot + 1)) (at + 1) later more command
+      → Line table Words slot at (text ∷ later) (given option at text ∷ more) command
+  -- A subcommand. All that follows is its own.
+  subcommand : (slot at command : ℕ) (text : List ℕ) (own : List (List ℕ)) → dashed text ≡ false
+      → 0 &lt; length table.commands.now → find_command table.commands.now text 0 ≡ Some command
+      → Line table Open slot at (text ∷ own) [] (Some (command, at))</code></pre><p><code>Line table mode slot at args gives command</code> is that <code>args</code>, the first of which is the <code>at</code>th, may follow where <code>mode</code> is what may come next, and that they give this, and this subcommand, with its place.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L64">source</a></div>
+<div class="item" id="d-Lines-AnyOf"><pre><code>unfoldable pub AnyOf : (scan-Given → Type 0) → List scan-Given → Type 0
+AnyOf holds [] = ⊥
+AnyOf holds (one ∷ later) = holds one ⊎ AnyOf holds later</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L86">source</a></div>
+<div class="item" id="d-Lines-AllOf"><pre><code>unfoldable pub AllOf : (scan-Given → Type 0) → List scan-Given → Type 0
+AllOf holds [] = ⊤
+AllOf holds (one ∷ later) = holds one × AllOf holds later</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L90">source</a></div>
+<div class="item" id="d-Lines-IsUsed"><pre><code>abbrev pub IsUsed : List scan-Given → Option (ℕ × ℕ) → (at : ℕ) → (text : List ℕ) → Type 0
+IsUsed gives command at text =
+    AnyOf (λ one. one.at ≡ at) gives
+      ⊎ (AnyOf (λ one. one.at ≡ at + 1) gives
+        ⊎ ((text ≡ [ b&#39;-&#39;, b&#39;-&#39; ]) ⊎ ((found place : ℕ) × (command ≡ Some (found, place)) × (place ≤ at))))</code></pre><p>What became of the <code>at</code>th argument: something was given in it, or its option has its value in the next one, or it is the mark <code>--</code>, or it is the subcommand or belongs to that.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L96">source</a></div>
+<div class="item" id="d-Lines-AllUsed"><pre><code>abbrev pub AllUsed : (from : ℕ) → List (List ℕ) → List scan-Given → Option (ℕ × ℕ) → Type 0
+AllUsed from args gives command = (n : ℕ) (text : List ℕ) → get_elem? args n ≡ Some text → IsUsed gives command (from + n) text</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L102">source</a></div>
+<div class="item" id="d-Lines-IsIn"><pre><code>abbrev pub IsIn : (from to : ℕ) → ℕ → Type 0
+IsIn from to at = (from ≤ at) × (at &lt; to)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L107">source</a></div>
+<div class="item" id="d-Lines-PointsInside"><pre><code>abbrev pub PointsInside : (from to : ℕ) → table-Problem → Type 0
+PointsInside from to (UnknownOption at) = IsIn from to at
+PointsInside from to (UnknownLetter at _) = IsIn from to at
+PointsInside from to (UnwantedValue at _) = IsIn from to at
+PointsInside from to (MissingValue at _) = IsIn from to at
+PointsInside from to (Unexpected at) = IsIn from to at
+PointsInside from to (UnknownCommand at) = IsIn from to at
+PointsInside from to (Repeated at _) = IsIn from to at
+PointsInside from to (BadValue at _) = IsIn from to at
+PointsInside _ _ _ = ⊤</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Lines.antt#L110">source</a></div>
+<h2>Rattle.args.specs.Shapes</h2>
+<div class="item" id="d-Shapes-PairGathers"><pre><code>abbrev pub PairGathers :
+    (ℕ → Option (List ℕ) → List scan-Given → Result F table-Problem → Type 0)
+    → (ℕ → shape-Level → Result R shape-Stop → Type 0) → ℕ → shape-Level → Result (F × R) shape-Stop → Type 0
+PairGathers gathers later option level result =
+    cond (ltb option (length level.table.options.now))
+      ((first : Result F table-Problem)
+        × gathers option (text_of (default_of level.table.options.now option)) (pick option level.line.given) first
+        × elim first [
+            | Err problem ↦ result ≡ Err (stop problem level.table)
+            | Ok it ↦ (rest : Result R shape-Stop) × later (option + 1) level rest
+                × (result ≡ elim rest [ Ok others ↦ Ok (it, others) | Err problem ↦ Err problem ])
+          ])
+      (result ≡ Err (stop BadTable level.table))</code></pre><p>The first field gets what was given for its option, and the others are read after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L61">source</a></div>
+<div class="item" id="d-Shapes-PairScatters"><pre><code>abbrev pub PairScatters : (F → List (List ℕ) → Type 0) → (table-Table → R → write-Parts → Type 0)
+    → table-Table → F × R → write-Parts → Type 0
+PairScatters scatters later table it parts =
+    (values : List (List ℕ)) × (rest : write-Parts) × scatters it.0 values × later table it.1 rest
+      × (parts ≡ record { values = values ∷ rest.values; command = rest.command })</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L75">source</a></div>
+<div class="item" id="d-Shapes-ReadsCommand"><pre><code>abbrev pub ReadsCommand : shape-Level → (command at : ℕ) → Result Self shape-Stop → Type 0
+ReadsCommand level command at result =
+    cond (ltb at (length level.args.now))
+      ((cases : Result Cases shape-Stop) × reads command level.args.now (at + 1) cases × elim cases [
+        | Ok it ↦ (self : Self) × joins it self × (result ≡ Ok self)
+        | Err it ↦ result ≡ Err (record {
+            problem = it.problem; table = it.table; path = it.path ++ found (get_elem? level.table.commands.now command) })
+      ])
+      (result ≡ Err (stop BadTable level.table))</code></pre><p>The subcommand gets every argument after its name. An error there says which subcommand it is in.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L128">source</a></div>
+<div class="item" id="d-Shapes-SubGathers"><pre><code>abbrev pub SubGathers : ℕ → shape-Level → Result Self shape-Stop → Type 0
+SubGathers _ level result =
+    elim level.line.command [
+      | None ↦ result ≡ Err (stop MissingCommand level.table)
+      | Some found ↦ ReadsCommand level found.0 found.1 result
+    ]</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L138">source</a></div>
+<div class="item" id="d-Shapes-MaybeSubGathers"><pre><code>abbrev pub MaybeSubGathers : ℕ → shape-Level → Result (Option Self) shape-Stop → Type 0
+MaybeSubGathers _ level result =
+    elim level.line.command [
+      | None ↦ result ≡ Ok None
+      | Some found ↦ (it : Result Self shape-Stop) × ReadsCommand level found.0 found.1 it
+          × (result ≡ elim it [ Ok self ↦ Ok (Some self) | Err problem ↦ Err problem ])
+    ]</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L145">source</a></div>
+<div class="item" id="d-Shapes-SubScatters"><pre><code>abbrev pub SubScatters : table-Table → Self → write-Parts → Type 0
+SubScatters table self parts =
+    (cases : Cases) × (args : List (List ℕ)) × splits self cases × writes table.commands.now cases args
+      × (parts ≡ record { values = []; command = args })</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L154">source</a></div>
+<div class="item" id="d-Shapes-MaybeSubScatters"><pre><code>abbrev pub MaybeSubScatters : table-Table → Option Self → write-Parts → Type 0
+MaybeSubScatters table (Some self) parts = SubScatters table self parts
+MaybeSubScatters table None parts = parts ≡ no_parts</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L159">source</a></div>
+<div class="item" id="d-Shapes-CaseWrites"><pre><code>abbrev pub CaseWrites : (List (List ℕ) → A → Type 0) → (List table-Named → R → List (List ℕ) → Type 0)
+    → List table-Named → Both → List (List ℕ) → Type 0
+CaseWrites writes later commands self written =
+    ((it : A) × (own : List (List ℕ)) × (self ≡ this it) × writes own it × (written ≡ command_name commands 0 ∷ own))
+    ⊎ ((it : R) × (self ≡ other it) × later (drop 1 commands) it written)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L173">source</a></div>
+<div class="item" id="d-Shapes-CaseReads"><pre><code>abbrev pub CaseReads : (List (List ℕ) → ℕ → Result A shape-Stop → Type 0)
+    → (ℕ → List (List ℕ) → ℕ → Result R shape-Stop → Type 0) → ℕ → List (List ℕ) → ℕ → Result Both shape-Stop → Type 0
+CaseReads reads later case args from result =
+    cond (eqb case 0)
+      ((it : Result A shape-Stop) × reads args from it
+        × (result ≡ elim it [ Ok self ↦ Ok (this self) | Err problem ↦ Err problem ]))
+      ((it : Result R shape-Stop) × later (case - 1) args from it
+        × (result ≡ elim it [ Ok self ↦ Ok (other self) | Err problem ↦ Err problem ]))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L179">source</a></div>
+<div class="item" id="d-Shapes-stop"><pre><code>abbrev pub stop : table-Problem → table-Table → shape-Stop
+stop problem table = record { problem = problem; table = table; path = [] }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L18">source</a></div>
+<div class="item" id="d-Shapes-pick"><pre><code>unfoldable pub pick : (option : ℕ) → List scan-Given → List scan-Given
+pick option [] = []
+pick option (one ∷ later) = cond (eqb one.option option) (one ∷ pick option later) (pick option later)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L23">source</a></div>
+<div class="item" id="d-Shapes-default_in"><pre><code>abbrev pub default_in : Option table-Opt → Option (RefValue (List ℕ))
+default_in (Some option) = option.default
+default_in None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L27">source</a></div>
+<div class="item" id="d-Shapes-default_of"><pre><code>abbrev pub default_of : List table-Opt → ℕ → Option (RefValue (List ℕ))
+default_of options option = default_in (get_elem? options option)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L31">source</a></div>
+<div class="item" id="d-Shapes-alike"><pre><code>abbrev pub alike : table-Takes → table-Takes → Bool
+alike Nothing Nothing = true
+alike One One = true
+alike Maybe Maybe = true
+alike Many Many = true
+alike AtLeastOne AtLeastOne = true
+alike _ _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L34">source</a></div>
+<div class="item" id="d-Shapes-option_takes"><pre><code>abbrev pub option_takes : Option table-Opt → table-Takes → Bool
+option_takes (Some option) takes = alike option.takes takes
+option_takes None _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L42">source</a></div>
+<div class="item" id="d-Shapes-takes_like"><pre><code>abbrev pub takes_like : List table-Opt → ℕ → table-Takes → Bool
+takes_like options option takes = option_takes (get_elem? options option) takes</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L46">source</a></div>
+<div class="item" id="d-Shapes-no_parts"><pre><code>abbrev pub no_parts : write-Parts
+no_parts = record { values = []; command = [] }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L49">source</a></div>
+<div class="item" id="d-Shapes-EndFits"><pre><code>abbrev pub EndFits : ℕ → table-Table → Bool
+EndFits option table = both (eqb option (length table.options.now)) (eqb (length table.commands.now) 0)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L52">source</a></div>
+<div class="item" id="d-Shapes-pair_fits"><pre><code>abbrev pub pair_fits : table-Takes → (ℕ → table-Table → Bool) → ℕ → table-Table → Bool
+pair_fits takes later option table =
+    both (ltb option (length table.options.now)) (both (takes_like table.options.now option takes) (later (option + 1) table))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L55">source</a></div>
+<div class="item" id="d-Shapes-IsSame"><pre><code>abbrev pub IsSame : {Self Parts : Type 0} → (Self → Parts → Type 0) → (Parts → Self → Type 0) → Type 0
+IsSame {Self} {Parts} splits joins = (self : Self) (parts : Parts) (other : Self) → splits self parts → joins parts other → other ≡ self</code></pre><p>What a struct is split into gives that struct back when it is joined.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L84">source</a></div>
+<div class="item" id="d-Shapes-Reads"><pre><code>abbrev pub Reads : {Self Fields : Type 0} → table-Table → (ℕ → table-Table → Bool)
+    → (ℕ → shape-Level → Result Fields shape-Stop → Type 0) → (Fields → Self → Type 0)
+    → List (List ℕ) → ℕ → Result Self shape-Stop → Type 0
+Reads {Self} {Fields} table fits gathers joins args from result =
+    cond (both (is_good table) (fits 0 table))
+      (elim (scan table Open 0 from [] (drop from args)) [
+        | Err problem ↦ result ≡ Err (stop problem table)
+        | Ok line ↦ (fields : Result Fields shape-Stop)
+            × gathers 0 (record { table = table; line = line; args = record { now = args } }) fields
+            × elim fields [
+                | Err problem ↦ result ≡ Err problem
+                | Ok it ↦ (self : Self) × joins it self × (result ≡ Ok self)
+              ]
+      ])
+      (result ≡ Err (stop BadTable table))</code></pre><p>This is the whole meaning of a command line. The table has to make sense and to fit the struct. Then <code>scan</code> reads the arguments from the one at <code>from</code> on, and the fields are made of what it found.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L89">source</a></div>
+<div class="item" id="d-Shapes-Writes"><pre><code>abbrev pub Writes : {Self Fields : Type 0} → table-Table → (table-Table → Fields → write-Parts → Type 0)
+    → (Self → Fields → Type 0) → Self → List (List ℕ) → Type 0
+Writes {Fields} table scatters splits self args =
+    (fields : Fields) × (parts : write-Parts) × splits self fields × scatters table fields parts × (args ≡ written table parts)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L105">source</a></div>
+<div class="item" id="d-Shapes-LevelIsSound"><pre><code>abbrev pub LevelIsSound : {Self Fields : Type 0} → table-Table → (ℕ → table-Table → Bool) → (is_sound : Type 0)
+    → (Self → Fields → Type 0) → (Fields → Self → Type 0) → Type 0
+LevelIsSound table fits is_sound splits joins = (both (is_good table) (fits 0 table) ≡ true) × is_sound × IsSame splits joins</code></pre><p>When whatever is written is read back: the table makes sense and is the struct&#39;s own, and the struct&#39;s parts are sound.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L111">source</a></div>
+<div class="item" id="d-Shapes-sub_fits"><pre><code>abbrev pub sub_fits : (ℕ → Bool) → ℕ → table-Table → Bool
+sub_fits counts option table =
+    both (eqb option (length table.options.now))
+      (both (ltb 0 (length table.commands.now)) (counts (length table.commands.now)))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L117">source</a></div>
+<div class="item" id="d-Shapes-found"><pre><code>abbrev pub found : Option table-Named → List table-Named
+found (Some command) = [ command ]
+found None = []</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L122">source</a></div>
+<div class="item" id="d-Shapes-no_table"><pre><code>abbrev pub no_table : table-Table
+no_table = record {
+  options = record { now = [] }; commands = record { now = [] }; version = record { now = [] }; about = record { now = [] } }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L165">source</a></div>
+<div class="item" id="d-Shapes-one_more"><pre><code>abbrev pub one_more : (ℕ → Bool) → ℕ → Bool
+one_more counts count = both (ltb 0 count) (counts (count - 1))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L169">source</a></div>
+<div class="item" id="d-Shapes-Given"><pre><code>unfoldable pub Given : (option : ℕ) → List scan-Given → List (List (List ℕ)) → Type 0
+Given option given [] = ⊤
+Given option given (values ∷ later) = (values_of (pick option given) ≡ values) × Given (option + 1) given later</code></pre><p>For each option from the one at <code>option</code> on, what was given for it is what it was written with.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L191">source</a></div>
+<div class="item" id="d-Shapes-AllFit"><pre><code>unfoldable pub AllFit : List table-Opt → List (List (List ℕ)) → Type 0
+AllFit [] [] = ⊤
+AllFit (option ∷ later) (values ∷ rest) = Fits option.takes values × AllFit later rest
+AllFit [] (_ ∷ _) = ⊥
+AllFit (_ ∷ _) [] = ⊥</code></pre><p>Each option can be written with as many values as it has.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L196">source</a></div>
+<div class="item" id="d-Shapes-CommandIs"><pre><code>abbrev pub CommandIs : shape-Level → (command : List (List ℕ)) → Type 0
+CommandIs level written =
+    (written ≡ [] → level.line.command ≡ None)
+      × ((command : ℕ) (own : List (List ℕ)) → command &lt; length level.table.commands.now
+          → written ≡ command_name level.table.commands.now command ∷ own
+          → (at : ℕ) × (level.line.command ≡ Some (command, at)) × (at &lt; length level.args.now)
+            × (drop (at + 1) level.args.now ≡ own))</code></pre><p>A line has the subcommand that was written, if any, and its own arguments are the rest of the line.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L203">source</a></div>
+<div class="item" id="d-Shapes-IsCommand"><pre><code>abbrev pub IsCommand : List table-Named → List (List ℕ) → Type 0
+IsCommand commands written =
+    (written ≡ []) ⊎ ((command : ℕ) × (own : List (List ℕ)) × (command &lt; length commands)
+      × (written ≡ command_name commands command ∷ own))</code></pre><p>A subcommand is written as its name and its arguments.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L212">source</a></div>
+<div class="item" id="d-Shapes-PartsBack"><pre><code>abbrev pub PartsBack : {Self : Type 0} → (ℕ → shape-Level → Result Self shape-Stop → Type 0) → (is_sound : Type 0)
+    → Self → table-Table → ℕ → write-Parts → Type 0
+PartsBack {Self} gathers is_sound self table option parts =
+    AllFit (drop option table.options.now) parts.values
+      × IsCommand table.commands.now parts.command
+      × (is_sound → (level : shape-Level) (result : Result Self shape-Stop) → level.table ≡ table
+          → Given option level.line.given parts.values → CommandIs level parts.command
+          → gathers option level result → result ≡ Ok self)</code></pre><p>What fields are written as can be put in a command line. If that gives each option the same again, so do the fields.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L218">source</a></div>
+<div class="item" id="d-Shapes-FieldsBack"><pre><code>abbrev pub FieldsBack : {Self : Type 0} → (ℕ → table-Table → Bool) → (ℕ → shape-Level → Result Self shape-Stop → Type 0)
+    → (table-Table → Self → write-Parts → Type 0) → (is_sound : Type 0) → Type 0
+FieldsBack {Self} fits gathers scatters is_sound =
+    (self : Self) (table : table-Table) (option : ℕ) (parts : write-Parts)
+    → scatters table self parts → fits option table ≡ true → PartsBack gathers is_sound self table option parts</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L227">source</a></div>
+<div class="item" id="d-Shapes-CasesBack"><pre><code>abbrev pub CasesBack : {Self : Type 0} → (ℕ → Bool) → (ℕ → List (List ℕ) → ℕ → Result Self shape-Stop → Type 0)
+    → (List table-Named → Self → List (List ℕ) → Type 0) → (is_sound : Type 0) → Type 0
+CasesBack {Self} counts reads writes is_sound =
+    (self : Self) (commands : List table-Named) (written : List (List ℕ))
+    → writes commands self written → counts (length commands) ≡ true
+    → (command : ℕ) × (own : List (List ℕ)) × (command &lt; length commands)
+      × (written ≡ command_name commands command ∷ own)
+      × (is_sound → (args : List (List ℕ)) (from : ℕ) (result : Result Self shape-Stop)
+          → drop from args ≡ own → reads command args from result → result ≡ Ok self)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Shapes.antt#L233">source</a></div>
+<h2>Rattle.args.specs.Tables</h2>
+<div class="item" id="d-Tables-both"><pre><code>abbrev pub both : Bool → Bool → Bool
+both a b = cond a b false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L11">source</a></div>
+<div class="item" id="d-Tables-either"><pre><code>abbrev pub either : Bool → Bool → Bool
+either a b = cond a true b</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L14">source</a></div>
+<div class="item" id="d-Tables-names"><pre><code>abbrev pub names : scan-Meaning → ℕ → Bool
+names (Names option) expected = eqb option expected
+names _ _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L17">source</a></div>
+<div class="item" id="d-Tables-good_named"><pre><code>abbrev pub good_named : table-Table → (at : ℕ) → table-Opt → Bool
+good_named table at option =
+    both (either (not (is_empty option.long.now)) (not (eqb option.short 0)))
+      (both
+        (either (is_empty option.long.now)
+          (both (eqb (equals_sign option.long.now) (length option.long.now)) (names (long_meaning table option.long.now) at)))
+        (either (eqb option.short 0)
+          (both (not (eqb option.short b&#39;-&#39;))
+            (both (not (eqb option.short b&#39;=&#39;)) (names (short_meaning table option.short) at)))))</code></pre><p>An option has a name, and each of its names can be written and leads back to it. So no two options share one, and none has the name of <code>--help</code> or <code>--version</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L23">source</a></div>
+<div class="item" id="d-Tables-is_some"><pre><code>abbrev pub is_some : {A : Type 0} → Option A → Bool
+is_some (Some _) = true
+is_some None = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L33">source</a></div>
+<div class="item" id="d-Tables-none_later"><pre><code>unfoldable pub none_later : (only_needed : Bool) → List table-Opt → Bool
+none_later only_needed [] = true
+none_later only_needed (option ∷ later) =
+    cond (both option.positional (not (both only_needed (is_some option.default)))) false (none_later only_needed later)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L37">source</a></div>
+<div class="item" id="d-Tables-good_position"><pre><code>abbrev pub good_position : Option table-Opt → List table-Opt → Bool
+good_position (Some option) later =
+    elim option.takes [
+      | Nothing ↦ false
+      | One ↦ either (not (is_some option.default)) (none_later true later)
+      | _ ↦ none_later false later
+    ]
+good_position None _ = false</code></pre><p>Only the last positional argument may be left out or repeated, but any number at the end may have defaults.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L43">source</a></div>
+<div class="item" id="d-Tables-good_place"><pre><code>abbrev pub good_place : List table-Opt → ℕ → Bool
+good_place options at = good_position (get_elem? options at) (drop (at + 1) options)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L52">source</a></div>
+<div class="item" id="d-Tables-good_options"><pre><code>unfoldable pub good_options : table-Table → (at : ℕ) → List table-Opt → Bool
+good_options table at [] = true
+good_options table at (option ∷ later) =
+    cond (cond option.positional (both (eqb (length table.commands.now) 0) (good_position (Some option) later))
+        (good_named table at option))
+      (good_options table (at + 1) later) false</code></pre><p>These options are the table&#39;s, from the one at <code>at</code> on.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L56">source</a></div>
+<div class="item" id="d-Tables-leads"><pre><code>abbrev pub leads : Option ℕ → ℕ → Bool
+leads (Some found) at = eqb found at
+leads None _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L63">source</a></div>
+<div class="item" id="d-Tables-good_commands"><pre><code>unfoldable pub good_commands : (all : List table-Named) → (at : ℕ) → List table-Named → Bool
+good_commands all at [] = true
+good_commands all at (command ∷ later) =
+    cond (both (not (dashed command.name.now)) (leads (find_command all command.name.now 0) at))
+      (good_commands all (at + 1) later) false</code></pre><p>No two subcommands share a name, and none looks like an option.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L68">source</a></div>
+<div class="item" id="d-Tables-good_default"><pre><code>abbrev pub good_default : table-Opt → Bool
+good_default option = either (not (is_some option.default)) (elim option.takes [ One ↦ true | _ ↦ false ])</code></pre><p>Only what takes exactly one value can have a default.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L75">source</a></div>
+<div class="item" id="d-Tables-good_defaults"><pre><code>unfoldable pub good_defaults : List table-Opt → Bool
+good_defaults [] = true
+good_defaults (option ∷ later) = both (good_default option) (good_defaults later)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L78">source</a></div>
+<div class="item" id="d-Tables-is_good"><pre><code>abbrev pub is_good : table-Table → Bool
+is_good table =
+    both (good_options table 0 table.options.now)
+      (both (good_commands table.commands.now 0 table.commands.now) (good_defaults table.options.now))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Tables.antt#L82">source</a></div>
+<h2>Rattle.args.specs.Values</h2>
+<div class="item" id="d-Values-ReadsText"><pre><code>abbrev pub ReadsText : List ℕ → Option (List ℕ) → Type 0
+ReadsText text (Some value) = IsUtf8 text × (value ≡ text)
+ReadsText text None = ¬ (IsUtf8 text)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Values.antt#L9">source</a></div>
+<div class="item" id="d-Values-ShowsText"><pre><code>abbrev pub ShowsText : List ℕ → List ℕ → Type 0
+ShowsText value text = (text ≡ value) × IsUtf8 text</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Values.antt#L13">source</a></div>
+<div class="item" id="d-Values-ReadsNatural"><pre><code>abbrev pub ReadsNatural : (most : ℕ) → List ℕ → Option ℕ → Type 0
+ReadsNatural most text result = (n : ℕ) → result ≡ Some n ↔ (IsUtf8 text × ReadsAs text n × n ≤ most)</code></pre><p>A number of up to <code>most</code>, in digits, maybe after a <code>+</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Values.antt#L17">source</a></div>
+<div class="item" id="d-Values-ShowsNatural"><pre><code>abbrev pub ShowsNatural : (most : ℕ) → ℕ → List ℕ → Type 0
+ShowsNatural most value text = (text ≡ of_natural value) × (value ≤ most)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Values.antt#L20">source</a></div>
+<div class="item" id="d-Values-ReadsInteger"><pre><code>abbrev pub ReadsInteger : (most : ℕ) → List ℕ → Option ℤ → Type 0
+ReadsInteger most text result = (n : ℤ) → result ≡ Some n ↔ (IsUtf8 text × ReadsAsInteger most text n)</code></pre><p>A number from -(most + 1) to <code>most</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Values.antt#L24">source</a></div>
+<div class="item" id="d-Values-ShowsInteger"><pre><code>abbrev pub ShowsInteger : (most : ℕ) → ℤ → List ℕ → Type 0
+ShowsInteger most value text = (text ≡ of_integer value) × (negsuc most ≤ℤ value) × (value ≤ℤ pos most)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Values.antt#L27">source</a></div>
+<h2>Rattle.args.specs.Writing</h2>
+<div class="item" id="d-Writing-named"><pre><code>abbrev pub named : table-Opt → List ℕ
+named option = cond (is_empty option.long.now) [ option.short ] (b&#39;-&#39; ∷ option.long.now)</code></pre><p><code>--name=value</code>, or <code>--name</code> for a flag. An option with only a letter is <code>-n=value</code>, or <code>-n</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L10">source</a></div>
+<div class="item" id="d-Writing-ending"><pre><code>abbrev pub ending : table-Takes → (value : List ℕ) → List ℕ
+ending takes value = elim takes [ Nothing ↦ [] | _ ↦ b&#39;=&#39; ∷ value ]</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L13">source</a></div>
+<div class="item" id="d-Writing-spelled"><pre><code>abbrev pub spelled : table-Opt → (value : List ℕ) → List ℕ
+spelled option value = b&#39;-&#39; ∷ (named option ++ ending option.takes value)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L16">source</a></div>
+<div class="item" id="d-Writing-options_written"><pre><code>unfoldable pub options_written : List table-Opt → List (List (List ℕ)) → List (List ℕ)
+options_written (option ∷ later) (values ∷ rest) =
+    cond option.positional [] (map (spelled option) values) ++ options_written later rest
+options_written [] _ = []
+options_written (_ ∷ _) [] = []</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L19">source</a></div>
+<div class="item" id="d-Writing-words"><pre><code>unfoldable pub words : List table-Opt → List (List (List ℕ)) → List (List ℕ)
+words (option ∷ later) (values ∷ rest) = cond option.positional values [] ++ words later rest
+words [] _ = []
+words (_ ∷ _) [] = []</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L25">source</a></div>
+<div class="item" id="d-Writing-after_mark"><pre><code>abbrev pub after_mark : List (List ℕ) → List (List ℕ)
+after_mark [] = []
+after_mark (word ∷ later) = [ b&#39;-&#39;, b&#39;-&#39; ] ∷ word ∷ later</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L30">source</a></div>
+<div class="item" id="d-Writing-name_of"><pre><code>abbrev pub name_of : Option table-Named → List ℕ
+name_of (Some command) = command.name.now
+name_of None = []</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L34">source</a></div>
+<div class="item" id="d-Writing-command_name"><pre><code>abbrev pub command_name : List table-Named → ℕ → List ℕ
+command_name commands command = name_of (get_elem? commands command)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L38">source</a></div>
+<div class="item" id="d-Writing-written"><pre><code>abbrev pub written : table-Table → write-Parts → List (List ℕ)
+written table parts =
+    options_written table.options.now parts.values
+      ++ (after_mark (words table.options.now parts.values) ++ parts.command)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/specs/Writing.antt#L41">source</a></div>
+<h2>Rattle.args.lemmas.Bytes</h2>
+<div class="item" id="d-Bytes-same-at"><pre><code>pub same-at : (one other : List ℕ) → 0 &lt; length one → 0 &lt; length other
+    → same one other ≡ cond (eqb (get_or one 0 0) (get_or other 0 0)) (same (drop 1 one) (drop 1 other)) false
+unfolding same
+same-at (a ∷ one) (b ∷ other) _ _ = refl
+same-at [] _ some _ = absurd (omega (some))
+same-at (_ ∷ _) [] _ some = absurd (omega (some))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Bytes.antt#L11">source</a></div>
+<div class="item" id="d-Bytes-same-lengths"><pre><code>pub same-lengths : (one other : List ℕ) → same one other ≡ true → length one ≡ length other
+unfolding same
+same-lengths [] [] _ = refl
+same-lengths (a ∷ one) (b ∷ other) is = grind (same-lengths one other, is)
+same-lengths [] (_ ∷ _) is = grind (is)
+same-lengths (_ ∷ _) [] is = grind (is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Bytes.antt#L18">source</a></div>
+<div class="item" id="d-Bytes-equals_sign-within"><pre><code>pub equals_sign-within : (text : List ℕ) → equals_sign text ≤ length text
+unfolding equals_sign
+equals_sign-within [] = omega
+equals_sign-within (a ∷ later) = grind (equals_sign-within later)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Bytes.antt#L25">source</a></div>
+<div class="item" id="d-Bytes-equals_sign-at"><pre><code>pub equals_sign-at : (text : List ℕ) → 0 &lt; length text
+    → equals_sign text ≡ cond (eqb (get_or text 0 0) 61) 0 (suc (equals_sign (drop 1 text)))
+unfolding equals_sign
+equals_sign-at (a ∷ later) _ = refl
+equals_sign-at [] some = absurd (omega (some))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Bytes.antt#L30">source</a></div>
+<div class="item" id="d-Bytes-same-apart"><pre><code>pub same-apart : (one other : List ℕ) → ¬ (length one ≡ length other) → same one other ≡ false
+same-apart one other apart = by (same one other) refl where
+  by : (is : Bool) → same one other ≡ is → same one other ≡ false
+  by true is = absurd (apart (same-lengths one other is))
+  by false is = is</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Bytes.antt#L36">source</a></div>
+<h2>Rattle.args.lemmas.OfCommands</h2>
+<div class="item" id="d-OfCommands-level_back"><pre><code>pub level_back : {Self Fields : Type 0} (table : table-Table) (fits : ℕ → table-Table → Bool)
+    (gathers : ℕ → shape-Level → Result Fields shape-Stop → Type 0) (scatters : table-Table → Fields → write-Parts → Type 0)
+    (is_sound : Type 0) → FieldsBack fits gathers scatters is_sound
+    → (splits : Self → Fields → Type 0) (joins : Fields → Self → Type 0) → LevelIsSound table fits is_sound splits joins
+    → (self : Self) (own args : List (List ℕ)) (from : ℕ) (result : Result Self shape-Stop)
+    → Writes table scatters splits self own → drop from args ≡ own → Reads table fits gathers joins args from result
+    → result ≡ Ok self
+level_back table fits gathers scatters is_sound back splits joins (goods, sound, same) self own args from result
+  (fields, parts, split, scattered, are) args_are it =
+    let good = both_are (is_good table) (fits 0 table) goods in
+    let (fit, command, parts_back) = back fields table 0 parts scattered good.1 in
+    let (line, scanned, given, command_is) = scan_back table parts args from good.0 fit command (args_are ∙ are) in
+    let (read, gathered, rest) = read_line table gathers joins args result line (scan table Open 0 from [] (drop from args)) scanned
+          (chosen (both (is_good table) (fits 0 table)) goods it) in
+    joined splits joins same self fields split read
+      (parts_back sound (record { table = table; line = line; args = record { now = args } }) read refl given command_is gathered)
+      result rest</code></pre><p>Options written as arguments, and read again, are the same options.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfCommands.antt#L62">source</a></div>
+<div class="item" id="d-OfCommands-case_back"><pre><code>pub case_back : {A R Both : Type 0} (this : A → Both) (other : R → Both)
+    (reads : List (List ℕ) → ℕ → Result A shape-Stop → Type 0) (writes : List (List ℕ) → A → Type 0) (is_sound : Type 0)
+    → (is_sound → (self : A) (own args : List (List ℕ)) (from : ℕ) (result : Result A shape-Stop) → writes own self
+        → drop from args ≡ own → reads args from result → result ≡ Ok self)
+    → (counts : ℕ → Bool) (later_reads : ℕ → List (List ℕ) → ℕ → Result R shape-Stop → Type 0)
+    (later_writes : List table-Named → R → List (List ℕ) → Type 0) (later_is_sound : Type 0)
+    → CasesBack counts later_reads later_writes later_is_sound
+    → CasesBack (one_more counts) (CaseReads this other reads later_reads) (CaseWrites this other writes later_writes)
+        (is_sound × later_is_sound)
+case_back this other reads writes is_sound back counts later_reads later_writes later_is_sound later_back
+  self commands written (inl (it, own, is, wrote, are)) many =
+    let some = (both_are (ltb 0 (length commands)) (counts (length commands - 1)) many).0 in
+    (zero, own, grind (some), are, λ sound args from result args_are (read, reading, same).
+      to this read it (back sound.0 it own args from read wrote args_are reading) result same ∙ ap Ok (sym is))
+case_back this other reads writes is_sound back counts later_reads later_writes later_is_sound later_back
+  self commands written (inr (one, is, wrote)) many =
+    let (some, fewer) = both_are (ltb 0 (length commands)) (counts (length commands - 1)) many in
+    let (command, own, inside, are, again) = later_back one (drop 1 commands) written wrote (grind (lengths, fewer)) in
+    ( suc command, own, grind (lengths, inside), are ∙ ap (λ name. name ∷ own) (next_name commands command)
+    , λ sound args from result args_are it.
+        let (read, reading, same) = later_read this other reads later_reads command args from result it in
+        to other read one (again sound.1 args from read args_are reading) result same ∙ ap Ok (sym is) )</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfCommands.antt#L105">source</a></div>
+<h2>Rattle.args.lemmas.OfFields</h2>
+<div class="item" id="d-OfFields-one_back"><pre><code>pub one_back : Back One (GathersOne reads) (ScattersOne shows) (IsSound shows reads)
+one_back self values (text, shown, are) =
+    ((text, are), λ sound option default given result same is.
+      one_read sound self text shown option default given result (same ∙ are) is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L35">source</a></div>
+<div class="item" id="d-OfFields-maybe_back"><pre><code>pub maybe_back : Back Maybe (GathersMaybe reads) (ScattersMaybe shows) (IsSound shows reads)
+maybe_back (Some self) values (text, shown, are) =
+    (inr (text, are), λ sound option default given result same is.
+      some_read sound self text shown option default given result (same ∙ are) is)
+maybe_back None values are = (inl are, λ _ option default given result same is. none_read option default given result (same ∙ are) is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L55">source</a></div>
+<div class="item" id="d-OfFields-many_back"><pre><code>pub many_back : Back Many (GathersMany reads) (ScattersMany shows) (IsSound shows reads)
+many_back self values are = (tt, back) where
+  back : IsSound shows reads → (option : ℕ) (default : Option (List ℕ)) (given : List scan-Given)
+      (result : Result (List T) table-Problem) → values_of given ≡ values → GathersMany reads option default given result
+      → result ≡ Ok self
+  back sound option default given (Ok read) same is = grind only (all_read sound self values are given same read is)
+  back sound option default given (Err problem) same is = absurd (none_bad sound self values are given same option problem is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L87">source</a></div>
+<div class="item" id="d-OfFields-at_least_back"><pre><code>pub at_least_back : Back AtLeastOne (GathersSome reads) (ScattersSome shows) (IsSound shows reads)
+at_least_back (first, rest) values are = (tt, back) where
+  back : IsSound shows reads → (option : ℕ) (default : Option (List ℕ)) (given : List scan-Given)
+      (result : Result (T × List T) table-Problem) → values_of given ≡ values
+      → GathersSome reads option default given result → result ≡ Ok (first, rest)
+  back sound option default [] result same is = absurd (nothing_shown (subst (ScattersMany shows (first ∷ rest)) (sym same) are))
+  back sound option default (one ∷ given) (Ok (value, more)) same is =
+      grind only (all_read sound (first ∷ rest) values are (one ∷ given) same (value ∷ more) is)
+  back sound option default (one ∷ given) (Err problem) same is =
+      absurd (none_bad sound (first ∷ rest) values are (one ∷ given) same option problem is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L99">source</a></div>
+<div class="item" id="d-OfFields-some_none"><pre><code>pub some_none : GathersSome reads option default [] (Err (Missing option))
+some_none = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L113">source</a></div>
+<div class="item" id="d-OfFields-some_bad"><pre><code>pub some_bad : (given : List scan-Given) (first : scan-Given) → get_elem? given 0 ≡ Some first → reads first.value None
+    → GathersSome reads option default given (Err (BadValue first.at option))
+unfolding FirstBad
+some_bad (one ∷ given) first is bad = inl (grind only (is, bad), grind only (is))
+some_bad [] first is bad = absurd (grind only (is))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L116">source</a></div>
+<div class="item" id="d-OfFields-some_all_read"><pre><code>pub some_all_read : (given : List scan-Given) (first : scan-Given) (value : T) (rest : List T) → get_elem? given 0 ≡ Some first
+    → reads first.value (Some value) → AllRead reads (drop 1 given) rest → GathersSome reads option default given (Ok (value, rest))
+unfolding AllRead
+some_all_read (one ∷ given) first value rest is good all = grind only (is, good, all)
+some_all_read [] first value rest is good all = absurd (grind only (is))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L122">source</a></div>
+<div class="item" id="d-OfFields-some_later_bad"><pre><code>pub some_later_bad : (given : List scan-Given) (first : scan-Given) (value : T) (problem : table-Problem)
+    → get_elem? given 0 ≡ Some first → reads first.value (Some value) → FirstBad reads option (drop 1 given) problem
+    → GathersSome reads option default given (Err problem)
+unfolding FirstBad
+some_later_bad (one ∷ given) first value problem is good bad = inr (value, grind only (is, good), bad)
+some_later_bad [] first value problem is good bad = absurd (grind only (is))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L128">source</a></div>
+<div class="item" id="d-OfFields-flag_back"><pre><code>pub flag_back : Back Nothing GathersFlag ScattersFlag ⊤
+flag_back true values are = (inr are, λ _ option default given result same is. is ∙ flag_on option given (same ∙ are))
+flag_back false values are = (inl are, λ _ option default given result same is. is ∙ flag_off option given (same ∙ are))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L22">source</a></div>
+<div class="item" id="d-OfFields-scatters_some"><pre><code>pub scatters_some : {T : Type 0} (shows : T → List ℕ → Type 0) (first : T) (rest : List T) (text : List ℕ) (texts : List (List ℕ))
+    → shows first text → ScattersMany shows rest texts → ScattersSome shows (first, rest) (text ∷ texts)
+unfolding ScattersMany
+scatters_some shows first rest text texts shown more = (shown, more)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfFields.antt#L135">source</a></div>
+<h2>Rattle.args.lemmas.OfLines</h2>
+<div class="item" id="d-OfLines-line_read"><pre><code>pub line_read : (table : table-Table) (mode : scan-Mode) (slot at : ℕ) (before : List scan-Given) (args : List (List ℕ))
+    (gives : List scan-Given) (command : Option (ℕ × ℕ)) → Line table mode slot at args gives command
+    → scan table mode slot at before args ≡ Ok (record { given = before ++ gives; command = command })
+unfolding scan step
+line_read table _ slot at before _ _ _ (ends _ _) = grind (append-nil before)
+line_read table _ slot at before _ _ _ (words_end _ _) = grind (append-nil before)
+line_read table _ slot at before _ _ _ (argument _ _ after text later gives more next command one rest) =
+    grind (argument_read table slot at text gives next after one, append_assoc before gives more
+      , line_read table next after (at + 1) (before ++ gives) later more command rest)
+line_read table _ slot at before _ _ _ (value _ _ option asked text later more command plain rest) =
+    grind (plain, append_assoc before [ given option at text ] more
+      , line_read table Open slot (at + 1) (before ++ [ given option at text ]) later more command rest)
+line_read table _ slot at before _ _ _ (after_mark _ _ option text later more command found rest) =
+    grind (found, append_assoc before [ given option at text ] more
+      , line_read table Words (cond (is_many table.options.now option) slot (slot + 1)) (at + 1)
+          (before ++ [ given option at text ]) later more command rest)
+line_read table _ slot at before _ _ _ (subcommand _ _ command [] own plain some found) = grind (some, found, append-nil before)
+line_read table _ slot at before _ _ _ (subcommand _ _ command (_ ∷ []) own plain some found) =
+    grind (some, found, append-nil before)
+line_read table _ slot at before _ _ _ (subcommand _ _ command (_ ∷ _ ∷ _) own plain some found) =
+    grind (plain, some, found, append-nil before)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L73">source</a></div>
+<div class="item" id="d-OfLines-open_made"><pre><code>pub open_made : (table : table-Table) (slot at : ℕ) (text : List ℕ) → Makes table slot at text (open_step table slot at text)
+open_made table slot at [] = bare_made table slot at [] refl
+open_made table slot at (a ∷ []) = bare_made table slot at (a ∷ []) refl
+open_made table slot at (a ∷ b ∷ later) =
+    cond_case (Makes table slot at (a ∷ b ∷ later)) _ _ (eqb a b&#39;-&#39;)
+      (λ dash. subst (λ a. Makes table slot at (a ∷ b ∷ later) _) (equal a b&#39;-&#39; dash)
+        (cond_case (Makes table slot at (b&#39;-&#39; ∷ b ∷ later)) _ _ (eqb b b&#39;-&#39;)
+          (λ dash. subst (λ b. Makes table slot at (b&#39;-&#39; ∷ b ∷ later) _) (equal b b&#39;-&#39; dash) (dashes later))
+          (λ plain. of_letters table slot at b later _ plain (letters_made table slot at [] (b ∷ later)))))
+      (λ plain. bare_made table slot at (a ∷ b ∷ later) plain) where
+  equal : (a b : ℕ) → eqb a b ≡ true → b ≡ a
+  equal a b is = grind (is)
+  dashes : (later : List ℕ) → Makes table slot at (b&#39;-&#39; ∷ b&#39;-&#39; ∷ later)
+      (elim later [ [] ↦ On [] Words slot | c ∷ others ↦ long table slot at (c ∷ others) ])
+  dashes [] = mark
+  dashes (c ∷ others) = long_made table slot at (c ∷ others) (long_meaning table (take (equals_sign (c ∷ others)) (c ∷ others))) refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L262">source</a></div>
+<div class="item" id="d-OfLines-Waits"><pre><code>abbrev pub Waits : (from at : ℕ) → scan-Mode → Type 0
+Waits from at (Wants _ asked) = IsIn from at asked
+Waits from at Open = ⊤
+Waits from at Words = ⊤</code></pre><p>What may come next was left waiting by an argument that there is.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L280">source</a></div>
+<div class="item" id="d-OfLines-Result_is"><pre><code>abbrev pub Result_is : table-Table → scan-Mode → (from to slot at : ℕ) → List scan-Given → List (List ℕ)
+    → Result scan-Line table-Problem → Type 0
+Result_is table mode from to slot at before args (Ok line) =
+    (gives : List scan-Given) × (line.given ≡ before ++ gives) × Line table mode slot at args gives line.command
+Result_is table mode from to slot at before args (Err problem) = PointsInside from to problem</code></pre><p>What reading gives: a line that the rules make, or an error at one of the arguments.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L322">source</a></div>
+<div class="item" id="d-OfLines-line_made"><pre><code>pub line_made : (table : table-Table) (mode : scan-Mode) (from to slot at : ℕ) (before : List scan-Given) (args : List (List ℕ))
+    → from ≤ at → at + length args ≤ to → Waits from at mode
+    → Result_is table mode from to slot at before args (scan table mode slot at before args)
+unfolding scan step
+line_made table Open from to slot at before [] low high waits = ([], sym (append-nil before), ends slot at)
+line_made table Words from to slot at before [] low high waits = ([], sym (append-nil before), words_end slot at)
+line_made table (Wants option asked) from to slot at before [] low high (first, second) = (first, omega (second, high))
+line_made table Open from to slot at before (text ∷ later) low high waits =
+    open_line table from to slot at low (omega (high)) before text later
+      (λ next after before. line_made table next from to after (at + 1) before later (omega (low)) (omega (high)))
+      (open_step table slot at text) (open_made table slot at text)
+line_made table (Wants option asked) from to slot at before (text ∷ later) low high waits =
+    wants_line table from to slot at option asked waits (omega (high)) before text later
+      (λ next after before. line_made table next from to after (at + 1) before later (omega (low)) (omega (high)))
+line_made table Words from to slot at before (text ∷ later) low high waits =
+    words_line table from to slot at low (omega (high)) before text later
+      (λ next after before. line_made table next from to after (at + 1) before later (omega (low)) (omega (high)))
+      (find_slot table.options.now slot 0) refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L395">source</a></div>
+<div class="item" id="d-OfLines-scan_is_line"><pre><code>pub scan_is_line : (table : table-Table) (from : ℕ) (args : List (List ℕ)) (line : scan-Line)
+    → scan table Open 0 from [] args ≡ Ok line ↔ Line table Open 0 from args line.given line.command
+scan_is_line table from args line = (made, λ rules. line_read table Open 0 from [] args line.given line.command rules) where
+  made : scan table Open 0 from [] args ≡ Ok line → Line table Open 0 from args line.given line.command
+  made is =
+      let (gives, same, rules) = subst (Result_is table Open from (from + length args) 0 from [] args) is
+            (line_made table Open from (from + length args) 0 from [] args omega omega tt) in
+      subst (λ gives. Line table Open 0 from args gives line.command) (sym same) rules</code></pre><p><code>scan</code> and the rules agree.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L415">source</a></div>
+<div class="item" id="d-OfLines-scan_points"><pre><code>pub scan_points : (table : table-Table) (from : ℕ) (args : List (List ℕ)) (problem : table-Problem)
+    → scan table Open 0 from [] args ≡ Err problem → PointsInside from (from + length args) problem
+scan_points table from args problem is =
+    subst (Result_is table Open from (from + length args) 0 from [] args) is
+      (line_made table Open from (from + length args) 0 from [] args omega omega tt)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L424">source</a></div>
+<div class="item" id="d-OfLines-all_used"><pre><code>pub all_used : (table : table-Table) (mode : scan-Mode) (slot at : ℕ) (args : List (List ℕ)) (gives : List scan-Given)
+    (command : Option (ℕ × ℕ)) → Line table mode slot at args gives command → AllUsed at args gives command
+unfolding AnyOf
+all_used table _ _ _ _ _ _ (ends _ _) n text is = absurd (grind (is))
+all_used table _ _ _ _ _ _ (words_end _ _) n text is = absurd (grind (is))
+all_used table _ _ _ _ _ _ (argument slot at after own later gives more next command one rest) zero text is =
+    used_now (gives ++ more) command at text (by (argument_gives table slot at own gives next after one)) where
+  same : own ≡ text
+  same = grind (is)
+  by : AnyOf (λ one. one.at ≡ at) gives ⊎ (((option : ℕ) × (next ≡ Wants option at)) ⊎ (own ≡ [ b&#39;-&#39;, b&#39;-&#39; ]))
+      → IsUsed (gives ++ more) command at text
+  by (inl it) = inl (any_first _ gives more it)
+  by (inr (inl (option, waits))) = inr (inl (any_later _ gives more
+      (value_gives table next after (at + 1) later more command (subst is_waiting (sym waits) tt) rest)))
+  by (inr (inr it)) = inr (inr (inl (sym same ∙ it)))
+all_used table _ _ _ _ _ _ (argument slot at after own later gives more next command one rest) (suc n) text is =
+    used_later gives more command at n text (all_used table next after (at + 1) later more command rest n text is)
+all_used table _ _ _ _ _ _ (value slot at option asked own later more command plain rest) zero text is =
+    used_now (given option at own ∷ more) command at text (inl (inl refl))
+all_used table _ _ _ _ _ _ (value slot at option asked own later more command plain rest) (suc n) text is =
+    used_later [ given option at own ] more command at n text (all_used table Open slot (at + 1) later more command rest n text is)
+all_used table _ _ _ _ _ _ (after_mark slot at option own later more command found rest) zero text is =
+    used_now (given option at own ∷ more) command at text (inl (inl refl))
+all_used table _ _ _ _ _ _ (after_mark slot at option own later more command found rest) (suc n) text is =
+    used_later [ given option at own ] more command at n text
+      (all_used table Words _ (at + 1) later more command rest n text is)
+all_used table _ _ _ _ _ _ (subcommand slot at command own rest plain some found) n text is =
+    inr (inr (inr (command, at, refl, omega)))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L496">source</a></div>
+<div class="item" id="d-OfLines-all_in_table"><pre><code>pub all_in_table : (table : table-Table) (mode : scan-Mode) (slot at : ℕ) (args : List (List ℕ)) (gives : List scan-Given)
+    (command : Option (ℕ × ℕ)) → (elim mode [ Wants option _ ↦ option &lt; length table.options.now | _ ↦ ⊤ ])
+    → Line table mode slot at args gives command → InTable table gives
+unfolding AllOf
+all_in_table table _ _ _ _ _ _ _ (ends _ _) = tt
+all_in_table table _ _ _ _ _ _ _ (words_end _ _) = tt
+all_in_table table _ _ _ _ _ _ _ (argument slot at after text later gives more next command one rest) =
+    let (here, waits) = argument_in table slot at text gives next after one in
+    all_both _ gives more here (all_in_table table next after (at + 1) later more command waits rest)
+all_in_table table _ _ _ _ _ _ waits (value slot at option asked text later more command plain rest) =
+    (waits, all_in_table table Open slot (at + 1) later more command tt rest)
+all_in_table table _ _ _ _ _ _ _ (after_mark slot at option text later more command found rest) =
+    (slot_in table.options.now slot option found, all_in_table table Words _ (at + 1) later more command tt rest)
+all_in_table table _ _ _ _ _ _ _ (subcommand _ _ _ _ _ _ _ _) = tt</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLines.antt#L592">source</a></div>
+<h2>Rattle.args.lemmas.OfLoops</h2>
+<div class="item" id="d-OfLoops-reading_on"><pre><code>pub reading_on : (at : ℕ) (values : List T) (one : scan-Given) (value : T) → Reading reads given at values
+    → get_elem? given at ≡ Some one → reads one.value (Some value) → Reading reads given (at + 1) (values ++ [ value ])
+unfolding AllRead
+reading_on at values one value before is read rest are =
+    subst (AllRead reads given) (sym (append_assoc values [ value ] rest))
+      (before (value ∷ rest) (subst (λ left. AllRead reads left (value ∷ rest)) (sym (left_step given at one is)) (read, are)))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLoops.antt#L16">source</a></div>
+<div class="item" id="d-OfLoops-none_bad_on"><pre><code>pub none_bad_on : (option at : ℕ) (one : scan-Given) (value : T) → NoneBad reads option given at
+    → get_elem? given at ≡ Some one → reads one.value (Some value) → NoneBad reads option given (at + 1)
+unfolding FirstBad
+none_bad_on option at one value before is read problem bad =
+    before problem (subst (λ left. FirstBad reads option left problem) (sym (left_step given at one is)) (inr (value, read, bad)))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLoops.antt#L23">source</a></div>
+<div class="item" id="d-OfLoops-bad_here"><pre><code>pub bad_here : (option at : ℕ) (one : scan-Given) → NoneBad reads option given at → get_elem? given at ≡ Some one
+    → reads one.value None → FirstBad reads option given (BadValue one.at option)
+unfolding FirstBad
+bad_here option at one before is read =
+    before (BadValue one.at option)
+      (subst (λ left. FirstBad reads option left (BadValue one.at option)) (sym (left_step given at one is)) (inl (read, refl)))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLoops.antt#L29">source</a></div>
+<div class="item" id="d-OfLoops-all_read_now"><pre><code>pub all_read_now : (at : ℕ) (values : List T) → Reading reads given at values → length given ≤ at → AllRead reads given values
+unfolding AllRead
+all_read_now at values before far =
+    subst (AllRead reads given) (append-nil values)
+      (before [] (subst (λ left. AllRead reads left []) (sym (nothing_left given at far)) tt))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLoops.antt#L36">source</a></div>
+<div class="item" id="d-OfLoops-showing_on"><pre><code>pub showing_on : (value : T) (left : List T) (texts : List (List ℕ)) (text : List ℕ) → Showing shows values (value ∷ left) texts
+    → shows value text → Showing shows values left (texts ++ [ text ])
+unfolding ScattersMany
+showing_on value left texts text before shown rest are =
+    subst (ScattersMany shows values) (sym (append_assoc texts [ text ] rest)) (before (text ∷ rest) (shown, are))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLoops.antt#L43">source</a></div>
+<div class="item" id="d-OfLoops-all_shown"><pre><code>pub all_shown : (texts : List (List ℕ)) → Showing shows values [] texts → ScattersMany shows values texts
+unfolding ScattersMany
+all_shown texts before = subst (ScattersMany shows values) (append-nil texts) (before [] tt)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfLoops.antt#L49">source</a></div>
+<h2>Rattle.args.lemmas.OfNames</h2>
+<div class="item" id="d-OfNames-option_step"><pre><code>pub option_step : (one : table-Opt) (value : List ℕ) → (one.takes ≡ Nothing → value ≡ [])
+    → get_elem? table.options.now option ≡ Some one → good_named table option one ≡ true
+    → open_step table slot at (spelled one value) ≡ On [ given option at value ] Open slot
+option_step one value none is good =
+    spell_step one.long.now one.short one.takes value none
+      (λ empty. let (dash, named) = by_letter (is_empty one.long.now) (eqb one.short 0) _ (eqb one.short b&#39;-&#39;)
+            (eqb one.short b&#39;=&#39;) (names (short_meaning table one.short) option) good empty in
+        (dash, names_it (short_meaning table one.short) option named))
+      (λ some. let (sign, named) = both_are (eqb (equals_sign one.long.now) (length one.long.now))
+            (names (long_meaning table one.long.now) option)
+            (by_name (is_empty one.long.now) (eqb one.short 0) _ (eqb one.short b&#39;-&#39;) (eqb one.short b&#39;=&#39;)
+              (names (short_meaning table one.short) option) good some) in
+        (grind (sign), names_it (long_meaning table one.long.now) option named))
+      (flag_of (get_elem? table.options.now option) one is)</code></pre><p>Whatever has a good name is read back, where <code>one</code> is the option at that place in the table.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfNames.antt#L125">source</a></div>
+<div class="item" id="d-OfNames-names_it"><pre><code>pub names_it : (meaning : scan-Meaning) (option : ℕ) → names meaning option ≡ true → meaning ≡ Names option
+names_it (Names other) option is = grind (is)
+names_it (Asks _) option is = grind only (is)
+names_it Nobody option is = grind only (is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfNames.antt#L18">source</a></div>
+<div class="item" id="d-OfNames-sign_after"><pre><code>pub sign_after : (name rest : List ℕ) → equals_sign name ≡ length name → equals_sign (name ++ b&#39;=&#39; ∷ rest) ≡ length name
+unfolding equals_sign
+sign_after [] rest _ = refl
+sign_after (a ∷ name) rest is = grind (sign_after name rest, is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfNames.antt#L23">source</a></div>
+<div class="item" id="d-OfNames-take_name"><pre><code>pub take_name : {A : Type 0} (name rest : List A) → take (length name) (name ++ rest) ≡ name
+take_name [] rest = refl
+take_name (a ∷ name) rest = grind only (take_name name rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfNames.antt#L28">source</a></div>
+<div class="item" id="d-OfNames-drop_name"><pre><code>pub drop_name : {A : Type 0} (name rest : List A) → drop (length name) (name ++ rest) ≡ rest
+drop_name [] rest = refl
+drop_name (a ∷ name) rest = drop_name name rest</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfNames.antt#L32">source</a></div>
+<div class="item" id="d-OfNames-drop_past"><pre><code>pub drop_past : {A : Type 0} (name : List A) (sign : A) (rest : List A) → drop (length name + 1) (name ++ sign ∷ rest) ≡ rest
+drop_past [] sign rest = refl
+drop_past (a ∷ name) sign rest = grind only (drop_past name sign rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfNames.antt#L36">source</a></div>
+<div class="item" id="d-OfNames-length_past"><pre><code>pub length_past : {A : Type 0} (name : List A) (sign : A) (rest : List A) → length name &lt; length (name ++ sign ∷ rest)
+length_past name sign rest = grind (lengths)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfNames.antt#L40">source</a></div>
+<div class="item" id="d-OfNames-is_nothing"><pre><code>abbrev pub is_nothing : table-Takes → Bool
+is_nothing Nothing = true
+is_nothing _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfNames.antt#L43">source</a></div>
+<h2>Rattle.args.lemmas.OfScan</h2>
+<div class="item" id="d-OfScan-either_way"><pre><code>pub either_way : {Goal : Type 0} (test : Bool) → (test ≡ true → Goal) → (test ≡ false → Goal) → Goal
+either_way true if_true _ = if_true refl
+either_way false _ if_false = if_false refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfScan.antt#L24">source</a></div>
+<div class="item" id="d-OfScan-givens"><pre><code>unfoldable pub givens : (option at : ℕ) → List (List ℕ) → List scan-Given
+givens option at [] = []
+givens option at (value ∷ later) = given option at value ∷ givens option (at + 1) later</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfScan.antt#L30">source</a></div>
+<div class="item" id="d-OfScan-from_options"><pre><code>unfoldable pub from_options : (option at : ℕ) → List table-Opt → List (List (List ℕ)) → List scan-Given
+from_options option at (one ∷ later) (values ∷ rest) =
+    cond one.positional (from_options (option + 1) at later rest)
+      (givens option at values ++ from_options (option + 1) (at + length values) later rest)
+from_options option at [] _ = []
+from_options option at (_ ∷ _) [] = []</code></pre><p>What the options of a table give, from the one at <code>option</code> on, where the first argument is the <code>at</code>th.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfScan.antt#L35">source</a></div>
+<div class="item" id="d-OfScan-from_words"><pre><code>unfoldable pub from_words : (option at : ℕ) → List table-Opt → List (List (List ℕ)) → List scan-Given
+from_words option at (one ∷ later) (values ∷ rest) =
+    cond one.positional (givens option at values ++ from_words (option + 1) (at + length values) later rest)
+      (from_words (option + 1) at later rest)
+from_words option at [] _ = []
+from_words option at (_ ∷ _) [] = []</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfScan.antt#L42">source</a></div>
+<div class="item" id="d-OfScan-given_all"><pre><code>pub given_all : (option at slot_at : ℕ) (options : List table-Opt) (values : List (List (List ℕ))) → AllFit options values
+    → (all : List scan-Given)
+    → ((wanted : ℕ) → option ≤ wanted
+        → pick wanted all ≡ pick wanted (from_options option at options values) ++ pick wanted (from_words option slot_at options values))
+    → Given option all values
+unfolding Given AllFit from_options from_words
+given_all option at slot_at [] [] _ all same = tt
+given_all option at slot_at (one ∷ later) (values ∷ rest) (_, fit) all same =
+    either_way one.positional
+      (λ is. ( ap values_of (same option (omega) ∙ own_word option at slot_at one later values rest is)
+                 ∙ values_of_givens option slot_at values
+             , given_all (option + 1) at (slot_at + length values) later rest fit all (λ wanted past.
+                 same wanted (omega (past)) ∙ next_word wanted option at slot_at one later values rest is (omega (past))) ))
+      (λ is. ( ap values_of (same option (omega) ∙ own_option option at slot_at one later values rest is)
+                 ∙ values_of_givens option at values
+             , given_all (option + 1) (at + length values) slot_at later rest fit all (λ wanted past.
+                 same wanted (omega (past)) ∙ next_option wanted option at slot_at one later values rest is (omega (past))) ))
+given_all option at slot_at [] (_ ∷ _) fit all same = absurd fit
+given_all option at slot_at (_ ∷ _) [] fit all same = absurd fit</code></pre><p>Each option has what it was written with.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfScan.antt#L139">source</a></div>
+<div class="item" id="d-OfScan-command_found"><pre><code>pub command_found : (all : List table-Named) (at : ℕ) (commands : List table-Named) (command : ℕ)
+    → good_commands all at commands ≡ true → command &lt; length commands
+    → (dashed (command_name commands command) ≡ false) × (find_command all (command_name commands command) 0 ≡ Some (at + command))
+unfolding good_commands
+command_found all at (one ∷ later) zero good _ = found (find_command all one.name.now 0) (grind (good)) where
+  found : (it : Option ℕ) → both (not (dashed one.name.now)) (leads it at) ≡ true
+      → (dashed one.name.now ≡ false) × (it ≡ Some (at + 0))
+  found (Some it) is = (grind (is), grind (is))
+  found None is = absurd (grind (is))
+command_found all at (one ∷ later) (suc command) good inside =
+    let (first, second) = command_found all (at + 1) later command (grind (good)) (omega (inside)) in (first, grind (second))
+command_found all at [] command good inside = absurd (omega (inside))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfScan.antt#L339">source</a></div>
+<div class="item" id="d-OfScan-scan_back"><pre><code>pub scan_back : (table : table-Table) (parts : write-Parts) (args : List (List ℕ)) (from : ℕ) → is_good table ≡ true
+    → AllFit table.options.now parts.values → IsCommand table.commands.now parts.command
+    → drop from args ≡ written table parts
+    → (line : scan-Line) × (scan table Open 0 from [] (drop from args) ≡ Ok line) × Given 0 line.given parts.values
+      × CommandIs (record { table = table; line = line; args = record { now = args } }) parts.command
+scan_back table parts args from good fit (inl none) are =
+    let goods = both_are (good_options table 0 table.options.now) _ good in
+    let commands_good = (both_are (good_commands table.commands.now 0 table.commands.now) _ goods.1).0 in
+    let options = options_written table.options.now parts.values in
+    let first = from_options 0 from table.options.now parts.values in
+    let (slot_at, read) = scan_marked table (from + length options) parts.values first fit goods.0 in
+    ( record { given = first ++ from_words 0 slot_at table.options.now parts.values; command = None }
+    , grind only (are, none, read, append-nil (after_mark (words table.options.now parts.values))
+        , scan_options table 0 from table.options.now parts.values [] (after_mark (words table.options.now parts.values)) refl fit
+            goods.0)
+    , given_all 0 from slot_at table.options.now parts.values fit _ (λ wanted _.
+        pick_both wanted first (from_words 0 slot_at table.options.now parts.values))
+    , ((λ _. refl), λ command own _ is. absurd (grind only (is, none))) )
+scan_back table parts args from good fit (inr (command, own, inside, is)) are =
+    let goods = both_are (good_options table 0 table.options.now) _ good in
+    let commands_good = (both_are (good_commands table.commands.now 0 table.commands.now) _ goods.1).0 in
+    let options = options_written table.options.now parts.values in
+    let first = from_options 0 from table.options.now parts.values in
+    let name = command_name table.commands.now command in
+    let some : 0 &lt; length table.commands.now = omega (inside) in
+    let (no_word, no_given) = no_words table 0 0 table.options.now parts.values some goods.0 in
+    let (plain, first_found) = command_found table.commands.now 0 table.commands.now command commands_good inside in
+    let found : find_command table.commands.now name 0 ≡ Some command = first_found ∙ ap Some (omega) in
+    let same : drop from args ≡ options ++ name ∷ own = grind only (are, is, no_word) in
+    ( record { given = first; command = Some (command, from + length options) }
+    , grind only (same
+        , scan_options table 0 from table.options.now parts.values [] (name ∷ own) refl fit goods.0
+        , scan_command table (from + length options) command name own first some plain found)
+    , given_all 0 from 0 table.options.now parts.values fit _ (λ wanted _.
+        grind only (ap (pick wanted) no_given, pick_nothing wanted, append-nil (pick wanted first)))
+    , ((λ none. absurd (grind only (is, none))), λ other its other_inside other_is.
+        let (_, other_found) = command_found table.commands.now 0 table.commands.now other commands_good other_inside in
+        ( from + length options
+        , grind only (command_same command other name (command_name table.commands.now other) own its table.commands.now
+              (sym is ∙ other_is) found other_found)
+        , inside_args args from options name own same
+        , rest_args args from options name own same ∙ grind only (is, other_is) )) )</code></pre><p>The whole theorem about <code>scan</code>: the line that was written is read as what it was written from.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfScan.antt#L389">source</a></div>
+<h2>Rattle.args.lemmas.OfShapes</h2>
+<div class="item" id="d-OfShapes-both_are"><pre><code>pub both_are : (a b : Bool) → both a b ≡ true → (a ≡ true) × (b ≡ true)
+both_are true b is = (refl, is)
+both_are false b is = grind only (is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfShapes.antt#L19">source</a></div>
+<div class="item" id="d-OfShapes-chosen"><pre><code>pub chosen : {Yes No : Type 0} (test : Bool) → test ≡ true → cond test Yes No → Yes
+chosen true _ it = it
+chosen false is _ = grind only (is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfShapes.antt#L23">source</a></div>
+<div class="item" id="d-OfShapes-same_takes"><pre><code>pub same_takes : (one other : table-Takes) → alike one other ≡ true → one ≡ other
+same_takes Nothing Nothing _ = refl
+same_takes One One _ = refl
+same_takes Maybe Maybe _ = refl
+same_takes Many Many _ = refl
+same_takes _ _ is = grind (is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfShapes.antt#L27">source</a></div>
+<div class="item" id="d-OfShapes-drop_all"><pre><code>pub drop_all : {A : Type 0} (all : List A) → drop (length all) all ≡ []
+drop_all [] = refl
+drop_all (_ ∷ later) = drop_all later</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfShapes.antt#L34">source</a></div>
+<div class="item" id="d-OfShapes-drop_next"><pre><code>pub drop_next : {A : Type 0} (at : ℕ) (all : List A) → at &lt; length all
+    → (it : A) × (get_elem? all at ≡ Some it) × (drop at all ≡ it ∷ drop (at + 1) all)
+drop_next zero (it ∷ later) inside = (it, refl, refl)
+drop_next (suc at) (_ ∷ later) inside =
+    let (it, is, rest) = drop_next at later (omega (inside)) in (it, is, grind (rest))
+drop_next _ [] inside = absurd (omega (inside))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfShapes.antt#L38">source</a></div>
+<div class="item" id="d-OfShapes-end_fits"><pre><code>pub end_fits : (options : List table-Opt) (option : ℕ) → option ≡ length options → AllFit (drop option options) []
+unfolding AllFit
+end_fits options option is = subst (λ it. AllFit it []) (sym all) tt where
+  all : drop option options ≡ []
+  all = grind (drop_all options, is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfShapes.antt#L45">source</a></div>
+<div class="item" id="d-OfShapes-end_back"><pre><code>pub end_back : FieldsBack EndFits (λ _ _ result. result ≡ Ok tt) (λ _ _ parts. parts ≡ no_parts) ⊤
+end_back self table option parts are fits =
+    subst (PartsBack (λ _ _ result. result ≡ Ok tt) ⊤ self table option) (sym are)
+      (end_fits table.options.now option (grind (fits)), inl refl, λ _ _ _ _ _ _ is. is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfShapes.antt#L51">source</a></div>
+<div class="item" id="d-OfShapes-pair_back"><pre><code>pub pair_back : {F R : Type 0} (takes : table-Takes)
+    (gathers : ℕ → Option (List ℕ) → List scan-Given → Result F table-Problem → Type 0)
+    (scatters : F → List (List ℕ) → Type 0) (is_sound : Type 0) → Back takes gathers scatters is_sound
+    → (later_fits : ℕ → table-Table → Bool) (later_gathers : ℕ → shape-Level → Result R shape-Stop → Type 0)
+    (later_scatters : table-Table → R → write-Parts → Type 0) (later_is_sound : Type 0)
+    → FieldsBack later_fits later_gathers later_scatters later_is_sound
+    → FieldsBack (pair_fits takes later_fits) (PairGathers gathers later_gathers) (PairScatters scatters later_scatters)
+        (is_sound × later_is_sound)
+unfolding Given
+pair_back takes gathers scatters is_sound back later_fits later_gathers later_scatters later_is_sound later_back
+  self table option parts (values, rest, first_are, rest_are, are) fits =
+    let (inside, others) = both_are (ltb option (length table.options.now)) _ fits in
+    let (alike_is, later_fit) = both_are (takes_like table.options.now option takes) _ others in
+    let (fit, one_back) = back self.0 values first_are in
+    let (rest_fit, command, all_back) = later_back self.1 table (option + 1) rest rest_are later_fit in
+    subst (PartsBack (PairGathers gathers later_gathers) (is_sound × later_is_sound) self table option) (sym are)
+      ( pair_fit takes table.options.now option values rest.values (grind (inside)) alike_is fit rest_fit
+      , command
+      , λ sound level result same given command_is it.
+          let (first, first_is, rest_is) = chosen (ltb option (length level.table.options.now)) (grind only (inside, same)) it in
+          pair_result first self.0
+            (one_back sound.0 option (text_of (default_of level.table.options.now option)) (pick option level.line.given) first
+              given.0 first_is)
+            level.table (later_gathers (option + 1) level) self.1
+            (λ rest rest_is. all_back sound.1 level rest same given.1 command_is rest_is) result rest_is )</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfShapes.antt#L80">source</a></div>
+<h2>Rattle.args.lemmas.OfValues</h2>
+<div class="item" id="d-OfValues-text_sound"><pre><code>pub text_sound : IsSound ShowsText ReadsText
+text_sound value text (Some read) (are, _) (_, is) = grind only (are, is)
+text_sound value text None (_, good) bad = absurd (bad good)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfValues.antt#L19">source</a></div>
+<div class="item" id="d-OfValues-natural_sound"><pre><code>pub natural_sound : (most : ℕ) → IsSound (ShowsNatural most) (ReadsNatural most)
+natural_sound most value text result (are, small) reads =
+    let numeral = is_numeral value in
+    (reads value).1 (subst (λ text. IsUtf8 text × ReadsAs text value × value ≤ most) (sym are)
+      (utf8_of_ascii (of_natural value) (digits_small (of_natural value) numeral.1), inl numeral, small))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfValues.antt#L32">source</a></div>
+<div class="item" id="d-OfValues-integer_sound"><pre><code>pub integer_sound : (most : ℕ) → IsSound (ShowsInteger most) (ReadsInteger most)
+integer_sound most value text result (are, low, high) reads =
+    (reads value).1 (subst (λ text. IsUtf8 text × ReadsAsInteger most text value) (sym are)
+      (integer_utf8 value, integer_reads most value low high))</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/OfValues.antt#L48">source</a></div>
+<h2>Rattle.args.lemmas.Steps</h2>
+<div class="item" id="d-Steps-left_step"><pre><code>pub left_step : {A : Type 0} (all : List A) (at : ℕ) (it : A) → get_elem? all at ≡ Some it → drop at all ≡ it ∷ drop (at + 1) all
+left_step (one ∷ later) zero it is = grind (is)
+left_step (one ∷ later) (suc at) it is = grind (left_step later at it is)
+left_step [] at it is = grind (is)</code></pre><p>What is left of a list, from an element on.</p>
+<a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L21">source</a></div>
+<div class="item" id="d-Steps-same_step"><pre><code>pub same_step : (a b : ℕ) (one other : List ℕ) → same (a ∷ one) (b ∷ other) ≡ cond (eqb a b) (same one other) false
+unfolding same
+same_step a b one other = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L26">source</a></div>
+<div class="item" id="d-Steps-same_end"><pre><code>pub same_end : same [] [] ≡ true
+unfolding same
+same_end = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L30">source</a></div>
+<div class="item" id="d-Steps-equals_sign_step"><pre><code>pub equals_sign_step : (a : ℕ) (later : List ℕ) → equals_sign (a ∷ later) ≡ cond (eqb a b&#39;=&#39;) 0 (suc (equals_sign later))
+unfolding equals_sign
+equals_sign_step a later = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L34">source</a></div>
+<div class="item" id="d-Steps-equals_sign_end"><pre><code>pub equals_sign_end : equals_sign [] ≡ 0
+unfolding equals_sign
+equals_sign_end = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L38">source</a></div>
+<div class="item" id="d-Steps-find_long_step"><pre><code>pub find_long_step : (option : table-Opt) (later : List table-Opt) (name : List ℕ) (at : ℕ) → find_long (option ∷ later) name at ≡ cond (is_long option name) (Some at) (find_long later name (suc at))
+unfolding find_long
+find_long_step option later name at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L42">source</a></div>
+<div class="item" id="d-Steps-find_long_end"><pre><code>pub find_long_end : (name : List ℕ) (at : ℕ) → find_long [] name at ≡ None
+unfolding find_long
+find_long_end name at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L46">source</a></div>
+<div class="item" id="d-Steps-find_short_step"><pre><code>pub find_short_step : (option : table-Opt) (later : List table-Opt) (letter at : ℕ) → find_short (option ∷ later) letter at ≡ cond (is_short option letter) (Some at) (find_short later letter (suc at))
+unfolding find_short
+find_short_step option later letter at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L50">source</a></div>
+<div class="item" id="d-Steps-find_short_end"><pre><code>pub find_short_end : (letter at : ℕ) → find_short [] letter at ≡ None
+unfolding find_short
+find_short_end letter at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L54">source</a></div>
+<div class="item" id="d-Steps-find_slot_step"><pre><code>pub find_slot_step : (option : table-Opt) (later : List table-Opt) (slot at : ℕ)
+    → find_slot (option ∷ later) slot at
+      ≡ cond option.positional (cond (eqb slot 0) (Some at) (find_slot later (slot - 1) (suc at))) (find_slot later slot (suc at))
+unfolding find_slot
+find_slot_step option later zero at = refl
+find_slot_step option later (suc slot) at = grind (less_one slot)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L61">source</a></div>
+<div class="item" id="d-Steps-slot_bounds"><pre><code>pub slot_bounds : (options : List table-Opt) (slot at option : ℕ) → find_slot options slot at ≡ Some option
+    → (at + slot ≤ option) × (option &lt; at + length options)
+unfolding find_slot
+slot_bounds [] slot at option is = grind (is)
+slot_bounds (one ∷ later) zero at option is = grind (is, slot_bounds later zero (suc at) option)
+slot_bounds (one ∷ later) (suc slot) at option is =
+    grind (is, slot_bounds later slot (suc at) option, slot_bounds later (suc slot) (suc at) option)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L68">source</a></div>
+<div class="item" id="d-Steps-slot_small"><pre><code>pub slot_small : (options : List table-Opt) (slot option : ℕ) → find_slot options slot 0 ≡ Some option → slot &lt; length options
+slot_small options slot option is = grind (slot_bounds options slot 0 option is)</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L76">source</a></div>
+<div class="item" id="d-Steps-find_slot_end"><pre><code>pub find_slot_end : (slot at : ℕ) → find_slot [] slot at ≡ None
+unfolding find_slot
+find_slot_end slot at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L79">source</a></div>
+<div class="item" id="d-Steps-find_command_step"><pre><code>pub find_command_step : (command : table-Named) (later : List table-Named) (name : List ℕ) (at : ℕ) → find_command (command ∷ later) name at ≡ cond (same command.name.now name) (Some at) (find_command later name (suc at))
+unfolding find_command
+find_command_step command later name at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L83">source</a></div>
+<div class="item" id="d-Steps-find_command_end"><pre><code>pub find_command_end : (name : List ℕ) (at : ℕ) → find_command [] name at ≡ None
+unfolding find_command
+find_command_end name at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L87">source</a></div>
+<div class="item" id="d-Steps-letters_step"><pre><code>pub letters_step : (table : table-Table) (slot at : ℕ) (before : List scan-Given) (letter : ℕ) (later : List ℕ) → letters table slot at before (letter ∷ later) ≡ elim (short_meaning table letter) [
+      | Asks problem ↦ Fail problem
+      | Nobody ↦ Fail (UnknownLetter at letter)
+      | Names option ↦
+          cond (is_flag table.options.now option)
+            (letters table slot at (before ++ [ given option at [] ]) later)
+            (attached before option slot at later)
+    ]
+unfolding letters
+letters_step table slot at before letter later = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L91">source</a></div>
+<div class="item" id="d-Steps-letters_end"><pre><code>pub letters_end : (table : table-Table) (slot at : ℕ) (before : List scan-Given) → letters table slot at before [] ≡ On before Open slot
+unfolding letters
+letters_end table slot at before = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L102">source</a></div>
+<div class="item" id="d-Steps-scan_step"><pre><code>pub scan_step : (table : table-Table) (mode : scan-Mode) (slot at : ℕ) (before : List scan-Given) (text : List ℕ) (later : List (List ℕ)) → scan table mode slot at before (text ∷ later) ≡ elim (step table mode slot at text) [
+      | Fail problem ↦ Err problem
+      | Enter command ↦ Ok (record { given = before; command = Some (command, at) })
+      | On more next after ↦ scan table next after (at + 1) (before ++ more) later
+    ]
+unfolding scan
+scan_step table mode slot at before text later = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L106">source</a></div>
+<div class="item" id="d-Steps-scan_end"><pre><code>pub scan_end : (table : table-Table) (mode : scan-Mode) (slot at : ℕ) (before : List scan-Given) → scan table mode slot at before [] ≡ finish mode before
+unfolding scan
+scan_end table mode slot at before = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L114">source</a></div>
+<div class="item" id="d-Steps-pick_step"><pre><code>pub pick_step : (option : ℕ) (one : scan-Given) (later : List scan-Given) → pick option (one ∷ later) ≡ cond (eqb one.option option) (one ∷ pick option later) (pick option later)
+unfolding pick
+pick_step option one later = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L118">source</a></div>
+<div class="item" id="d-Steps-pick_end"><pre><code>pub pick_end : (option : ℕ) → pick option [] ≡ []
+unfolding pick
+pick_end option = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L122">source</a></div>
+<div class="item" id="d-Steps-none_later_step"><pre><code>pub none_later_step : (only_needed : Bool) (option : table-Opt) (later : List table-Opt) → none_later only_needed (option ∷ later) ≡ cond (both option.positional (not (both only_needed (is_some option.default)))) false (none_later only_needed later)
+unfolding none_later
+none_later_step only_needed option later = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L126">source</a></div>
+<div class="item" id="d-Steps-none_later_end"><pre><code>pub none_later_end : (only_needed : Bool) → none_later only_needed [] ≡ true
+unfolding none_later
+none_later_end only_needed = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L130">source</a></div>
+<div class="item" id="d-Steps-good_options_step"><pre><code>pub good_options_step : (table : table-Table) (at : ℕ) (option : table-Opt) (later : List table-Opt) → good_options table at (option ∷ later)
+      ≡ cond (cond option.positional (both (eqb (length table.commands.now) 0) (good_position (Some option) later))
+          (good_named table at option)) (good_options table (at + 1) later) false
+unfolding good_options
+good_options_step table at option later = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L134">source</a></div>
+<div class="item" id="d-Steps-good_options_end"><pre><code>pub good_options_end : (table : table-Table) (at : ℕ) → good_options table at [] ≡ true
+unfolding good_options
+good_options_end table at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L140">source</a></div>
+<div class="item" id="d-Steps-good_commands_step"><pre><code>pub good_commands_step : (all : List table-Named) (at : ℕ) (command : table-Named) (later : List table-Named) → good_commands all at (command ∷ later)
+      ≡ cond (both (not (dashed command.name.now)) (leads (find_command all command.name.now 0) at)) (good_commands all (at + 1) later) false
+unfolding good_commands
+good_commands_step all at command later = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L144">source</a></div>
+<div class="item" id="d-Steps-good_commands_end"><pre><code>pub good_commands_end : (all : List table-Named) (at : ℕ) → good_commands all at [] ≡ true
+unfolding good_commands
+good_commands_end all at = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L149">source</a></div>
+<div class="item" id="d-Steps-options_written_step"><pre><code>pub options_written_step : (option : table-Opt) (later : List table-Opt) (values : List (List ℕ)) (rest : List (List (List ℕ))) → options_written (option ∷ later) (values ∷ rest)
+      ≡ cond option.positional [] (map (spelled option) values) ++ options_written later rest
+unfolding options_written
+options_written_step option later values rest = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L153">source</a></div>
+<div class="item" id="d-Steps-options_written_end"><pre><code>pub options_written_end : (options : List table-Opt) → options_written options [] ≡ []
+unfolding options_written
+options_written_end [] = refl
+options_written_end (_ ∷ _) = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L158">source</a></div>
+<div class="item" id="d-Steps-options_written_none"><pre><code>pub options_written_none : (rest : List (List (List ℕ))) → options_written [] rest ≡ []
+unfolding options_written
+options_written_none rest = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L163">source</a></div>
+<div class="item" id="d-Steps-words_step"><pre><code>pub words_step : (option : table-Opt) (later : List table-Opt) (values : List (List ℕ)) (rest : List (List (List ℕ))) → words (option ∷ later) (values ∷ rest) ≡ cond option.positional values [] ++ words later rest
+unfolding words
+words_step option later values rest = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L167">source</a></div>
+<div class="item" id="d-Steps-words_end"><pre><code>pub words_end : (options : List table-Opt) → words options [] ≡ []
+unfolding words
+words_end [] = refl
+words_end (_ ∷ _) = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L171">source</a></div>
+<div class="item" id="d-Steps-words_none"><pre><code>pub words_none : (rest : List (List (List ℕ))) → words [] rest ≡ []
+unfolding words
+words_none rest = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L176">source</a></div>
+<div class="item" id="d-Steps-step_words"><pre><code>pub step_words : (table : table-Table) (slot at : ℕ) (text : List ℕ) → step table Words slot at text ≡ word table Words slot at text
+unfolding step
+step_words table slot at text = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L180">source</a></div>
+<div class="item" id="d-Steps-step_wants"><pre><code>pub step_wants : (table : table-Table) (option asked slot at : ℕ) (text : List ℕ) → step table (Wants option asked) slot at text
+      ≡ cond (dashed text) (Fail (MissingValue asked option)) (On [ given option at text ] Open slot)
+unfolding step
+step_wants table option asked slot at text = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L184">source</a></div>
+<div class="item" id="d-Steps-step_open"><pre><code>pub step_open : (table : table-Table) (slot at : ℕ) (text : List ℕ) → step table Open slot at text ≡ open_step table slot at text
+unfolding step
+step_open table slot at text = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L189">source</a></div>
+<div class="item" id="d-Steps-good_defaults_step"><pre><code>pub good_defaults_step : (option : table-Opt) (later : List table-Opt)
+    → good_defaults (option ∷ later) ≡ both (good_default option) (good_defaults later)
+unfolding good_defaults
+good_defaults_step option later = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L193">source</a></div>
+<div class="item" id="d-Steps-good_defaults_end"><pre><code>pub good_defaults_end : good_defaults [] ≡ true
+unfolding good_defaults
+good_defaults_end = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/lemmas/Steps.antt#L198">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

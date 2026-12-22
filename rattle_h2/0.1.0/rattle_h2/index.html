@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>rattle_h2 — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>rattle_h2</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html" aria-current="page">crate root</a>
+<a href="boxes.html" class="private">boxes</a>
+<a href="client.html">client</a>
+<a href="clock.html">clock</a>
+<a href="drive.html" class="private">drive</a>
+<a href="lock.html" class="private">lock</a>
+<a href="mailbox.html" class="private">mailbox</a>
+<a href="openers.html" class="private">openers</a>
+<a href="request.html">request</a>
+<a href="server.html">server</a>
+<a href="stop.html">stop</a>
+<a href="wakers.html" class="private">wakers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Crate <code>rattle_h2</code></h1>
+<p>HTTP/2 (RFC 9113) over any transport, for servers and clients.</p>
+<p>[<code>Server::accept</code>] gives the requests of one connection, and drives the connection while it waits. So call it again and again until it gives none, and answer each request in a task of its own.</p>
+<p>[<code>client::connect</code>] gives what sends requests, and what drives the connection, which wants a task of its own.</p>
+<p>It is for connections that are known to be HTTP/2 from the start (&quot;prior knowledge&quot;). TLS isn&#39;t here.</p>
+<h2>Re-exports</h2>
+<table>
+<tr id="Alarm"><td><code>Alarm</code></td><td><a href="../../../rattle_transport/0.1.0/rattle_transport/index.html#Alarm"><code>clock::Alarm</code></a></td></tr>
+<tr id="Clock"><td><code>Clock</code></td><td><a href="../../../rattle_transport/0.1.0/rattle_transport/index.html#Clock"><code>clock::Clock</code></a></td></tr>
+<tr id="Since"><td><code>Since</code></td><td><a href="clock.html#Since"><code>clock::Since</code></a></td></tr>
+<tr id="Error"><td><code>Error</code></td><td><a href="drive.html#Error"><code>drive::Error</code></a></td></tr>
+<tr id="fault"><td><code>fault</code></td><td><a href="../../../rattle_h2/0.1.0/h2_core/index.html#fault"><code>h2_core::fault</code></a></td></tr>
+<tr id="Field"><td><code>Field</code></td><td><a href="../../../rattle_h2/0.1.0/h2_core/hpack.table.html#Field"><code>h2_core::hpack::table::Field</code></a></td></tr>
+<tr id="Patience"><td><code>Patience</code></td><td><a href="../../../rattle_h2/0.1.0/h2_core/patience.html#Patience"><code>h2_core::patience::Patience</code></a></td></tr>
+<tr id="Transport"><td><code>Transport</code></td><td><a href="../../../rattle_transport/0.1.0/rattle_transport/index.html#Transport"><code>rattle_transport::Transport</code></a></td></tr>
+<tr id="Body"><td><code>Body</code></td><td><a href="request.html#Body"><code>request::Body</code></a></td></tr>
+<tr id="BodyWriter"><td><code>BodyWriter</code></td><td><a href="request.html#BodyWriter"><code>request::BodyWriter</code></a></td></tr>
+<tr id="Request"><td><code>Request</code></td><td><a href="request.html#Request"><code>request::Request</code></a></td></tr>
+<tr id="Reset"><td><code>Reset</code></td><td><a href="request.html#Reset"><code>request::Reset</code></a></td></tr>
+<tr id="Response"><td><code>Response</code></td><td><a href="request.html#Response"><code>request::Response</code></a></td></tr>
+<tr id="Control"><td><code>Control</code></td><td><a href="server.html#Control"><code>server::Control</code></a></td></tr>
+<tr id="Server"><td><code>Server</code></td><td><a href="server.html#Server"><code>server::Server</code></a></td></tr>
+<tr id="Stop"><td><code>Stop</code></td><td><a href="stop.html#Stop"><code>stop::Stop</code></a></td></tr>
+</table>
+<h2>Modules</h2>
+<table>
+<tr><td><a href="client.html"><code>client</code></a></td><td>A client&#39;s side of one connection.</td></tr>
+<tr><td><a href="clock.html"><code>clock</code></a></td><td>Where a connection learns the time.</td></tr>
+<tr><td><a href="request.html"><code>request</code></a></td><td>The parts of a request and its response.</td></tr>
+<tr><td><a href="server.html"><code>server</code></a></td><td>A server&#39;s side of one connection.</td></tr>
+<tr><td><a href="stop.html"><code>stop</code></a></td><td>Ends many connections in good order at once, as when the program stops.</td></tr>
+</table>
+<h2 id="theorems">Theorems</h2>
+<p class="small">This crate states no theorem of its own beyond its functions’ contracts.</p>
+<h2 id="trust">What this crate rests on</h2>
+<table>
+<tr><td>Checked by</td><td>A Bazel build of the crate with its proofs. rattle-doc’s rule takes the crate’s theorem as an input, so these pages could only be made after that check passed, for this very source.</td></tr>
+<tr><td>Contracts</td><td>The text of each contract here was found in the contracts that the build checked.</td></tr>
+<tr><td>Axioms</td><td>None</td></tr>
+<tr><td>Foreign functions</td><td>None</td></tr>
+<tr><td>Unproved modules</td><td>None in this crate. Below it: core has 4; std has 5; alloc has 3. A program that reaches one of those gets no verdict.</td></tr>
+<tr><td><code>unsafe</code> functions</td><td>None</td></tr>
+<tr><td>Crates below it</td><td><a href="../../../rattle_h2/0.1.0/h2_core/index.html">h2_core</a> (rattle_h2 0.1.0, proved), <a href="../../../rattle_transport/0.1.0/rattle_transport/index.html">rattle_transport</a> (rattle_transport 0.1.0, proved), and Rattle’s standard library</td></tr>
+<tr><td>Always trusted</td><td>Rattle’s front end and proof checker, and its models of x86-64 and Linux</td></tr>
+<tr><td>Good to know</td><td>A library’s contracts count fully only once a verified program uses them.</td></tr>
+</table>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

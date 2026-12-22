@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>async_core::state — rattle_async</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>async_core</b></a>
+<span class="small">rattle_async 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="direction.html">direction</a>
+<a href="place.html">place</a>
+<a href="seat.html">seat</a>
+<a href="shelf.html">shelf</a>
+<a href="sources.html">sources</a>
+<a href="state.html" aria-current="page">state</a>
+<a href="table.html">table</a>
+<a href="tasks.html">tasks</a>
+<a href="timers.html">timers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>async_core::state</code></h1>
+<p>What one task is doing, and who may poll it.</p>
+<p>The right to run a task is a token, half of a ghost number whose other half stays in the task&#39;s state. There are only ever two halves, and they always agree. So whoever has the token knows the task&#39;s stage, and nobody else has it.</p>
+<p>Nothing here asks that a future can be dropped. So the compiler would refuse a path that loses one.</p>
+<p><span class="label">All 6 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Types</h2>
+<div class="item" id="Phase"><pre><code>pub enum <a href="state.html#Phase">Phase</a>&lt;P&gt; {
+    /// It waits to be woken.
+    Idle(P, Half),
+    /// It is in the queue, or on its way there.
+    Scheduled,
+    /// A thread polls it.
+    Running,
+    /// A thread polls it, and it has been woken since that poll began.
+    Notified,
+    /// Its future is gone, or a thread is dropping it.
+    Done,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L19">source</a><p><code>P</code> is the task&#39;s future. It is here while the task waits, and otherwise with whoever has the token.</p>
+</div>
+<div class="item" id="Finished"><pre><code>pub struct <a href="state.html#Finished">Finished</a>(_);</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L34">source</a><p>The only right to queue a task is gone, and so is its future, or the caller has to drop it now. It has no <code>Drop</code>, so the task has to leave its list, and nothing else makes one.</p>
+</div>
+<div class="item" id="State"><pre><code>pub struct <a href="state.html#State">State</a>&lt;P&gt; { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L43">source</a><p class="part">Always true of every <code>State</code></p><pre><code>agrees: <a href="#State~d-Stages-Agrees">Agrees</a> phase mine</code></pre><details id="State~d-Stages-Agrees"><summary>Definition used: Agrees</summary><pre><code>abbrev pub Agrees : {P : Type 0} → Phase P → Owned → Type 0
+Agrees (Idle _ token) mine = (count mine ≡ 0) × IsToken idle mine token
+Agrees Scheduled mine = count mine ≡ 1
+Agrees Running mine = count mine ≡ 2
+Agrees Notified mine = count mine ≡ 2
+Agrees Done mine = count mine ≡ 3</code></pre><p class="small">In <a href="specs.html#d-Stages-Agrees">specs/Stages.antt</a>.</p></details></div>
+<div class="item" id="State.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; (<a href="state.html#State">State</a>&lt;P&gt;, Half)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L69">source</a><p>A new task is scheduled at once, and the caller has to queue it.</p>
+<p class="part">You get</p><pre><code>stage: <a href="#State.new~d-Stages-stage_of">stage_of</a> result.0.phase ≡ <a href="#State.new~d-Stages-Stage">scheduled</a>
+token: <a href="#State.new~d-Stages-IsToken">IsToken</a> <a href="#State.new~d-Stages-Stage">scheduled</a> result.0.mine result.1
+fresh: result.0.is_canceled ≡ false</code></pre><details id="State.new~d-Stages-stage_of"><summary>Definition used: stage_of</summary><pre><code>abbrev pub stage_of : {P : Type 0} → Phase P → Stage
+stage_of (Idle _ _) = idle
+stage_of Scheduled = scheduled
+stage_of Running = running
+stage_of Notified = notified
+stage_of Done = done</code></pre><p class="small">In <a href="specs.html#d-Stages-stage_of">specs/Stages.antt</a>.</p></details><details id="State.new~d-Stages-Stage"><summary>Definition used: Stage</summary><pre><code>pub data Stage : Type 0 where
+  idle : Stage
+  scheduled : Stage
+  running : Stage
+  notified : Stage
+  done : Stage</code></pre><p class="small">In <a href="specs.html#d-Stages-Stage">specs/Stages.antt</a>.</p></details><details id="State.new~d-Stages-IsToken"><summary>Definition used: IsToken</summary><pre><code>abbrev pub IsToken : Stage → (mine token : Owned) → Type 0
+IsToken stage mine token = (token.name ≡ mine.name) × (count token ≡ code stage)</code></pre><p class="small">In <a href="specs.html#d-Stages-IsToken">specs/Stages.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="State.wake"><span class="label">Proved</span><pre><code>pub fn wake(&amp;mut self) -&gt; Option&lt;(P, Half)&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L80">source</a><p>Asks for another poll. If the task was idle, the caller gets it and has to queue it.</p>
+<p class="part">You get</p><pre><code>step: <a href="#State.wake~d-TaskHistory-Moves">Moves</a> <a href="#State.wake~d-TaskHistory-Event">woken</a> self.old self.new
+gives: <a href="#State.wake~d-Stages-GivesIfIdle">GivesIfIdle</a> self.old.phase self.new.mine result
+name: self.new.mine.name ≡ self.old.mine.name</code></pre><details id="State.wake~d-TaskHistory-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event → (old new : State P) → Type 0
+Moves woken old new =
+    (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ old.is_canceled)
+Moves canceled old new = (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ true)
+Moves began old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ running) × (old.is_canceled ≡ false)
+    × (new.is_canceled ≡ false)
+Moves dropped old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ done) × (old.is_canceled ≡ true)
+    × (new.is_canceled ≡ true)
+Moves settled old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ settle (stage_of old.phase))
+    × (new.is_canceled ≡ old.is_canceled)
+Moves finished old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ done) × (new.is_canceled ≡ old.is_canceled)</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Moves">specs/TaskHistory.antt</a>.</p></details><details id="State.wake~d-TaskHistory-Event"><summary>Definition used: Event</summary><pre><code>pub data Event : Type 0 where
+  woken : Event
+  canceled : Event
+  -- A thread that has the token begins to poll the future.
+  began : Event
+  -- A thread that has the token sees that the task is canceled, and drops the future.
+  dropped : Event
+  -- The poll was pending.
+  settled : Event
+  -- The poll was the last, and the future is gone.
+  finished : Event</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Event">specs/TaskHistory.antt</a>.</p></details><details id="State.wake~d-Stages-GivesIfIdle"><summary>Definition used: GivesIfIdle</summary><pre><code>abbrev pub GivesIfIdle : {P : Type 0} → Phase P → Owned → Option (P × Owned) → Type 0
+GivesIfIdle (Idle future _) mine (Some given) = (given.0 ≡ future) × IsToken scheduled mine given.1
+GivesIfIdle (Idle _ _) _ None = ⊥
+GivesIfIdle _ _ given = given ≡ None</code></pre><p class="small">In <a href="specs.html#d-Stages-GivesIfIdle">specs/Stages.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="State.cancel"><span class="label">Proved</span><pre><code>pub fn cancel(&amp;mut self) -&gt; Option&lt;(P, Half)&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L99">source</a><p>As <code>wake</code>, so that a thread sees that the task is canceled.</p>
+<p class="part">You get</p><pre><code>step: <a href="#State.cancel~d-TaskHistory-Moves">Moves</a> <a href="#State.cancel~d-TaskHistory-Event">canceled</a> self.old self.new
+gives: <a href="#State.cancel~d-Stages-GivesIfIdle">GivesIfIdle</a> self.old.phase self.new.mine result
+name: self.new.mine.name ≡ self.old.mine.name</code></pre><details id="State.cancel~d-TaskHistory-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event → (old new : State P) → Type 0
+Moves woken old new =
+    (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ old.is_canceled)
+Moves canceled old new = (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ true)
+Moves began old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ running) × (old.is_canceled ≡ false)
+    × (new.is_canceled ≡ false)
+Moves dropped old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ done) × (old.is_canceled ≡ true)
+    × (new.is_canceled ≡ true)
+Moves settled old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ settle (stage_of old.phase))
+    × (new.is_canceled ≡ old.is_canceled)
+Moves finished old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ done) × (new.is_canceled ≡ old.is_canceled)</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Moves">specs/TaskHistory.antt</a>.</p></details><details id="State.cancel~d-TaskHistory-Event"><summary>Definition used: Event</summary><pre><code>pub data Event : Type 0 where
+  woken : Event
+  canceled : Event
+  -- A thread that has the token begins to poll the future.
+  began : Event
+  -- A thread that has the token sees that the task is canceled, and drops the future.
+  dropped : Event
+  -- The poll was pending.
+  settled : Event
+  -- The poll was the last, and the future is gone.
+  finished : Event</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Event">specs/TaskHistory.antt</a>.</p></details><details id="State.cancel~d-Stages-GivesIfIdle"><summary>Definition used: GivesIfIdle</summary><pre><code>abbrev pub GivesIfIdle : {P : Type 0} → Phase P → Owned → Option (P × Owned) → Type 0
+GivesIfIdle (Idle future _) mine (Some given) = (given.0 ≡ future) × IsToken scheduled mine given.1
+GivesIfIdle (Idle _ _) _ None = ⊥
+GivesIfIdle _ _ given = given ≡ None</code></pre><p class="small">In <a href="specs.html#d-Stages-GivesIfIdle">specs/Stages.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="State.begin"><span class="label">Proved</span><pre><code>pub fn begin(&amp;mut self, token: Half) -&gt; Result&lt;Half, <a href="state.html#Finished">Finished</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L110">source</a><p>Begins a poll, and gives the token back. If the task is canceled, that was its end: there is no token any more, and the caller has to drop the future.</p>
+<p class="part">You must ensure</p><pre><code><a href="#State.begin~d-Stages-IsToken">IsToken</a> <a href="#State.begin~d-Stages-Stage">scheduled</a> self.old.mine token</code></pre><p class="part">You get</p><pre><code>step: elim result [
+    | Ok given ↦ <a href="#State.begin~d-TaskHistory-Moves">Moves</a> <a href="#State.begin~d-TaskHistory-Event">began</a> self.old self.new × <a href="#State.begin~d-Stages-IsToken">IsToken</a> <a href="#State.begin~d-Stages-Stage">running</a> self.new.mine given
+    | Err _ ↦ <a href="#State.begin~d-TaskHistory-Moves">Moves</a> <a href="#State.begin~d-TaskHistory-Event">dropped</a> self.old self.new
+]
+name: self.new.mine.name ≡ self.old.mine.name</code></pre><details id="State.begin~d-Stages-IsToken"><summary>Definition used: IsToken</summary><pre><code>abbrev pub IsToken : Stage → (mine token : Owned) → Type 0
+IsToken stage mine token = (token.name ≡ mine.name) × (count token ≡ code stage)</code></pre><p class="small">In <a href="specs.html#d-Stages-IsToken">specs/Stages.antt</a>.</p></details><details id="State.begin~d-Stages-Stage"><summary>Definition used: Stage</summary><pre><code>pub data Stage : Type 0 where
+  idle : Stage
+  scheduled : Stage
+  running : Stage
+  notified : Stage
+  done : Stage</code></pre><p class="small">In <a href="specs.html#d-Stages-Stage">specs/Stages.antt</a>.</p></details><details id="State.begin~d-TaskHistory-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event → (old new : State P) → Type 0
+Moves woken old new =
+    (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ old.is_canceled)
+Moves canceled old new = (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ true)
+Moves began old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ running) × (old.is_canceled ≡ false)
+    × (new.is_canceled ≡ false)
+Moves dropped old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ done) × (old.is_canceled ≡ true)
+    × (new.is_canceled ≡ true)
+Moves settled old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ settle (stage_of old.phase))
+    × (new.is_canceled ≡ old.is_canceled)
+Moves finished old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ done) × (new.is_canceled ≡ old.is_canceled)</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Moves">specs/TaskHistory.antt</a>.</p></details><details id="State.begin~d-TaskHistory-Event"><summary>Definition used: Event</summary><pre><code>pub data Event : Type 0 where
+  woken : Event
+  canceled : Event
+  -- A thread that has the token begins to poll the future.
+  began : Event
+  -- A thread that has the token sees that the task is canceled, and drops the future.
+  dropped : Event
+  -- The poll was pending.
+  settled : Event
+  -- The poll was the last, and the future is gone.
+  finished : Event</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Event">specs/TaskHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="State.settle"><span class="label">Proved</span><pre><code>pub fn settle(&amp;mut self, future: P, token: Half) -&gt; Option&lt;(P, Half)&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L132">source</a><p>Ends a poll that was pending. If the task was woken meanwhile, the caller gets it back and has to queue it.</p>
+<p class="part">You must ensure</p><pre><code><a href="#State.settle~d-Stages-IsToken">IsToken</a> <a href="#State.settle~d-Stages-Stage">running</a> self.old.mine token</code></pre><p class="part">You get</p><pre><code>step: <a href="#State.settle~d-TaskHistory-Moves">Moves</a> <a href="#State.settle~d-TaskHistory-Event">settled</a> self.old self.new
+kept: <a href="#State.settle~d-Stages-Settles">Settles</a> self.old.phase future self.new.phase self.new.mine result
+name: self.new.mine.name ≡ self.old.mine.name</code></pre><details id="State.settle~d-Stages-IsToken"><summary>Definition used: IsToken</summary><pre><code>abbrev pub IsToken : Stage → (mine token : Owned) → Type 0
+IsToken stage mine token = (token.name ≡ mine.name) × (count token ≡ code stage)</code></pre><p class="small">In <a href="specs.html#d-Stages-IsToken">specs/Stages.antt</a>.</p></details><details id="State.settle~d-Stages-Stage"><summary>Definition used: Stage</summary><pre><code>pub data Stage : Type 0 where
+  idle : Stage
+  scheduled : Stage
+  running : Stage
+  notified : Stage
+  done : Stage</code></pre><p class="small">In <a href="specs.html#d-Stages-Stage">specs/Stages.antt</a>.</p></details><details id="State.settle~d-TaskHistory-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event → (old new : State P) → Type 0
+Moves woken old new =
+    (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ old.is_canceled)
+Moves canceled old new = (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ true)
+Moves began old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ running) × (old.is_canceled ≡ false)
+    × (new.is_canceled ≡ false)
+Moves dropped old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ done) × (old.is_canceled ≡ true)
+    × (new.is_canceled ≡ true)
+Moves settled old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ settle (stage_of old.phase))
+    × (new.is_canceled ≡ old.is_canceled)
+Moves finished old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ done) × (new.is_canceled ≡ old.is_canceled)</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Moves">specs/TaskHistory.antt</a>.</p></details><details id="State.settle~d-TaskHistory-Event"><summary>Definition used: Event</summary><pre><code>pub data Event : Type 0 where
+  woken : Event
+  canceled : Event
+  -- A thread that has the token begins to poll the future.
+  began : Event
+  -- A thread that has the token sees that the task is canceled, and drops the future.
+  dropped : Event
+  -- The poll was pending.
+  settled : Event
+  -- The poll was the last, and the future is gone.
+  finished : Event</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Event">specs/TaskHistory.antt</a>.</p></details><details id="State.settle~d-Stages-Settles"><summary>Definition used: Settles</summary><pre><code>abbrev pub Settles : {P : Type 0} → (old : Phase P) → P → (new : Phase P) → Owned → Option (P × Owned) → Type 0
+Settles Notified future _ mine (Some given) = (given.0 ≡ future) × IsToken scheduled mine given.1
+Settles Running future (Idle kept _) _ None = kept ≡ future
+Settles _ _ _ _ _ = ⊥</code></pre><p class="small">In <a href="specs.html#d-Stages-Settles">specs/Stages.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="State.finish"><span class="label">Proved</span><pre><code>pub fn finish(&amp;mut self, token: Half) -&gt; <a href="state.html#Finished">Finished</a></code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/state.rt#L157">source</a><p>The future is gone, so nothing will ever poll this task again.</p>
+<p class="part">You must ensure</p><pre><code><a href="#State.finish~d-Stages-IsToken">IsToken</a> <a href="#State.finish~d-Stages-Stage">running</a> self.old.mine token</code></pre><p class="part">You get</p><pre><code>step: <a href="#State.finish~d-TaskHistory-Moves">Moves</a> <a href="#State.finish~d-TaskHistory-Event">finished</a> self.old self.new
+name: self.new.mine.name ≡ self.old.mine.name</code></pre><details id="State.finish~d-Stages-IsToken"><summary>Definition used: IsToken</summary><pre><code>abbrev pub IsToken : Stage → (mine token : Owned) → Type 0
+IsToken stage mine token = (token.name ≡ mine.name) × (count token ≡ code stage)</code></pre><p class="small">In <a href="specs.html#d-Stages-IsToken">specs/Stages.antt</a>.</p></details><details id="State.finish~d-Stages-Stage"><summary>Definition used: Stage</summary><pre><code>pub data Stage : Type 0 where
+  idle : Stage
+  scheduled : Stage
+  running : Stage
+  notified : Stage
+  done : Stage</code></pre><p class="small">In <a href="specs.html#d-Stages-Stage">specs/Stages.antt</a>.</p></details><details id="State.finish~d-TaskHistory-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event → (old new : State P) → Type 0
+Moves woken old new =
+    (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ old.is_canceled)
+Moves canceled old new = (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ true)
+Moves began old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ running) × (old.is_canceled ≡ false)
+    × (new.is_canceled ≡ false)
+Moves dropped old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ done) × (old.is_canceled ≡ true)
+    × (new.is_canceled ≡ true)
+Moves settled old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ settle (stage_of old.phase))
+    × (new.is_canceled ≡ old.is_canceled)
+Moves finished old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ done) × (new.is_canceled ≡ old.is_canceled)</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Moves">specs/TaskHistory.antt</a>.</p></details><details id="State.finish~d-TaskHistory-Event"><summary>Definition used: Event</summary><pre><code>pub data Event : Type 0 where
+  woken : Event
+  canceled : Event
+  -- A thread that has the token begins to poll the future.
+  began : Event
+  -- A thread that has the token sees that the task is canceled, and drops the future.
+  dropped : Event
+  -- The poll was pending.
+  settled : Event
+  -- The poll was the last, and the future is gone.
+  finished : Event</code></pre><p class="small">In <a href="specs.html#d-TaskHistory-Event">specs/TaskHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;P&gt; HasKey for <a href="state.html#State">State</a>&lt;P&gt;
+</code></pre></details>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

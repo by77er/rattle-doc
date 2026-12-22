@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>rattle_async::runtime — rattle_async</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>rattle_async</b></a>
+<span class="small">rattle_async 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="executor.html" class="private">executor</a>
+<a href="join.html" class="private">join</a>
+<a href="lock.html" class="private">lock</a>
+<a href="net.html">net</a>
+<a href="reactor.html" class="private">reactor</a>
+<a href="runtime.html" class="private" aria-current="page">runtime</a>
+<a href="signal.html">signal</a>
+<a href="task.html" class="private">task</a>
+<a href="time.html">time</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>rattle_async::runtime</code></h1>
+<p class="small">This module is private. Its public items are reached through the names that other modules give them.</p>
+<p>Starting and stopping a runtime.</p>
+<p><span class="label note">3 of 10 functions proved</span><span class="label">No axioms</span></p>
+<h2>Types</h2>
+<div class="item" id="Runtime"><pre><code>pub struct <a href="runtime.html#Runtime">Runtime</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L22">source</a><p>Its threads end once it is shut down or dropped.</p>
+</div>
+<div class="item" id="Runtime.new"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn new(threads: usize) -&gt; io::Result&lt;<a href="runtime.html#Runtime">Runtime</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L31">source</a><p>This many threads poll tasks: at least one, and at most 64. One that has nothing to do watches sockets and timers.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Runtime.handle"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>pub fn handle(&amp;self) -&gt; &amp;<a href="runtime.html#Handle">Handle</a></code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L44">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Runtime.run"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn run&lt;F&gt;(&amp;self, future: F) -&gt; Result&lt;F::Output, <a href="join.html#Canceled">Canceled</a>&gt;
+where
+    F: Future + Send + Drop + &#39;static,
+    F::Output: Send + Drop + &#39;static,</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L51">source</a><p>Runs a future as a task, and blocks this thread until it is done.</p>
+<p class="part">You get</p><pre><code>(output : F-Output) → result ≡ Ok output → <a href="#Runtime.run~d-Results-IsResultOf">IsResultOf</a> F-Future.reaches future output</code></pre><details id="Runtime.run~d-Results-IsResultOf"><summary>Definition used: IsResultOf</summary><pre><code>abbrev pub IsResultOf {𝓁} : {F Output : Type 0} → (F → F → Poll Output → Type 𝓁) → (first : F) → Output → Type 𝓁
+IsResultOf {F} reaches first output =
+    (last : F) × ((start : F) → reaches start first Pending → reaches start last (Ready output))</code></pre><p>A future that began as <code>first</code> gave this output, after some polls.</p>
+<p class="small">In <a href="specs.html#d-Results-IsResultOf">specs/Results.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl Drop for <a href="runtime.html#Runtime">Runtime</a>
+</code></pre></details>
+<div class="item" id="Handle"><pre><code>pub struct <a href="runtime.html#Handle">Handle</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L81">source</a><p>What a task uses to start others, to wait and to listen.</p>
+</div>
+<div class="item" id="Handle.spawn"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn spawn&lt;F&gt;(&amp;self, future: F) -&gt; <a href="join.html#JoinHandle">JoinHandle</a>&lt;F&gt;
+where
+    F: Future + Send + Drop + &#39;static,
+    F::Output: Send + Drop + &#39;static,</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L89">source</a><p>Starts a task. If the runtime has shut down, the future is dropped, and the handle says <code>Canceled</code>.</p>
+<p class="part">You get</p><pre><code>result.cell.slot.value.first.of.1 ≡ future</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<div class="item" id="Handle.is_idle"><span class="label">Proved</span><span class="label">Never panics</span><span class="label note">May not end</span><pre><code>pub fn is_idle(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L103">source</a><p>Whether every task is done, and no socket or timer is left in the reactor.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Handle.sleep"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn sleep(&amp;self, duration: Duration) -&gt; <a href="time.html#Sleep">Sleep</a></code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L109">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Handle.listen"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn listen(&amp;self, address: SocketAddr) -&gt; io::Result&lt;<a href="net.html#TcpListener">TcpListener</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L115">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Handle.connect"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub async fn connect(&amp;self, address: SocketAddr) -&gt; io::Result&lt;<a href="net.html#TcpStream">TcpStream</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L122">source</a><p>Opens a connection. The attempt ends when Linux gives it up, so use a timeout for less.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. For an async function, “ends” means that each poll returns, and not that the future finishes.</p></details></div>
+<div class="item" id="Handle.signals"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn signals(&amp;self, signals: Signals) -&gt; io::Result&lt;<a href="signal.html#SignalStream">SignalStream</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/runtime/src/runtime.rt#L130">source</a><p>Lets tasks wait for signals. Subscribe before the runtime starts, with [<code>crate::signal::stop_requests</code>] or <code>std::signal::Signals::new</code>.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

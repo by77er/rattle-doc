@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>rattle_h2::stop — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>rattle_h2</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="boxes.html" class="private">boxes</a>
+<a href="client.html">client</a>
+<a href="clock.html">clock</a>
+<a href="drive.html" class="private">drive</a>
+<a href="lock.html" class="private">lock</a>
+<a href="mailbox.html" class="private">mailbox</a>
+<a href="openers.html" class="private">openers</a>
+<a href="request.html">request</a>
+<a href="server.html">server</a>
+<a href="stop.html" aria-current="page">stop</a>
+<a href="wakers.html" class="private">wakers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>rattle_h2::stop</code></h1>
+<p>Ends many connections in good order at once, as when the program stops.</p>
+<p><span class="label note">0 of 8 functions proved</span><span class="label">No axioms</span></p>
+<h2>Types</h2>
+<div class="item" id="Stop"><pre><code>pub struct <a href="stop.html#Stop">Stop</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L26">source</a><p>Connections that can all be told at once to take no more requests, answer those they have, and end. Clones share it.</p>
+<p>A program that stops calls <code>stop</code>, waits for <code>done</code> for as long as it is willing to, and then exits. A handler that would go on for ever, such as a stream of server-sent events, ends when <code>stopped</code> does.</p>
+</div>
+<div class="item" id="Stop.new"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn new() -&gt; <a href="stop.html#Stop">Stop</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L33">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Stop.stop"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn stop(&amp;self)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L41">source</a><p>Every connection that has signed up (<code>Server::stop_with</code>) sends a GOAWAY, takes no more requests, and ends once those it has are answered. A connection that signs up later does the same at once.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Stop.stop_when"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub async fn stop_when&lt;O: Drop, F: Future&lt;Output = O&gt; + Drop&gt;(&amp;self, signal: F)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L67">source</a><p>Stops once this future ends, such as one for a signal from the operating system. Spawn it as a task of its own: it knows no runtime.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds. For an async function, “ends” means that each poll returns, and not that the future finishes.</p></details></div>
+<div class="item" id="Stop.is_stopped"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn is_stopped(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L74">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Stop.stopped"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub async fn stopped(&amp;self)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L81">source</a><p>Ends once <code>stop</code> has been called.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. For an async function, “ends” means that each poll returns, and not that the future finishes.</p></details></div>
+<div class="item" id="Stop.done"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub async fn done(&amp;self)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L90">source</a><p>Ends once <code>stop</code> has been called and every connection that signed up is gone.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. For an async function, “ends” means that each poll returns, and not that the future finishes.</p></details></div>
+<div class="item" id="Seat"><pre><code>pub(crate) struct <a href="stop.html#Seat">Seat</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L109">source</a><p>A connection&#39;s place in a <code>Stop</code>. Dropping it, with the connection, may end <code>done</code>.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl Drop for <a href="stop.html#Seat">Seat</a>
+</code></pre></details>
+<div class="item" id="Waiting"><pre><code>struct <a href="stop.html#Waiting">Waiting</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/src/stop.rt#L137">source</a><p>One wait for <code>stopped</code> or <code>done</code>, with its place among those that wait.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl Drop for <a href="stop.html#Waiting">Waiting</a>
+</code></pre></details>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

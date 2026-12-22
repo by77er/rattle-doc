@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>async_core::timers — rattle_async</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>async_core</b></a>
+<span class="small">rattle_async 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="direction.html">direction</a>
+<a href="place.html">place</a>
+<a href="seat.html">seat</a>
+<a href="shelf.html">shelf</a>
+<a href="sources.html">sources</a>
+<a href="state.html">state</a>
+<a href="table.html">table</a>
+<a href="tasks.html">tasks</a>
+<a href="timers.html" aria-current="page">timers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>async_core::timers</code></h1>
+<p>Who waits for which time. A time is in nanoseconds. A key is a time and then a number, as one <code>u128</code>, since two timers may have the same time.</p>
+<p><span class="label">All 9 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Types</h2>
+<div class="item" id="Timers"><pre><code>pub struct <a href="timers.html#Timers">Timers</a>&lt;W&gt; { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L11">source</a></div>
+<div class="item" id="Timers.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; <a href="timers.html#Timers">Timers</a>&lt;W&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L36">source</a><p class="part">You get</p><pre><code><a href="#Timers.new~d-Tables-HasNone">HasNone</a> result.waiting</code></pre><details id="Timers.new~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Timers.take_id"><span class="label">Proved</span><pre><code>pub fn take_id(&amp;mut self) -&gt; u64</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L43">source</a><p>A number for a new timer. No other has it, unless there have been 2^64 - 1 of them.</p>
+<p class="part">You get</p><pre><code>result ≡ self.old.next_id
+next: self.old.next_id &lt; 2 ^ 64 - 1 → self.new.next_id ≡ self.old.next_id + 1
+step: <a href="#Timers.take_id~d-ReactorHistory-Turns">Turns</a> <a href="#Timers.take_id~d-ReactorHistory-TimerEvent">counted</a> self.old self.new</code></pre><details id="Timers.take_id~d-ReactorHistory-Turns"><summary>Definition used: Turns</summary><pre><code>abbrev pub Turns : TimerEvent W → (old new : Timers W) → Type 0
+Turns (timed key waker) old new = Puts key (Some waker) old.waiting new.waiting
+Turns (untimed key) old new = Puts key None old.waiting new.waiting
+Turns (rang key) old new = Puts key None old.waiting new.waiting
+Turns counted old new = new.waiting ≡ old.waiting</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Turns">specs/ReactorHistory.antt</a>.</p></details><details id="Timers.take_id~d-ReactorHistory-TimerEvent"><summary>Definition used: TimerEvent</summary><pre><code>pub data TimerEvent (W : Type 0) : Type 0 where
+  -- A future waits for the time in the key.
+  timed : ℕ → W → TimerEvent W
+  -- The future is gone.
+  untimed : ℕ → TimerEvent W
+  -- The time has come, and the reactor takes the waker.
+  rang : ℕ → TimerEvent W
+  -- Nothing changes but the number of the next timer.
+  counted : TimerEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-TimerEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Timers.set"><span class="label">Proved</span><pre><code>pub fn set(&amp;mut self, key: u128, waker: W) -&gt; Option&lt;W&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L54">source</a><p>Stores a waker, and gives the one that it replaces.</p>
+<p class="part">You get</p><pre><code>(result ≡ <a href="#Timers.set~d-Tables-held">held</a> key self.old.waiting) × <a href="#Timers.set~d-ReactorHistory-Turns">Turns</a> (<a href="#Timers.set~d-ReactorHistory-TimerEvent">timed</a> key waker) self.old self.new
+same: self.new.next_id ≡ self.old.next_id</code></pre><details id="Timers.set~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details id="Timers.set~d-ReactorHistory-Turns"><summary>Definition used: Turns</summary><pre><code>abbrev pub Turns : TimerEvent W → (old new : Timers W) → Type 0
+Turns (timed key waker) old new = Puts key (Some waker) old.waiting new.waiting
+Turns (untimed key) old new = Puts key None old.waiting new.waiting
+Turns (rang key) old new = Puts key None old.waiting new.waiting
+Turns counted old new = new.waiting ≡ old.waiting</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Turns">specs/ReactorHistory.antt</a>.</p></details><details id="Timers.set~d-ReactorHistory-TimerEvent"><summary>Definition used: TimerEvent</summary><pre><code>pub data TimerEvent (W : Type 0) : Type 0 where
+  -- A future waits for the time in the key.
+  timed : ℕ → W → TimerEvent W
+  -- The future is gone.
+  untimed : ℕ → TimerEvent W
+  -- The time has come, and the reactor takes the waker.
+  rang : ℕ → TimerEvent W
+  -- Nothing changes but the number of the next timer.
+  counted : TimerEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-TimerEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Timers.forget"><span class="label">Proved</span><pre><code>pub fn forget(&amp;mut self, key: u128) -&gt; Option&lt;W&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L62">source</a><p>The timer&#39;s future is gone.</p>
+<p class="part">You get</p><pre><code>(result ≡ <a href="#Timers.forget~d-Tables-held">held</a> key self.old.waiting) × <a href="#Timers.forget~d-ReactorHistory-Turns">Turns</a> (<a href="#Timers.forget~d-ReactorHistory-TimerEvent">untimed</a> key) self.old self.new
+same: self.new.next_id ≡ self.old.next_id</code></pre><details id="Timers.forget~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details id="Timers.forget~d-ReactorHistory-Turns"><summary>Definition used: Turns</summary><pre><code>abbrev pub Turns : TimerEvent W → (old new : Timers W) → Type 0
+Turns (timed key waker) old new = Puts key (Some waker) old.waiting new.waiting
+Turns (untimed key) old new = Puts key None old.waiting new.waiting
+Turns (rang key) old new = Puts key None old.waiting new.waiting
+Turns counted old new = new.waiting ≡ old.waiting</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Turns">specs/ReactorHistory.antt</a>.</p></details><details id="Timers.forget~d-ReactorHistory-TimerEvent"><summary>Definition used: TimerEvent</summary><pre><code>pub data TimerEvent (W : Type 0) : Type 0 where
+  -- A future waits for the time in the key.
+  timed : ℕ → W → TimerEvent W
+  -- The future is gone.
+  untimed : ℕ → TimerEvent W
+  -- The time has come, and the reactor takes the waker.
+  rang : ℕ → TimerEvent W
+  -- Nothing changes but the number of the next timer.
+  counted : TimerEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-TimerEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Timers.take_due"><span class="label">Proved</span><pre><code>pub fn take_due(&amp;mut self, now: u64) -&gt; Option&lt;W&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L70">source</a><p>A waker whose time has come. If there is none, nobody waits for <code>now</code> or before.</p>
+<p class="part">You get</p><pre><code>elim result [
+    | None ↦ (self.new ≡ self.old) × ((key : ℕ) → key / 2 ^ 64 ≤ now → <a href="#Timers.take_due~d-Tables-held">held</a> key self.old.waiting ≡ None)
+    | Some waker ↦ (key : ℕ) × (key / 2 ^ 64 ≤ now) × (<a href="#Timers.take_due~d-Tables-held">held</a> key self.old.waiting ≡ Some waker)
+        × <a href="#Timers.take_due~d-ReactorHistory-Turns">Turns</a> (<a href="#Timers.take_due~d-ReactorHistory-TimerEvent">rang</a> key) self.old self.new
+]</code></pre><details id="Timers.take_due~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details id="Timers.take_due~d-ReactorHistory-Turns"><summary>Definition used: Turns</summary><pre><code>abbrev pub Turns : TimerEvent W → (old new : Timers W) → Type 0
+Turns (timed key waker) old new = Puts key (Some waker) old.waiting new.waiting
+Turns (untimed key) old new = Puts key None old.waiting new.waiting
+Turns (rang key) old new = Puts key None old.waiting new.waiting
+Turns counted old new = new.waiting ≡ old.waiting</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Turns">specs/ReactorHistory.antt</a>.</p></details><details id="Timers.take_due~d-ReactorHistory-TimerEvent"><summary>Definition used: TimerEvent</summary><pre><code>pub data TimerEvent (W : Type 0) : Type 0 where
+  -- A future waits for the time in the key.
+  timed : ℕ → W → TimerEvent W
+  -- The future is gone.
+  untimed : ℕ → TimerEvent W
+  -- The time has come, and the reactor takes the waker.
+  rang : ℕ → TimerEvent W
+  -- Nothing changes but the number of the next timer.
+  counted : TimerEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-TimerEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Timers.is_empty"><span class="label">Proved</span><pre><code>pub fn is_empty(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L82">source</a><p class="part">You get</p><pre><code>result ≡ true → <a href="#Timers.is_empty~d-Tables-HasNone">HasNone</a> self.now.waiting</code></pre><details id="Timers.is_empty~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Timers.earliest"><span class="label">Proved</span><pre><code>pub fn earliest(&amp;self) -&gt; Option&lt;u64&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L89">source</a><p>The earliest time that somebody waits for.</p>
+<p class="part">You get</p><pre><code>elim result [
+    | None ↦ <a href="#Timers.earliest~d-Tables-HasNone">HasNone</a> self.now.waiting
+    | Some time ↦ (key : ℕ) → key / 2 ^ 64 &lt; time → <a href="#Timers.earliest~d-Tables-held">held</a> key self.now.waiting ≡ None
+]</code></pre><details id="Timers.earliest~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details id="Timers.earliest~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;W&gt; HasKey for <a href="timers.html#Timers">Timers</a>&lt;W&gt;
+</code></pre></details>
+<h2>Functions</h2>
+<div class="item" id="key_of"><span class="label">Proved</span><pre><code>pub const fn key_of(time: u64, id: u64) -&gt; u128</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L23">source</a><p class="part">You get</p><pre><code>result ≡ time * 2 ^ 64 + id</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="time_of"><span class="label">Proved</span><pre><code>pub const fn time_of(key: u128) -&gt; u64</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/timers.rt#L29">source</a><p class="part">You get</p><pre><code>result ≡ key / 2 ^ 64</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

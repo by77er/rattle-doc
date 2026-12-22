@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>Definitions of Wasm</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>Wasm</b></a>
+<span class="small">rattle_wasm 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Definitions of <code>Wasm</code></h1>
+<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>
+<h2>Wasm.Encoder</h2>
+<div class="item" id="d-Encoder-number"><pre><code>pub number : ℕ → Bytes
+number = u32</code></pre><p>Every integer is LEB128 in its shortest form (<code>Wasm.Leb</code>, which proves that it decodes back).</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Encoder.antt#L30">source</a></div>
+<div class="item" id="d-Encoder-encoded_as"><pre><code>pub encoded_as : (imports_memory : Bool) → Module → Bytes
+encoded_as imports_memory m =
+    let count = length m.functions in
+    let first = length m.imports in
+    let types = m.imports ++ own_types m.functions ++ body_names m.functions in
+    let segments = elements 0 m.table in
+    [ 0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00 ]
+    ++ section 1 (vector (length types) (function_types types))
+    ++ section 2 (
+      cond imports_memory
+        (vector (first + 1) (
+          import_entries 0 m.imports
+          ++ 0x04 ∷ 104 ∷ 111 ∷ 115 ∷ 116 ∷ 0x01 ∷ 109 ∷ 0x02 ∷ 0x01 ∷ number m.pages ++ number m.max_pages))
+        (vector first (import_entries 0 m.imports)))
+    ++ section 3 (vector count (indices first m.functions))
+    ++ section 4 (0x01 ∷ 0x70 ∷ 0x00 ∷ number (length m.table))
+    ++ cond imports_memory [] (section 5 (0x01 ∷ 0x01 ∷ number m.pages ++ number m.max_pages))
+    ++ section 6 (vector (length m.globals) (global_entries m.globals))
+    ++ section 7 (
+      vector (count + length m.globals + 1) (
+        exports_own first 0 m.functions
+        ++ exports 103 0x03 0 m.globals
+        ++ [ 0x01, 109, 0x02, 0x00 ]))
+    ++ section 9 (vector (length segments) (joined segments))
+    ++ section 10 (vector count (bodies (type_index 0 types) m.functions))
+    ++ section 11 (vector (length m.data_segments) (data_entries m.data_segments))</code></pre><p><code>imports_memory</code> takes the memory from the host as <code>host</code> <code>m</code>, with the same limits, in place of its own.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Encoder.antt#L326">source</a></div>
+<div class="item" id="d-Encoder-encoded"><pre><code>pub encoded : Module → Bytes
+encoded = encoded_as false</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Encoder.antt#L354">source</a></div>
+<h2>Wasm.Floats</h2>
+<div class="item" id="d-Floats-format"><pre><code>abbrev pub format : FloatTy → Format
+format f32 = binary32
+format f64 = binary64</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L29">source</a></div>
+<div class="item" id="d-Floats-float_width"><pre><code>abbrev pub float_width : FloatTy → ℕ
+float_width f32 = 32
+float_width f64 = 64</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L33">source</a></div>
+<div class="item" id="d-Floats-canonical_bits"><pre><code>abbrev pub canonical_bits : FloatTy → ℕ
+canonical_bits ty = to_bits (format ty) canonical_nan</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L37">source</a></div>
+<div class="item" id="d-Floats-is_canonical"><pre><code>abbrev pub is_canonical : FloatTy → (bits : ℕ) → Bool
+is_canonical ty bits = eqb (bits % top (format ty)) (canonical_bits ty)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L42">source</a></div>
+<div class="item" id="d-Floats-is_arithmetic"><pre><code>abbrev pub is_arithmetic : FloatTy → (bits : ℕ) → Bool
+is_arithmetic ty bits =
+    nan_bits (format ty) bits &amp;&amp; leb (quiet (format ty)) (bits % hid (format ty))
+    &amp;&amp; ltb bits (2 ^ float_width ty)</code></pre><p>With the top digit of its fraction set.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L46">source</a></div>
+<div class="item" id="d-Floats-are_canonical"><pre><code>abbrev pub are_canonical : FloatTy → (operands : List ℕ) → Bool
+are_canonical _ [] = true
+are_canonical ty (a ∷ rest) = (not (nan_bits (format ty) a) || is_canonical ty a) &amp;&amp; are_canonical ty rest</code></pre><p>No operand is a NaN other than the canonical one.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L52">source</a></div>
+<div class="item" id="d-Floats-allows"><pre><code>abbrev pub allows : FloatTy → (all_canonical : Bool) → Float → (bits : ℕ) → Bool
+allows ty all_canonical x bits =
+    cond (is_nan x) (cond all_canonical (is_canonical ty bits &amp;&amp; ltb bits (2 ^ float_width ty)) (is_arithmetic ty bits))
+      (eqb bits (to_bits (format ty) x))</code></pre><p>The bits that an engine may give for this result.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L57">source</a></div>
+<div class="item" id="d-Floats-settled"><pre><code>abbrev pub settled : FloatTy → Float → ℕ
+settled ty x = cond (is_nan x) (canonical_bits ty) (to_bits (format ty) x)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L62">source</a></div>
+<div class="item" id="d-Floats-is_minus"><pre><code>abbrev pub is_minus : FloatTy → (bits : ℕ) → Bool
+is_minus ty a = leb (top (format ty)) a</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L67">source</a></div>
+<div class="item" id="d-Floats-signed_as"><pre><code>abbrev pub signed_as : FloatTy → (negative : Bool) → (bits : ℕ) → ℕ
+signed_as ty negative a = a % top (format ty) + cond negative (top (format ty)) 0</code></pre><p>These work on bits, and keep those of a NaN.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L71">source</a></div>
+<div class="item" id="d-Floats-least"><pre><code>abbrev pub least : Float → Float → Float
+least (nan _ _ _) _ = canonical_nan
+least a (nan _ _ _) = canonical_nan
+least a b = cond (C.lt a b) a (cond (C.lt b a) b (with_sign (is_sign_negative a || is_sign_negative b) a))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L74">source</a></div>
+<div class="item" id="d-Floats-most"><pre><code>abbrev pub most : Float → Float → Float
+most (nan _ _ _) _ = canonical_nan
+most a (nan _ _ _) = canonical_nan
+most a b = cond (C.lt a b) b (cond (C.lt b a) a (with_sign (is_sign_negative a &amp;&amp; is_sign_negative b) a))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L79">source</a></div>
+<div class="item" id="d-Floats-Answer"><pre><code>pub data Answer : Type 0 where
+  bits : ℕ → Answer
+  number : Float → Answer</code></pre><p>An operation gives exactly these bits, or this number, with a NaN&#39;s bits left open.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L85">source</a></div>
+<div class="item" id="d-Floats-float_unary_of"><pre><code>abbrev pub float_unary_of : FloatTy → FloatUnaryOp → (a : ℕ) → Answer
+float_unary_of ty abs a = bits (signed_as ty false a)
+float_unary_of ty neg a = bits (signed_as ty (not (is_minus ty a)) a)
+float_unary_of ty ceil a = number (A.to_whole A.toward_positive (format ty) (of_bits (format ty) a))
+float_unary_of ty floor a = number (A.to_whole A.toward_negative (format ty) (of_bits (format ty) a))
+float_unary_of ty trunc a = number (A.to_whole A.toward_zero (format ty) (of_bits (format ty) a))
+float_unary_of ty nearest a = number (A.to_whole A.ties_even (format ty) (of_bits (format ty) a))
+float_unary_of ty sqrt a = number (A.sqrt (format ty) (of_bits (format ty) a))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L89">source</a></div>
+<div class="item" id="d-Floats-float_binary_of"><pre><code>abbrev pub float_binary_of : FloatTy → FloatBinaryOp → (a b : ℕ) → Answer
+float_binary_of ty plus a b = number (A.add (format ty) (of_bits (format ty) a) (of_bits (format ty) b))
+float_binary_of ty minus a b = number (A.sub (format ty) (of_bits (format ty) a) (of_bits (format ty) b))
+float_binary_of ty times a b = number (A.mul (format ty) (of_bits (format ty) a) (of_bits (format ty) b))
+float_binary_of ty over a b = number (A.div (format ty) (of_bits (format ty) a) (of_bits (format ty) b))
+float_binary_of ty minimum a b = number (least (of_bits (format ty) a) (of_bits (format ty) b))
+float_binary_of ty maximum a b = number (most (of_bits (format ty) a) (of_bits (format ty) b))
+float_binary_of ty copysign a b = bits (signed_as ty (is_minus ty b) a)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L98">source</a></div>
+<div class="item" id="d-Floats-float_compare_of"><pre><code>abbrev pub float_compare_of : FloatTy → FloatComparison → (a b : ℕ) → Bool
+float_compare_of ty equal a b = C.eq (of_bits (format ty) a) (of_bits (format ty) b)
+float_compare_of ty unequal a b = C.ne (of_bits (format ty) a) (of_bits (format ty) b)
+float_compare_of ty less a b = C.lt (of_bits (format ty) a) (of_bits (format ty) b)
+float_compare_of ty greater a b = C.lt (of_bits (format ty) b) (of_bits (format ty) a)
+float_compare_of ty at_most a b = C.le (of_bits (format ty) a) (of_bits (format ty) b)
+float_compare_of ty at_least a b = C.le (of_bits (format ty) b) (of_bits (format ty) a)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L107">source</a></div>
+<div class="item" id="d-Floats-answers"><pre><code>abbrev pub answers : FloatTy → (operands : List ℕ) → Answer → (result : ℕ) → Bool
+answers _ _ (bits a) result = eqb result a
+answers ty operands (number x) result = allows ty (are_canonical ty operands) x result</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L115">source</a></div>
+<div class="item" id="d-Floats-chosen"><pre><code>abbrev pub chosen : FloatTy → Answer → ℕ
+chosen _ (bits a) = a
+chosen ty (number x) = settled ty x</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L119">source</a></div>
+<div class="item" id="d-Floats-truncated"><pre><code>abbrev pub truncated : (n : ℕ) → Sign → Float → Option ℕ
+truncated _ _ (nan _ _ _) = none
+truncated _ _ (inf _) = none
+truncated n unsigned (fin negative m e) =
+    let whole = m * up e / down e in
+    cond (negative &amp;&amp; not (eqb whole 0)) none (cond (ltb whole (2 ^ n)) (some whole) none)
+truncated n signed (fin negative m e) =
+    let whole = m * up e / down e in
+    cond negative (cond (leb whole (2 ^ (n - 1))) (some (negated n whole)) none)
+      (cond (ltb whole (2 ^ (n - 1))) (some whole) none)</code></pre><p>The integer part, if it fits.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L126">source</a></div>
+<div class="item" id="d-Floats-bound"><pre><code>abbrev pub bound : (n : ℕ) → Sign → (negative : Bool) → ℕ
+bound n unsigned negative = cond negative 0 (2 ^ n - 1)
+bound n signed negative = cond negative (2 ^ (n - 1)) (2 ^ (n - 1) - 1)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L137">source</a></div>
+<div class="item" id="d-Floats-saturated"><pre><code>abbrev pub saturated : (n : ℕ) → Sign → Float → ℕ
+saturated _ _ (nan _ _ _) = 0
+saturated n sign (inf negative) = bound n sign negative
+saturated n sign (fin negative m e) = elim (truncated n sign (fin negative m e)) [
+  | some a ↦ a
+  | none ↦ bound n sign negative</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L141">source</a></div>
+<div class="item" id="d-Floats-converted"><pre><code>abbrev pub converted : FloatTy → (n : ℕ) → Sign → (a : ℕ) → Float
+converted to _ unsigned a = round (format to) false a 1
+converted to n signed a = round (format to) (is_negative n a) (magnitude n a) 1</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L149">source</a></div>
+<div class="item" id="d-Floats-Changed"><pre><code>pub data Changed : Type 0 where
+  is_int : Ty → Option ℕ → Changed
+  is_float : (to : FloatTy) → (all_canonical : Bool) → Float → Changed
+  is_value : Value → Changed
+  ill_typed : Changed</code></pre><p><code>none</code> is a trap.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L154">source</a></div>
+<div class="item" id="d-Floats-is_quiet_enough"><pre><code>abbrev pub is_quiet_enough : FloatTy → (a : ℕ) → Bool
+is_quiet_enough ty a = are_canonical ty [ a ]</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L160">source</a></div>
+<div class="item" id="d-Floats-float_operand"><pre><code>abbrev pub float_operand : (to from : FloatTy) → (a : ℕ) → Changed
+float_operand to from a = is_float to (is_quiet_enough from a) (rounded (format to) (of_bits (format from) a))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L163">source</a></div>
+<div class="item" id="d-Floats-same_float"><pre><code>abbrev pub same_float : FloatTy → FloatTy → Bool
+same_float f32 f32 = true
+same_float f64 f64 = true
+same_float _ _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L166">source</a></div>
+<div class="item" id="d-Floats-int_operand"><pre><code>abbrev pub int_operand : Ty → Value → Option ℕ
+int_operand i32 (i32_of a) = some a
+int_operand i64 (i64_of a) = some a
+int_operand _ _ = none</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L171">source</a></div>
+<div class="item" id="d-Floats-float_bits"><pre><code>abbrev pub float_bits : FloatTy → Value → Option ℕ
+float_bits f32 (float_of f32 a) = some a
+float_bits f64 (float_of f64 a) = some a
+float_bits _ _ = none</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L176">source</a></div>
+<div class="item" id="d-Floats-with_operand"><pre><code>abbrev pub with_operand : Option ℕ → (ℕ → Changed) → Changed
+with_operand (some a) f = f a
+with_operand none _ = ill_typed</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L181">source</a></div>
+<div class="item" id="d-Floats-int_like"><pre><code>abbrev pub int_like : FloatTy → Ty
+int_like f32 = i32
+int_like f64 = i64</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L185">source</a></div>
+<div class="item" id="d-Floats-changed"><pre><code>abbrev pub changed : Conversion → Value → Changed
+changed wrap_i64 v = with_operand (int_operand i64 v) λ a. is_value (i32_of (a % 2 ^ 32))
+changed (extend_i32 sign) v = with_operand (int_operand i32 v) λ a. is_value (i64_of (extend sign 32 64 a))
+changed (extend_low ty w) v = with_operand (int_operand ty v) λ a.
+    is_value (value ty (extend signed (width_bits w) (width ty) (a % 2 ^ width_bits w)))
+changed (truncate to from sign) v = with_operand (float_bits from v) λ a.
+    is_int to (truncated (width to) sign (of_bits (format from) a))
+changed (truncate_saturating to from sign) v = with_operand (float_bits from v) λ a.
+    is_int to (some (saturated (width to) sign (of_bits (format from) a)))
+changed (convert to from sign) v = with_operand (int_operand from v) λ a.
+    is_float to true (converted to (width from) sign a)
+changed demote v = with_operand (float_bits f64 v) (float_operand f32 f64)
+changed promote v = with_operand (float_bits f32 v) (float_operand f64 f32)
+changed (to_float ty) v = with_operand (int_operand (int_like ty) v) λ a. is_value (float_of ty a)
+changed (to_int ty) v = with_operand (float_bits ty v) λ a. is_value (value (int_like ty) a)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Floats.antt#L189">source</a></div>
+<h2>Wasm.Fuel</h2>
+<div class="item" id="d-Fuel-run_more_fuel"><pre><code>pub run_more_fuel : (fuel extra : ℕ) (s : State) (vs : Stack) (es : Code)
+    → Grown (run h m fuel s vs es) (run h m (fuel + extra) s vs es)
+run_more_fuel fuel zero s vs es =
+    subst (λ (f : ℕ). Grown (run h m fuel s vs es) (run h m f s vs es)) (sym (add-zero fuel))
+      (grown_refl (run h m fuel s vs es))
+run_more_fuel fuel (suc extra) s vs es =
+    subst (λ (f : ℕ). Grown (run h m fuel s vs es) (run h m f s vs es)) (sym (add-suc fuel extra))
+      (grown_trans (run h m fuel s vs es) (run h m (fuel + extra) s vs es)
+        (run h m (suc (fuel + extra)) s vs es)
+        (run_more_fuel fuel extra s vs es) (run_more (fuel + extra) s vs es))</code></pre><p>Any more fuel: an outcome that did not run out stays, and one that ran out with store <code>t</code> becomes one whose requests begin with <code>t.history</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L630">source</a></div>
+<div class="item" id="d-Fuel-perform_more_fuel"><pre><code>pub perform_more_fuel : (fuel extra : ℕ) (s : State) (vs : Stack) (i : Instr)
+    → Grown (perform h m fuel s vs i) (perform h m (fuel + extra) s vs i)
+perform_more_fuel fuel zero s vs i =
+    subst (λ (f : ℕ). Grown (perform h m fuel s vs i) (perform h m f s vs i)) (sym (add-zero fuel))
+      (grown_refl (perform h m fuel s vs i))
+perform_more_fuel fuel (suc extra) s vs i =
+    subst (λ (f : ℕ). Grown (perform h m fuel s vs i) (perform h m f s vs i)) (sym (add-suc fuel extra))
+      (grown_trans (perform h m fuel s vs i) (perform h m (fuel + extra) s vs i)
+        (perform h m (suc (fuel + extra)) s vs i)
+        (perform_more_fuel fuel extra s vs i) (perform_more (fuel + extra) s vs i))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L641">source</a></div>
+<div class="item" id="d-Fuel-ran_out_shows"><pre><code>pub ran_out_shows : (fuel extra : ℕ) (s : State) (vs : Stack) (es : Code) (t : Store)
+    → run h m fuel s vs es ≡ out_of_fuel t
+    → Since t.history (run h m (fuel + extra) s vs es)
+ran_out_shows fuel extra s vs es t is =
+    subst (λ (o : Outcome). Grown o (run h m (fuel + extra) s vs es)) is (run_more_fuel fuel extra s vs es)</code></pre><p>So a run that ran out with store <code>t</code> shows <code>t</code>&#39;s requests first in every run with more fuel,</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L653">source</a></div>
+<div class="item" id="d-Fuel-trapped_stays"><pre><code>pub trapped_stays : (fuel extra : ℕ) (s : State) (vs : Stack) (es : Code) (t : Store)
+    → run h m fuel s vs es ≡ trapping t
+    → run h m (fuel + extra) s vs es ≡ trapping t
+trapped_stays fuel extra s vs es t is =
+    sym (subst (λ (o : Outcome). Grown o (run h m (fuel + extra) s vs es)) is (run_more_fuel fuel extra s vs es))</code></pre><p>and one that trapped traps alike with more fuel (as do the other outcomes but running out).</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L660">source</a></div>
+<div class="item" id="d-Fuel-Since"><pre><code>abbrev pub Since : List Event → Outcome → Type 0
+Since earlier (finished s _) = IsSuffix earlier s.store.history
+Since earlier (branching _ s _) = IsSuffix earlier s.store.history
+Since earlier (returning s _) = IsSuffix earlier s.store.history
+Since earlier (trapping t) = IsSuffix earlier t.history
+Since _ stuck = Unit
+Since earlier (out_of_fuel t) = IsSuffix earlier t.history</code></pre><p>The requests that an outcome shows begin with <code>earlier</code>, where it has a store.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L29">source</a></div>
+<div class="item" id="d-Fuel-Grown"><pre><code>abbrev pub Grown : Outcome → Outcome → Type 0
+Grown (out_of_fuel t) later = Since t.history later
+Grown o later = o ≡ later</code></pre><p>What an outcome may become with more fuel: itself, unless it ran out; then anything that shows the requests that it had made first.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L39">source</a></div>
+<div class="item" id="d-Fuel-since_earlier"><pre><code>pub since_earlier : {earlier later : List Event} (o : Outcome)
+    → IsSuffix earlier later → Since later o → Since earlier o
+since_earlier (finished _ _) first it = IsSuffix-trans first it
+since_earlier (branching _ _ _) first it = IsSuffix-trans first it
+since_earlier (returning _ _) first it = IsSuffix-trans first it
+since_earlier (trapping _) first it = IsSuffix-trans first it
+since_earlier stuck _ _ = tt
+since_earlier (out_of_fuel _) first it = IsSuffix-trans first it</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L43">source</a></div>
+<div class="item" id="d-Fuel-grown_refl"><pre><code>pub grown_refl : (o : Outcome) → Grown o o
+grown_refl (finished _ _) = refl
+grown_refl (branching _ _ _) = refl
+grown_refl (returning _ _) = refl
+grown_refl (trapping _) = refl
+grown_refl stuck = refl
+grown_refl (out_of_fuel t) = suffix_refl t.history</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L52">source</a></div>
+<div class="item" id="d-Fuel-grown_trans"><pre><code>pub grown_trans : (a b c : Outcome) → Grown a b → Grown b c → Grown a c
+grown_trans (out_of_fuel _) b c first second = since_grown b c first second
+grown_trans _ _ c first second = subst (λ (x : Outcome). Grown x c) (sym first) second</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Fuel.antt#L64">source</a></div>
+<h2>Wasm.Interpreter</h2>
+<div class="item" id="d-Interpreter-Outcome"><pre><code>pub data Outcome : Type 0 where
+  finished : State → Stack → Outcome
+  branching : (depth : ℕ) → State → Stack → Outcome
+  returning : State → Stack → Outcome
+  -- Where it stops, the store keeps what the program had done: its memory and its requests.
+  trapping : Store → Outcome
+  stuck : Outcome  -- which validation rules out
+  out_of_fuel : Store → Outcome</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L27">source</a></div>
+<div class="item" id="d-Interpreter-Spent"><pre><code>abbrev pub Spent : Outcome → Type 0
+Spent o = (t : Store) × (o ≡ out_of_fuel t)</code></pre><p>An outcome that ran out of fuel, or trapped, with the store it had then.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L37">source</a></div>
+<div class="item" id="d-Interpreter-Trapped"><pre><code>abbrev pub Trapped : Outcome → Type 0
+Trapped o = (t : Store) × (o ≡ trapping t)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L40">source</a></div>
+<div class="item" id="d-Interpreter-Reply"><pre><code>pub record Reply : Type 0 where
+  pub results : Stack
+  pub received : Memory</code></pre><p>What the host answers, by all that it was asked before: its results and the memory after it, or nothing, where it ends the program.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L45">source</a></div>
+<div class="item" id="d-Interpreter-Host"><pre><code>abbrev pub Host : Type 0
+Host = (history : List Event) → (function : ℕ) → (arguments : Stack) → Memory → Option Reply</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L49">source</a></div>
+<div class="item" id="d-Interpreter-finish_change"><pre><code>abbrev pub finish_change : State → Stack → Changed → Outcome
+finish_change s vs (is_int ty (some a)) = finished s (value ty a ∷ vs)
+finish_change s _ (is_int _ none) = trapping s.store
+finish_change s vs (is_float to _ x) = finished s (float_of to (settled to x) ∷ vs)
+finish_change s vs (is_value v) = finished s (v ∷ vs)
+finish_change _ _ ill_typed = stuck</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L52">source</a></div>
+<div class="item" id="d-Interpreter-compute"><pre><code>unfoldable pub compute : Instr → State → Stack → Outcome
+compute nop s vs = finished s vs
+compute unreachable s _ = trapping s.store
+compute drop s (_ ∷ vs) = finished s vs
+compute select s (i32_of c ∷ b ∷ a ∷ vs) = finished s (cond (eqb c 0) b a ∷ vs)
+compute (const v) s vs = finished s (v ∷ vs)
+compute (unary ty op) s (v ∷ vs) = elim (bits_of ty v) [
+  | some a ↦ finished s (value ty (unary_bits op (width ty) a) ∷ vs)
+  | none ↦ stuck</code></pre><p>The operations on the stack alone.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L60">source</a></div>
+<div class="item" id="d-Interpreter-after_label"><pre><code>unfoldable pub after_label : (outer : Stack) → Outcome → Outcome
+after_label outer (finished s vs) = finished s (vs ++ outer)
+after_label outer (branching (suc depth) s vs) = branching depth s vs
+after_label outer (branching zero s vs) = stuck
+after_label outer other = other</code></pre><p>What a label makes of its code&#39;s outcome, but for a branch to it.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L183">source</a></div>
+<div class="item" id="d-Interpreter-after_call"><pre><code>unfoldable pub after_call : (count : ℕ) → State → (outer : Stack) → Outcome → Outcome
+after_call _ caller outer (finished s vs) = finished (record caller { store = s.store }) (vs ++ outer)
+after_call count caller outer (returning s vs) = elim (split count vs) [
+  | some (top, _) ↦ finished (record caller { store = s.store }) (top ++ outer)
+  | none ↦ stuck</code></pre><p>What a caller makes of its callee&#39;s outcome. A branch out of the body is a return.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L190">source</a></div>
+<div class="item" id="d-Interpreter-after_host"><pre><code>unfoldable pub after_host : Module → State → ℕ → FunctionType → (arguments rest : Stack) → Option Reply → Outcome
+after_host m s x type arguments rest (some reply) =
+    cond (is_reply m type s.store.memory reply.results reply.received)
+      (finished (answered s x arguments reply.results reply.received) (reply.results ++ rest)) stuck
+after_host _ s _ _ _ _ none = trapping s.store</code></pre><p>What the host&#39;s answer makes of a call.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Interpreter.antt#L206">source</a></div>
+<h2>Wasm.Leb</h2>
+<div class="item" id="d-Leb-Bytes"><pre><code>abbrev pub Bytes : Type 0
+Bytes = List ℕ</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L15">source</a></div>
+<div class="item" id="d-Leb-unsigned_leb"><pre><code>pub unsigned_leb : (fuel n : ℕ) → Bytes
+unsigned_leb zero _ = []
+unsigned_leb (suc fuel) n =
+    cond (ltb n 128) [ n ] ((128 + n % 128) ∷ unsigned_leb fuel (n / 128))</code></pre><p>Seven bits a byte, the lowest first; a top bit says that more follow. The fuel is the most bytes that it may take.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L22">source</a></div>
+<div class="item" id="d-Leb-signed_leb"><pre><code>pub signed_leb : (fuel width bits : ℕ) → Bytes
+signed_leb zero _ _ = []
+signed_leb (suc fuel) width bits =
+    cond (leb (2 ^ (width - 1)) bits)
+      (cond (leb (2 ^ width) (bits + 64)) [ bits + 128 - 2 ^ width ]
+        ((128 + bits % 128) ∷ signed_leb fuel (width - 7) (bits / 128)))
+      (cond (ltb bits 64) [ bits ] ((128 + bits % 128) ∷ signed_leb fuel (width - 7) (bits / 128)))</code></pre><p>Of the number that <code>bits</code> is in two&#39;s complement over <code>width</code> bits. It stops at the first byte whose seven bits, as a number in two&#39;s complement, are the whole number; the rest of the number is the arithmetic shift, which over <code>width - 7</code> bits is <code>bits / 128</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L30">source</a></div>
+<div class="item" id="d-Leb-read_unsigned"><pre><code>pub read_unsigned : (fuel width : ℕ) → Bytes → Option (ℕ × Bytes)
+read_unsigned zero _ _ = none
+read_unsigned (suc _) _ [] = none
+read_unsigned (suc fuel) width (n ∷ rest) =
+    cond (leb 256 n) none (
+      cond (ltb n 128) (cond (ltb n (2 ^ width)) (some (n, rest)) none)
+        (cond (ltb 7 width) (continued n (read_unsigned fuel (width - 7) rest)) none))</code></pre><p>u_width: a byte below 128 ends the number, and must be below 2 ^ width.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L45">source</a></div>
+<div class="item" id="d-Leb-read_signed"><pre><code>pub read_signed : (fuel width : ℕ) → Bytes → Option (ℕ × Bytes)
+read_signed zero _ _ = none
+read_signed (suc _) _ [] = none
+read_signed (suc fuel) width (n ∷ rest) =
+    cond (leb 256 n) none (
+      cond (ltb n 128)
+        (cond (ltb n 64)
+          (cond (ltb n (2 ^ (width - 1))) (some (n, rest)) none)
+          (cond (leb 128 (n + 2 ^ (width - 1))) (some (n + 2 ^ width - 128, rest)) none))
+        (cond (ltb 7 width) (continued n (read_signed fuel (width - 7) rest)) none))</code></pre><p>s_width, as a number in two&#39;s complement over <code>width</code> bits: a byte below 128 ends the number, and its seven bits, in two&#39;s complement, must fit in <code>width</code> bits.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L55">source</a></div>
+<div class="item" id="d-Leb-unsigned_round_trip"><pre><code>pub unsigned_round_trip : (fuel width n : ℕ) (rest : Bytes) → n &lt; 2 ^ width → width ≤ 7 * suc fuel
+    → read_unsigned (suc fuel) width (unsigned_leb (suc fuel) n ++ rest) ≡ some (n, rest)
+unsigned_round_trip zero width n rest below short = by_bool (ltb n 128)
+  (λ small. unsigned_small zero width n rest below small)
+  (λ big. absurd (omega only (short,
+    wide_enough width n below ((ltb-eq-false_iff n 128).0 big))))
+unsigned_round_trip (suc fuel) width n rest below short = by_bool (ltb n 128)
+  (λ small. unsigned_small (suc fuel) width n rest below small)
+  (λ big.
+    let big&#39; : 128 ≤ n = (ltb-eq-false_iff n 128).0 big in
+    let wide : 7 &lt; width = wide_enough width n below big&#39; in
+    let split : 2 ^ width ≡ 128 * 2 ^ (width - 7) = split_pow width (omega only wide) in
+    unsigned_big (suc fuel) width n rest big wide
+      (unsigned_round_trip fuel (width - 7) (n / 128) rest (omega only (below, split, big&#39;))
+        (omega only (short, wide))))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L106">source</a></div>
+<div class="item" id="d-Leb-signed_round_trip"><pre><code>pub signed_round_trip : (fuel width bits : ℕ) (rest : Bytes) → 1 ≤ width → bits &lt; 2 ^ width
+    → width ≤ 7 * suc fuel
+    → read_signed (suc fuel) width (signed_leb (suc fuel) width bits ++ rest) ≡ some (bits, rest)
+signed_round_trip zero width bits rest one below short =
+    signed_step zero width bits rest one below (λ wide. absurd (omega only (wide, short)))
+signed_round_trip (suc fuel) width bits rest one below short =
+    signed_step (suc fuel) width bits rest one below (λ wide.
+      signed_round_trip fuel (width - 7) (bits / 128) rest (omega only wide)
+        (omega only (below, split_pow width (omega only wide))) (omega only (short, wide)))</code></pre><p><code>bits</code> in two&#39;s complement over <code>width</code> bits, which <code>fuel + 1</code> bytes are enough for.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L206">source</a></div>
+<div class="item" id="d-Leb-unsigned_shortest"><pre><code>pub unsigned_shortest : (fuel k n : ℕ) → n &lt; 2 ^ (7 * k + 7) → length (unsigned_leb fuel n) ≤ suc k
+unfolding unsigned_leb
+unsigned_shortest zero _ _ _ = omega
+unsigned_shortest (suc fuel) zero n below =
+    rw ((ltb-eq-true_iff n 128).1 (omega only below)) omega
+unsigned_shortest (suc fuel) (suc j) n below = by_bool (ltb n 128)
+  (λ small. rw small omega)
+  (λ big.
+    let split : 2 ^ (7 * suc j + 7) ≡ 128 * 2 ^ (7 * j + 7) = shift_pow (7 * suc j + 7) (7 * j + 7) omega in
+    rw big (omega only (unsigned_shortest fuel j (n / 128) (omega only (below, split)))))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L225">source</a></div>
+<div class="item" id="d-Leb-signed_shortest_positive"><pre><code>pub signed_shortest_positive : (fuel k width bits : ℕ) → 7 * k + 7 ≤ width
+    → bits &lt; 2 ^ (7 * k + 6) → length (signed_leb fuel width bits) ≤ suc k
+unfolding signed_leb
+signed_shortest_positive zero _ _ _ _ _ = omega
+signed_shortest_positive (suc fuel) zero width bits room below =
+    let positive : leb (2 ^ (width - 1)) bits ≡ false = (leb-eq-false_iff (2 ^ (width - 1)) bits).1
+      (omega only (below, two-pow-le-two-pow 6 (width - 1) (omega only room))) in
+    rw (positive, (ltb-eq-true_iff bits 64).1 (omega only below)) omega
+signed_shortest_positive (suc fuel) (suc j) width bits room below =
+    let positive : leb (2 ^ (width - 1)) bits ≡ false = (leb-eq-false_iff (2 ^ (width - 1)) bits).1
+      (omega only (below, two-pow-le-two-pow (7 * suc j + 6) (width - 1) (omega only room))) in
+    by_bool (ltb bits 64)
+      (λ small. rw (positive, small) omega)
+      (λ big.
+        let split : 2 ^ (7 * suc j + 6) ≡ 128 * 2 ^ (7 * j + 6) =
+          shift_pow (7 * suc j + 6) (7 * j + 6) omega in
+        rw (positive, big) (omega only (signed_shortest_positive fuel j (width - 7) (bits / 128)
+          (omega only room) (omega only (below, split)))))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L236">source</a></div>
+<div class="item" id="d-Leb-signed_shortest_negative"><pre><code>pub signed_shortest_negative : (fuel k width bits : ℕ) → 7 * k + 7 ≤ width → bits &lt; 2 ^ width
+    → 2 ^ width ≤ bits + 2 ^ (7 * k + 6) → length (signed_leb fuel width bits) ≤ suc k
+unfolding signed_leb
+signed_shortest_negative zero _ _ _ _ _ _ = omega
+signed_shortest_negative (suc fuel) zero width bits room below above =
+    let half : 2 ^ width ≡ 2 * 2 ^ (width - 1) = half_pow width (omega only room) in
+    let negative : leb (2 ^ (width - 1)) bits ≡ true = (leb-eq-true_iff (2 ^ (width - 1)) bits).1
+      (omega only (above, half, two-pow-le-two-pow 6 (width - 1) (omega only room))) in
+    rw (negative, (leb-eq-true_iff (2 ^ width) (bits + 64)).1 (omega only above)) omega
+signed_shortest_negative (suc fuel) (suc j) width bits room below above =
+    let half : 2 ^ width ≡ 2 * 2 ^ (width - 1) = half_pow width (omega only room) in
+    let negative : leb (2 ^ (width - 1)) bits ≡ true = (leb-eq-true_iff (2 ^ (width - 1)) bits).1
+      (omega only (above, half, two-pow-le-two-pow (7 * suc j + 6) (width - 1) (omega only room))) in
+    by_bool (leb (2 ^ width) (bits + 64))
+      (λ small. rw (negative, small) omega)
+      (λ big.
+        let split : 2 ^ (7 * suc j + 6) ≡ 128 * 2 ^ (7 * j + 6) =
+          shift_pow (7 * suc j + 6) (7 * j + 6) omega in
+        let whole : 2 ^ width ≡ 128 * 2 ^ (width - 7) = split_pow width (omega only room) in
+        rw (negative, big) (omega only (signed_shortest_negative fuel j (width - 7) (bits / 128)
+          (omega only room) (omega only (below, whole)) (omega only (above, split, whole)))))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L255">source</a></div>
+<div class="item" id="d-Leb-u32"><pre><code>pub u32 : ℕ → Bytes
+u32 = unsigned_leb 5</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L279">source</a></div>
+<div class="item" id="d-Leb-s32"><pre><code>pub s32 : ℕ → Bytes
+s32 = signed_leb 5 32</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L282">source</a></div>
+<div class="item" id="d-Leb-s33"><pre><code>pub s33 : ℕ → Bytes
+s33 = signed_leb 5 33</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L285">source</a></div>
+<div class="item" id="d-Leb-s64"><pre><code>pub s64 : ℕ → Bytes
+s64 = signed_leb 10 64</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L288">source</a></div>
+<div class="item" id="d-Leb-u32_round_trip"><pre><code>pub u32_round_trip : (n : ℕ) (rest : Bytes) → n &lt; 2 ^ 32 → read_unsigned 5 32 (u32 n ++ rest) ≡ some (n, rest)
+unfolding u32
+u32_round_trip n rest below = unsigned_round_trip 4 32 n rest below omega</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L291">source</a></div>
+<div class="item" id="d-Leb-s32_round_trip"><pre><code>pub s32_round_trip : (bits : ℕ) (rest : Bytes) → bits &lt; 2 ^ 32
+    → read_signed 5 32 (s32 bits ++ rest) ≡ some (bits, rest)
+unfolding s32
+s32_round_trip bits rest below = signed_round_trip 4 32 bits rest omega below omega</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L295">source</a></div>
+<div class="item" id="d-Leb-s33_round_trip"><pre><code>pub s33_round_trip : (bits : ℕ) (rest : Bytes) → bits &lt; 2 ^ 33
+    → read_signed 5 33 (s33 bits ++ rest) ≡ some (bits, rest)
+unfolding s33
+s33_round_trip bits rest below = signed_round_trip 4 33 bits rest omega below omega</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L300">source</a></div>
+<div class="item" id="d-Leb-s64_round_trip"><pre><code>pub s64_round_trip : (bits : ℕ) (rest : Bytes) → bits &lt; 2 ^ 64
+    → read_signed 10 64 (s64 bits ++ rest) ≡ some (bits, rest)
+unfolding s64
+s64_round_trip bits rest below = signed_round_trip 9 64 bits rest omega below omega</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Leb.antt#L305">source</a></div>
+<h2>Wasm.Memory</h2>
+<div class="item" id="d-Memory-Memory"><pre><code>pub record Memory : Type 0 where
+  pub pages : ℕ
+  pub bytes : (address : ℕ) → ℕ</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L9">source</a></div>
+<div class="item" id="d-Memory-page_size"><pre><code>abbrev pub page_size : ℕ
+page_size = 65536</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L13">source</a></div>
+<div class="item" id="d-Memory-size_of"><pre><code>abbrev pub size_of : Width → ℕ
+size_of w = width_bits w / 8</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L16">source</a></div>
+<div class="item" id="d-Memory-is_inside"><pre><code>abbrev pub is_inside : Memory → (address size : ℕ) → Bool
+is_inside memory address size = leb (address + size) (memory.pages * page_size)</code></pre><p>The address is exact: a base and an offset never wrap round.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L20">source</a></div>
+<div class="item" id="d-Memory-read_number"><pre><code>abbrev pub read_number : (bytes : ℕ → ℕ) (address size : ℕ) → ℕ
+read_number _ _ zero = 0
+read_number bytes address (suc size) =
+    bytes address + 256 * read_number bytes (address + 1) size</code></pre><p>Little-endian.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L24">source</a></div>
+<div class="item" id="d-Memory-write_number"><pre><code>abbrev pub write_number : (bytes : ℕ → ℕ) (address size number : ℕ) → ℕ → ℕ
+write_number bytes address size number other =
+    cond (leb address other &amp;&amp; ltb other (address + size))
+      (number / 256 ^ (other - address) % 256) (bytes other)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L29">source</a></div>
+<div class="item" id="d-Memory-filled"><pre><code>abbrev pub filled : (bytes : ℕ → ℕ) (address size byte : ℕ) → ℕ → ℕ
+filled bytes address size byte other =
+    cond (leb address other &amp;&amp; ltb other (address + size)) byte (bytes other)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L34">source</a></div>
+<div class="item" id="d-Memory-copied"><pre><code>abbrev pub copied : (bytes : ℕ → ℕ) (to from size : ℕ) → ℕ → ℕ
+copied bytes to from size other =
+    cond (leb to other &amp;&amp; ltb other (to + size)) (bytes (from + (other - to))) (bytes other)</code></pre><p>As if the source were read first, so the two may overlap.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L39">source</a></div>
+<div class="item" id="d-Memory-grown"><pre><code>abbrev pub grown : Memory → (more : ℕ) → Memory
+grown memory more = record {
+  pages = memory.pages + more;
+  bytes = λ address. cond (ltb address (memory.pages * page_size)) (memory.bytes address) 0;</code></pre><p>New pages hold zeros.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Memory.antt#L44">source</a></div>
+<h2>Wasm.Numbers</h2>
+<div class="item" id="d-Numbers-width"><pre><code>abbrev pub width : Ty → ℕ
+width i32 = 32
+width i64 = 64</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L13">source</a></div>
+<div class="item" id="d-Numbers-width_bits"><pre><code>abbrev pub width_bits : Width → ℕ
+width_bits bits8 = 8
+width_bits bits16 = 16
+width_bits bits32 = 32
+width_bits bits64 = 64</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L17">source</a></div>
+<div class="item" id="d-Numbers-value"><pre><code>abbrev pub value : Ty → (bits : ℕ) → Value
+value i32 bits = i32_of bits
+value i64 bits = i64_of bits</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L23">source</a></div>
+<div class="item" id="d-Numbers-zero_of"><pre><code>abbrev pub zero_of : ValueTy → Value
+zero_of (int ty) = value ty 0
+zero_of (float ty) = float_of ty 0</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L27">source</a></div>
+<div class="item" id="d-Numbers-bits_of"><pre><code>abbrev pub bits_of : Ty → Value → Option ℕ
+bits_of i32 (i32_of bits) = some bits
+bits_of i64 (i64_of bits) = some bits
+bits_of _ _ = none</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L31">source</a></div>
+<div class="item" id="d-Numbers-is_negative"><pre><code>abbrev pub is_negative : (n bits : ℕ) → Bool
+is_negative n a = leb (2 ^ (n - 1)) a</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L36">source</a></div>
+<div class="item" id="d-Numbers-magnitude"><pre><code>abbrev pub magnitude : (n bits : ℕ) → ℕ
+magnitude n a = cond (is_negative n a) (2 ^ n - a) a</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L39">source</a></div>
+<div class="item" id="d-Numbers-negated"><pre><code>abbrev pub negated : (n bits : ℕ) → ℕ
+negated n a = (2 ^ n - a) % 2 ^ n</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L42">source</a></div>
+<div class="item" id="d-Numbers-extend"><pre><code>abbrev pub extend : Sign → (from to bits : ℕ) → ℕ
+extend unsigned _ _ a = a
+extend signed from to a = cond (is_negative from a) (a + (2 ^ to - 2 ^ from)) a</code></pre><p>From <code>from</code> bits to <code>to</code> bits.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L46">source</a></div>
+<div class="item" id="d-Numbers-signed_quotient"><pre><code>abbrev pub signed_quotient : (n a b : ℕ) → Option ℕ
+signed_quotient n a b =
+    let q = magnitude n a / magnitude n b in
+    cond (beq (is_negative n a) (is_negative n b))
+      (cond (eqb q (2 ^ (n - 1))) none (some q))  -- MIN / -1 doesn&#39;t fit
+      (some (negated n q))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L50">source</a></div>
+<div class="item" id="d-Numbers-signed_remainder"><pre><code>abbrev pub signed_remainder : (n a b : ℕ) → ℕ
+signed_remainder n a b =
+    let r = magnitude n a % magnitude n b in
+    cond (is_negative n a) (negated n r) r</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L57">source</a></div>
+<div class="item" id="d-Numbers-shifted_right"><pre><code>abbrev pub shifted_right : Sign → (n a k : ℕ) → ℕ
+shifted_right unsigned n a k = a / 2 ^ k
+shifted_right signed n a k =
+    cond (is_negative n a) (a / 2 ^ k + (2 ^ n - 2 ^ (n - k))) (a / 2 ^ k)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L62">source</a></div>
+<div class="item" id="d-Numbers-rotated_left"><pre><code>abbrev pub rotated_left : (n a k : ℕ) → ℕ
+rotated_left n a k = a * 2 ^ k % 2 ^ n + a / 2 ^ (n - k)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L67">source</a></div>
+<div class="item" id="d-Numbers-binary_bits"><pre><code>abbrev pub binary_bits : BinaryOp → (n a b : ℕ) → Option ℕ
+binary_bits add n a b = some ((a + b) % 2 ^ n)
+binary_bits sub n a b = some ((a + (2 ^ n - b)) % 2 ^ n)
+binary_bits mul n a b = some (a * b % 2 ^ n)
+binary_bits and _ a b = some (Nat.bit_and a b)
+binary_bits or _ a b = some (Nat.bit_or a b)
+binary_bits xor _ a b = some (Nat.bit_xor a b)
+binary_bits shl n a b = some (a * 2 ^ (b % n) % 2 ^ n)
+binary_bits (shr sign) n a b = some (shifted_right sign n a (b % n))
+binary_bits rotl n a b = some (rotated_left n a (b % n))
+binary_bits rotr n a b = some (rotated_left n a ((n - b % n) % n))
+binary_bits (div unsigned) _ a b = cond (eqb b 0) none (some (a / b))
+binary_bits (div signed) n a b = cond (eqb b 0) none (signed_quotient n a b)
+binary_bits (rem unsigned) _ a b = cond (eqb b 0) none (some (a % b))
+binary_bits (rem signed) n a b = cond (eqb b 0) none (some (signed_remainder n a b))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L70">source</a></div>
+<div class="item" id="d-Numbers-key"><pre><code>abbrev pub key : Sign → (n a : ℕ) → ℕ
+key unsigned _ a = a
+key signed n a = (a + 2 ^ (n - 1)) % 2 ^ n</code></pre><p>Adding 2^(n-1) modulo 2^n turns the signed order into the unsigned one.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L87">source</a></div>
+<div class="item" id="d-Numbers-compare_bits"><pre><code>abbrev pub compare_bits : Comparison → (n a b : ℕ) → Bool
+compare_bits eq _ a b = eqb a b
+compare_bits ne _ a b = not (eqb a b)
+compare_bits (lt sign) n a b = ltb (key sign n a) (key sign n b)
+compare_bits (gt sign) n a b = ltb (key sign n b) (key sign n a)
+compare_bits (le sign) n a b = leb (key sign n a) (key sign n b)
+compare_bits (ge sign) n a b = leb (key sign n b) (key sign n a)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L91">source</a></div>
+<div class="item" id="d-Numbers-flag"><pre><code>abbrev pub flag : Bool → Value
+flag b = i32_of (cond b 1 0)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L99">source</a></div>
+<div class="item" id="d-Numbers-run_length"><pre><code>abbrev pub run_length : (count : ℕ) → (ℕ → Bool) → ℕ
+run_length zero _ = 0
+run_length (suc count) test = cond (test 0) (suc (run_length count λ i. test (suc i))) 0</code></pre><p>How many times <code>test</code> holds at 0, 1, and so on before it first fails, below <code>count</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L103">source</a></div>
+<div class="item" id="d-Numbers-bit"><pre><code>abbrev pub bit : (a i : ℕ) → ℕ
+bit a i = a / 2 ^ i % 2</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L107">source</a></div>
+<div class="item" id="d-Numbers-ones"><pre><code>abbrev pub ones : (count a : ℕ) → ℕ
+ones zero _ = 0
+ones (suc count) a = bit a count + ones count a</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L110">source</a></div>
+<div class="item" id="d-Numbers-unary_bits"><pre><code>abbrev pub unary_bits : UnaryOp → (n a : ℕ) → ℕ
+unary_bits clz n a = run_length n λ i. eqb (bit a (n - 1 - i)) 0
+unary_bits ctz n a = run_length n λ i. eqb (bit a i) 0
+unary_bits popcnt n a = ones n a</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Numbers.antt#L114">source</a></div>
+<h2>Wasm.Observed</h2>
+<div class="item" id="d-Observed-bits_in"><pre><code>pub bits_in : Value → ℕ
+bits_in (i32_of n) = n
+bits_in (i64_of n) = n
+bits_in (float_of _ n) = n</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L19">source</a></div>
+<div class="item" id="d-Observed-with_segments"><pre><code>pub with_segments : (bytes : ℕ → ℕ) → List Segment → ℕ → ℕ
+with_segments bytes [] = bytes
+with_segments bytes (it ∷ rest) = with_segments
+  (λ at. cond (leb it.start at &amp;&amp; ltb at (it.start + length it.contents))
+    (get_or it.contents (at - it.start) 0) (bytes at)) rest</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L44">source</a></div>
+<div class="item" id="d-Observed-initial"><pre><code>pub initial : Module → Store
+initial m = record {
+  memory = record { pages = m.pages; bytes = with_segments (λ _. 0) m.data_segments };
+  globals = m.globals;
+  history = [];</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L50">source</a></div>
+<div class="item" id="d-Observed-initial_bytes"><pre><code>pub initial_bytes : (m : Module) (start : ℕ) (contents : List ℕ)
+    → m.data_segments ≡ [ record { start = start; contents = contents } ]
+    → (a : ℕ)
+    → (initial m).memory.bytes a
+      ≡ cond (leb start a &amp;&amp; ltb a (start + length contents)) (get_or contents (a - start) 0) 0
+unfolding initial with_segments
+initial_bytes m start contents one a = ap (λ segments. with_segments (λ _. 0) segments a) one</code></pre><p>A module with one data segment starts with its bytes there, and zeros elsewhere.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L58">source</a></div>
+<div class="item" id="d-Observed-initial_pages"><pre><code>pub initial_pages : (m : Module) → (initial m).memory.pages ≡ m.pages
+unfolding initial
+initial_pages _ = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L66">source</a></div>
+<div class="item" id="d-Observed-initial_history"><pre><code>pub initial_history : (m : Module) → (initial m).history ≡ []
+unfolding initial
+initial_history _ = refl</code></pre><p>A module starts with no calls of the host.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L71">source</a></div>
+<div class="item" id="d-Observed-test_host"><pre><code>pub test_host : Module → Host
+test_host m history x arguments memory = elim (get_elem? m.imports x) [
+  | some type ↦
+      let seed = length history + sum (numbers arguments) in
+      some (record {
+        results = reverse (replies seed type.results);
+        received = record memory { bytes = write_number memory.bytes (seed % 1000) 1 (seed % 256) };
+      })
+  | none ↦ none</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L88">source</a></div>
+<div class="item" id="d-Observed-observed"><pre><code>pub observed : Module → (function : ℕ) (arguments : List Value) → (addresses : List ℕ) → List ℕ
+observed m x arguments addresses =
+    shown addresses (perform (test_host m) m 100000 (record { store = initial m; locals = [] }) arguments
+      (call (length m.imports + x)))</code></pre><p>What calling the function leaves: the ending, the pages, the results, the globals, some words of the memory and the requests to the host.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L101">source</a></div>
+<div class="item" id="d-Observed-module_bytes"><pre><code>pub module_bytes : Module → List ℕ
+module_bytes m = cond (is_valid m) 1 0 ∷ encoded m</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Observed.antt#L106">source</a></div>
+<h2>Wasm.Sound</h2>
+<div class="item" id="d-Sound-Ends"><pre><code>abbrev pub Ends : State → Stack → (code rest : Code) → Outcome → Type 0
+Ends s vs es rest (finished s&#39; vs&#39;) = Steps m s vs es (going s&#39; vs&#39; rest)
+Ends s vs es _ (branching depth s&#39; vs&#39;) =
+    (dead : Code) × Steps m s vs es (going s&#39; vs&#39; (br depth ⨾ dead))
+Ends s vs es _ (returning s&#39; vs&#39;) =
+    (dead : Code) × Steps m s vs es (going s&#39; vs&#39; (return ⨾ dead))
+Ends s vs es _ (trapping _) = Steps m s vs es trapped
+Ends _ _ _ _ stuck = Unit
+Ends _ _ _ _ (out_of_fuel _) = Unit</code></pre><p>From here, some steps end as this outcome says, with <code>rest</code> left to do if it finished.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Sound.antt#L57">source</a></div>
+<h2>Wasm.Step</h2>
+<div class="item" id="d-Step-Step"><pre><code>pub data Step : State → Stack → Code → Next → Type 0 where
+  computes : {s : State} {i : Instr} {before after vs : Stack} {es : Code}
+      → Gives i before (some after)
+      → Step s (before ++ vs) (i ⨾ es) (going s (after ++ vs) es)
+  computes_trap : {s : State} {i : Instr} {before vs : Stack} {es : Code}
+      → Gives i before none
+      → Step s (before ++ vs) (i ⨾ es) trapped
+  stops : {s : State} {vs : Stack} {es : Code} → Step s vs (unreachable ⨾ es) trapped
+
+  -- Variables
+  gets_local : {s : State} {vs : Stack} {es : Code} {x : ℕ} {v : Value}
+      → get_elem? s.locals x ≡ some v
+      → Step s vs (local_get x ⨾ es) (going s (v ∷ vs) es)
+  sets_local : {s : State} {vs : Stack} {es : Code} {x : ℕ} {v : Value}
+      → x &lt; length s.locals
+      → Step s (v ∷ vs) (local_set x ⨾ es) (going (record s { locals = set s.locals x v }) vs es)
+  tees_local : {s : State} {vs : Stack} {es : Code} {x : ℕ} {v : Value}
+      → x &lt; length s.locals
+      → Step s (v ∷ vs) (local_tee x ⨾ es)
+          (going (record s { locals = set s.locals x v }) (v ∷ vs) es)
+  gets_global : {s : State} {vs : Stack} {es : Code} {x : ℕ} {v : Value}
+      → get_elem? s.store.globals x ≡ some v
+      → Step s vs (global_get x ⨾ es) (going s (v ∷ vs) es)
+  sets_global : {s : State} {vs : Stack} {es : Code} {x : ℕ} {v : Value}
+      → x &lt; length s.store.globals
+      → Step s (v ∷ vs) (global_set x ⨾ es)
+          (going (record s { store.globals = set s.store.globals x v }) vs es)
+
+  -- Memory
+  loads : {s : State} {vs : Stack} {es : Code} {ty : Ty} {w : Width} {sign : Sign}
+      {offset address : ℕ}
+      → is_inside s.store.memory (address + offset) (size_of w) ≡ true
+      → Step s (i32_of address ∷ vs) (load ty w sign offset ⨾ es)
+          (going s
+            (value ty
+              (extend sign (width_bits w) (width ty)
+                (read_number s.store.memory.bytes (address + offset) (size_of w)))
+            ∷ vs)
+            es)
+  load_traps : {s : State} {vs : Stack} {es : Code} {ty : Ty} {w : Width} {sign : Sign}
+      {offset address : ℕ}
+      → is_inside s.store.memory (address + offset) (size_of w) ≡ false
+      → Step s (i32_of address ∷ vs) (load ty w sign offset ⨾ es) trapped
+  stores : {s : State} {vs : Stack} {es : Code} {ty : Ty} {w : Width} {offset address a : ℕ}
+      → is_inside s.store.memory (address + offset) (size_of w) ≡ true
+      → Step s (value ty a ∷ i32_of address ∷ vs) (store ty w offset ⨾ es)
+          (going
+            (with_memory s (record s.store.memory {
+              bytes = write_number s.store.memory.bytes (address + offset) (size_of w) a;
+            }))
+            vs es)
+  store_traps : {s : State} {vs : Stack} {es : Code} {ty : Ty} {w : Width}
+      {offset address a : ℕ}
+      → is_inside s.store.memory (address + offset) (size_of w) ≡ false
+      → Step s (value ty a ∷ i32_of address ∷ vs) (store ty w offset ⨾ es) trapped
+  loads_float : {s : State} {vs : Stack} {es : Code} {ty : FloatTy} {offset address : ℕ}
+      → is_inside s.store.memory (address + offset) (float_width ty / 8) ≡ true
+      → Step s (i32_of address ∷ vs) (load_float ty offset ⨾ es)
+          (going s
+            (float_of ty (read_number s.store.memory.bytes (address + offset) (float_width ty / 8)) ∷ vs)
+            es)
+  load_float_traps : {s : State} {vs : Stack} {es : Code} {ty : FloatTy} {offset address : ℕ}
+      → is_inside s.store.memory (address + offset) (float_width ty / 8) ≡ false
+      → Step s (i32_of address ∷ vs) (load_float ty offset ⨾ es) trapped
+  stores_float : {s : State} {vs : Stack} {es : Code} {ty : FloatTy} {offset address a : ℕ}
+      → is_inside s.store.memory (address + offset) (float_width ty / 8) ≡ true
+      → Step s (float_of ty a ∷ i32_of address ∷ vs) (store_float ty offset ⨾ es)
+          (going
+            (with_memory s (record s.store.memory {
+              bytes = write_number s.store.memory.bytes (address + offset) (float_width ty / 8) a;
+            }))
+            vs es)
+  store_float_traps : {s : State} {vs : Stack} {es : Code} {ty : FloatTy} {offset address a : ℕ}
+      → is_inside s.store.memory (address + offset) (float_width ty / 8) ≡ false
+      → Step s (float_of ty a ∷ i32_of address ∷ vs) (store_float ty offset ⨾ es) trapped
+  copies : {s : State} {vs : Stack} {es : Code} {to from size : ℕ}
+      → (is_inside s.store.memory from size &amp;&amp; is_inside s.store.memory to size) ≡ true
+      → Step s (i32_of size ∷ i32_of from ∷ i32_of to ∷ vs) (memory_copy ⨾ es)
+          (going
+            (with_memory s (record s.store.memory {
+              bytes = copied s.store.memory.bytes to from size;
+            }))
+            vs es)
+  copy_traps : {s : State} {vs : Stack} {es : Code} {to from size : ℕ}
+      → (is_inside s.store.memory from size &amp;&amp; is_inside s.store.memory to size) ≡ false
+      → Step s (i32_of size ∷ i32_of from ∷ i32_of to ∷ vs) (memory_copy ⨾ es) trapped
+  fills : {s : State} {vs : Stack} {es : Code} {to a size : ℕ}
+      → is_inside s.store.memory to size ≡ true
+      → Step s (i32_of size ∷ i32_of a ∷ i32_of to ∷ vs) (memory_fill ⨾ es)
+          (going
+            (with_memory s (record s.store.memory {
+              bytes = filled s.store.memory.bytes to size (a % 256);
+            }))
+            vs es)
+  fill_traps : {s : State} {vs : Stack} {es : Code} {to a size : ℕ}
+      → is_inside s.store.memory to size ≡ false
+      → Step s (i32_of size ∷ i32_of a ∷ i32_of to ∷ vs) (memory_fill ⨾ es) trapped
+  sizes : {s : State} {vs : Stack} {es : Code}
+      → Step s vs (memory_size ⨾ es) (going s (i32_of s.store.memory.pages ∷ vs) es)
+  grows : {s : State} {vs : Stack} {es : Code} {more : ℕ}
+      → s.store.memory.pages + more ≤ m.max_pages
+      → Step s (i32_of more ∷ vs) (memory_grow ⨾ es)
+          (going (with_memory s (grown s.store.memory more)) (i32_of s.store.memory.pages ∷ vs)
+            es)
+  -- An engine may always refuse.
+  refuses_growth : {s : State} {vs : Stack} {es : Code} {more : ℕ}
+      → Step s (i32_of more ∷ vs) (memory_grow ⨾ es) (going s (i32_of (2 ^ 32 - 1) ∷ vs) es)
+
+  -- Control
+  enters_block : {s : State} {vs arguments rest : Stack} {es body : Code} {type : FunctionType}
+      → split (length type.parameters) vs ≡ some (arguments, rest)
+      → Step s vs (block type body ⨾ es)
+          (going s rest (label (length type.results) done arguments body ⨾ es))
+  -- A branch to a loop starts it again, with new arguments.
+  enters_loop : {s : State} {vs arguments rest : Stack} {es body : Code} {type : FunctionType}
+      → split (length type.parameters) vs ≡ some (arguments, rest)
+      → Step s vs (loop type body ⨾ es)
+          (going s rest
+            (label (length type.parameters) (loop type body ⨾ done) arguments body ⨾ es))
+  enters_if : {s : State} {vs : Stack} {es on_true on_false : Code} {type : FunctionType} {c : ℕ}
+      → Step s (i32_of c ∷ vs) (if type on_true on_false ⨾ es)
+          (going s vs (block type (cond (eqb c 0) on_false on_true) ⨾ es))
+  branches : {s : State} {vs : Stack} {es : Code} {depth c : ℕ}
+      → Step s (i32_of c ∷ vs) (br_if depth ⨾ es)
+          (going s vs (cond (eqb c 0) es (br depth ⨾ es)))
+  picks : {s : State} {vs : Stack} {es : Code} {depths : List ℕ} {last c : ℕ}
+      → Step s (i32_of c ∷ vs) (br_table depths last ⨾ es)
+          (going s vs (br (get_or depths c last) ⨾ es))
+  inside_label : {s s&#39; : State} {vs inner inner&#39; : Stack} {es after code code&#39; : Code} {n : ℕ}
+      → Step s inner code (going s&#39; inner&#39; code&#39;)
+      → Step s vs (label n after inner code ⨾ es) (going s&#39; vs (label n after inner&#39; code&#39; ⨾ es))
+  label_traps : {s : State} {vs inner : Stack} {es after code : Code} {n : ℕ}
+      → Step s inner code trapped
+      → Step s vs (label n after inner code ⨾ es) trapped
+  label_exhausts : {s : State} {vs inner : Stack} {es after code : Code} {n : ℕ}
+      → Step s inner code exhausted
+      → Step s vs (label n after inner code ⨾ es) exhausted
+  leaves_label : {s : State} {vs inner : Stack} {es after : Code} {n : ℕ}
+      → Step s vs (label n after inner done ⨾ es) (going s (inner ++ vs) es)
+  reaches_label : {s : State} {vs inner top rest : Stack} {es after dead : Code} {n : ℕ}
+      → split n inner ≡ some (top, rest)
+      → Step s vs (label n after inner (br 0 ⨾ dead) ⨾ es) (going s (top ++ vs) (after then es))
+  passes_label : {s : State} {vs inner : Stack} {es after dead : Code} {n depth : ℕ}
+      → Step s vs (label n after inner (br (suc depth) ⨾ dead) ⨾ es)
+          (going s inner (br depth ⨾ dead))
+  returns_through : {s : State} {vs inner : Stack} {es after dead : Code} {n : ℕ}
+      → Step s vs (label n after inner (return ⨾ dead) ⨾ es) (going s inner (return ⨾ dead))
+
+  -- Calls
+  calls : {s : State} {vs arguments rest : Stack} {es : Code} {x : ℕ} {f : Function}
+      → function_in m x ≡ some (own f)
+      → split (length f.type.parameters) vs ≡ some (arguments, rest)
+      → Step s vs (call x ⨾ es)
+          (going s rest
+            (frame (length f.type.results) (entered f arguments) []
+              (label (length f.type.results) done [] f.body ⨾ done)
+            ⨾ es))
+  -- The host may answer anything of the right types, or never return, as when it ends the program.
+  asks : {s : State} {vs arguments rest results : Stack} {es : Code} {x : ℕ} {type : FunctionType}
+      {received : Memory}
+      → function_in m x ≡ some (host type)
+      → split (length type.parameters) vs ≡ some (arguments, rest)
+      → is_reply m type s.store.memory results received ≡ true
+      → Step s vs (call x ⨾ es) (going (answered s x arguments results received) (results ++ rest) es)
+  host_ends : {s : State} {vs : Stack} {es : Code} {x : ℕ} {type : FunctionType}
+      → function_in m x ≡ some (host type)
+      → Step s vs (call x ⨾ es) trapped
+  call_exhausts : {s : State} {vs : Stack} {es : Code} {x : ℕ} → Step s vs (call x ⨾ es) exhausted
+  calls_entry : {s : State} {vs : Stack} {es : Code} {type : FunctionType} {i x : ℕ} {f : Callee}
+      → entry_in m i ≡ some x
+      → function_in m x ≡ some f
+      → same_type (type_of f) type ≡ true
+      → Step s (i32_of i ∷ vs) (call_indirect type ⨾ es) (going s vs (call x ⨾ es))
+  no_entry : {s : State} {vs : Stack} {es : Code} {type : FunctionType} {i : ℕ}
+      → entry_in m i ≡ none
+      → Step s (i32_of i ∷ vs) (call_indirect type ⨾ es) trapped
+  wrong_entry :
+      {s : State} {vs : Stack} {es : Code} {type : FunctionType} {i x : ℕ} {f : Callee}
+      → entry_in m i ≡ some x
+      → function_in m x ≡ some f
+      → same_type (type_of f) type ≡ false
+      → Step s (i32_of i ∷ vs) (call_indirect type ⨾ es) trapped
+  inside_frame : {s : State} {store : Store} {vs inner inner&#39; : Stack} {es code code&#39; : Code}
+      {n : ℕ} {own own&#39; : List Value}
+      → Step (record { store = s.store; locals = own }) inner code
+          (going (record { store = store; locals = own&#39; }) inner&#39; code&#39;)
+      → Step s vs (frame n own inner code ⨾ es)
+          (going (record s { store = store }) vs (frame n own&#39; inner&#39; code&#39; ⨾ es))
+  frame_traps : {s : State} {vs inner : Stack} {es code : Code} {n : ℕ} {own : List Value}
+      → Step (record { store = s.store; locals = own }) inner code trapped
+      → Step s vs (frame n own inner code ⨾ es) trapped
+  frame_exhausts : {s : State} {vs inner : Stack} {es code : Code} {n : ℕ} {own : List Value}
+      → Step (record { store = s.store; locals = own }) inner code exhausted
+      → Step s vs (frame n own inner code ⨾ es) exhausted
+  leaves_frame : {s : State} {vs inner : Stack} {es : Code} {n : ℕ} {own : List Value}
+      → Step s vs (frame n own inner done ⨾ es) (going s (inner ++ vs) es)
+  returns : {s : State} {vs inner top rest : Stack} {es dead : Code} {n : ℕ} {own : List Value}
+      → split n inner ≡ some (top, rest)
+      → Step s vs (frame n own inner (return ⨾ dead) ⨾ es) (going s (top ++ vs) es)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L162">source</a></div>
+<div class="item" id="d-Step-Steps"><pre><code>pub data Steps : State → Stack → Code → Next → Type 0 where
+  here : {s : State} {vs : Stack} {es : Code} → Steps s vs es (going s vs es)
+  further : {s s&#39; : State} {vs vs&#39; : Stack} {es es&#39; : Code} {last : Next}
+      → Step s vs es (going s&#39; vs&#39; es&#39;)
+      → Steps s&#39; vs&#39; es&#39; last
+      → Steps s vs es last
+  ends_trapped : {s : State} {vs : Stack} {es : Code} → Step s vs es trapped → Steps s vs es trapped
+  ends_exhausted : {s : State} {vs : Stack} {es : Code}
+      → Step s vs es exhausted
+      → Steps s vs es exhausted</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L362">source</a></div>
+<div class="item" id="d-Step-Stack"><pre><code>abbrev pub Stack : Type 0
+Stack = List Value</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L32">source</a></div>
+<div class="item" id="d-Step-Event"><pre><code>pub record Event : Type 0 where
+  pub function : ℕ
+  pub arguments : List Value  -- the last one first
+  pub sent : Memory
+  pub results : List Value  -- the last one first
+  pub received : Memory</code></pre><p>One request to the host, and its reply. This is all that the world sees of a program, and all that a program sees of the world. The host may read and write the memory.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L37">source</a></div>
+<div class="item" id="d-Step-Store"><pre><code>pub record Store : Type 0 where
+  pub memory : Memory
+  pub globals : List Value
+  pub history : List Event  -- the latest first</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L44">source</a></div>
+<div class="item" id="d-Step-State"><pre><code>pub record State : Type 0 where
+  pub store : Store
+  pub locals : List Value</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L49">source</a></div>
+<div class="item" id="d-Step-Next"><pre><code>pub data Next : Type 0 where
+  going : State → Stack → Code → Next
+  trapped : Next
+  exhausted : Next  -- an engine may run out of stack at any call</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L53">source</a></div>
+<div class="item" id="d-Step-with_memory"><pre><code>abbrev pub with_memory : State → Memory → State
+with_memory s memory = record s { store.memory = memory }</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L58">source</a></div>
+<div class="item" id="d-Step-same_ty"><pre><code>abbrev pub same_ty : ValueTy → ValueTy → Bool
+same_ty (int i32) (int i32) = true
+same_ty (int i64) (int i64) = true
+same_ty (float f32) (float f32) = true
+same_ty (float f64) (float f64) = true
+same_ty _ _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L61">source</a></div>
+<div class="item" id="d-Step-same_types"><pre><code>abbrev pub same_types : List ValueTy → List ValueTy → Bool
+same_types [] [] = true
+same_types (a ∷ rest) (b ∷ others) = same_ty a b &amp;&amp; same_types rest others
+same_types _ _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L68">source</a></div>
+<div class="item" id="d-Step-ty_of"><pre><code>abbrev pub ty_of : Value → ValueTy
+ty_of (i32_of _) = int i32
+ty_of (i64_of _) = int i64
+ty_of (float_of ty _) = float ty</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L73">source</a></div>
+<div class="item" id="d-Step-fits"><pre><code>abbrev pub fits : Value → Bool
+fits (i32_of a) = ltb a (2 ^ 32)
+fits (i64_of a) = ltb a (2 ^ 64)
+fits (float_of ty a) = ltb a (2 ^ float_width ty)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L78">source</a></div>
+<div class="item" id="d-Step-all_fit"><pre><code>abbrev pub all_fit : List Value → Bool
+all_fit [] = true
+all_fit (v ∷ rest) = fits v &amp;&amp; all_fit rest</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L83">source</a></div>
+<div class="item" id="d-Step-same_type"><pre><code>abbrev pub same_type : FunctionType → FunctionType → Bool
+same_type a b = same_types a.parameters b.parameters &amp;&amp; same_types a.results b.results</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L87">source</a></div>
+<div class="item" id="d-Step-split"><pre><code>abbrev pub split : ℕ → Stack → Option (Stack × Stack)
+split zero vs = some ([], vs)
+split (suc n) [] = none
+split (suc n) (v ∷ vs) = elim (split n vs) [ some (top, rest) ↦ some (v ∷ top, rest) | none ↦ none ]</code></pre><p>The first <code>n</code> values, and the rest.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L91">source</a></div>
+<div class="item" id="d-Step-entered"><pre><code>abbrev pub entered : Function → (arguments : Stack) → List Value
+entered f arguments = reverse arguments ++ map zero_of f.locals</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L96">source</a></div>
+<div class="item" id="d-Step-is_reply"><pre><code>abbrev pub is_reply : Module → FunctionType → (sent : Memory) → (results : Stack) → (received : Memory) → Bool
+is_reply m type sent results received =
+    same_types (reverse (map ty_of results)) type.results &amp;&amp; all_fit results
+    &amp;&amp; leb sent.pages received.pages &amp;&amp; leb received.pages m.max_pages</code></pre><p>What a host may answer: values of the right types, and a memory that has not shrunk.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L100">source</a></div>
+<div class="item" id="d-Step-answered"><pre><code>abbrev pub answered : State → ℕ → (arguments results : Stack) → (received : Memory) → State
+answered s x arguments results received = record s {
+  store.memory = received;
+  store.history = (record {
+    function = x;
+    arguments = arguments;
+    sent = s.store.memory;
+    results = results;
+    received = received;
+  }) ∷ s.store.history;</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L105">source</a></div>
+<div class="item" id="d-Step-entry_in"><pre><code>abbrev pub entry_in : Module → (index : ℕ) → Option ℕ
+entry_in m index = elim (get_elem? m.table index) [ some entry ↦ entry | none ↦ none ]</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L117">source</a></div>
+<div class="item" id="d-Step-Becomes"><pre><code>pub data Becomes : Changed → Option Value → Type 0 where
+  an_int : {ty : Ty} {a : ℕ} → Becomes (is_int ty (some a)) (some (value ty a))
+  no_int : {ty : Ty} → Becomes (is_int ty none) none
+  a_float : {to : FloatTy} {all_canonical : Bool} {x : Float} {a : ℕ}
+      → allows to all_canonical x a ≡ true
+      → Becomes (is_float to all_canonical x) (some (float_of to a))
+  a_value : {v : Value} → Becomes (is_value v) (some v)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L120">source</a></div>
+<div class="item" id="d-Step-Gives"><pre><code>pub data Gives : Instr → (before : Stack) → Option Stack → Type 0 where
+  nops : Gives nop [] (some [])
+  drops : {v : Value} → Gives drop [ v ] (some [])
+  selects : {a b : Value} {c : ℕ}
+      → Gives select [ i32_of c, b, a ] (some [ cond (eqb c 0) b a ])
+  consts : {v : Value} → Gives (const v) [] (some [ v ])
+  unaries : {ty : Ty} {op : UnaryOp} {a : ℕ}
+      → Gives (unary ty op) [ value ty a ] (some [ value ty (unary_bits op (width ty) a) ])
+  binaries : {ty : Ty} {op : BinaryOp} {a b c : ℕ}
+      → binary_bits op (width ty) a b ≡ some c
+      → Gives (binary ty op) [ value ty b, value ty a ] (some [ value ty c ])
+  binary_traps : {ty : Ty} {op : BinaryOp} {a b : ℕ}
+      → binary_bits op (width ty) a b ≡ none
+      → Gives (binary ty op) [ value ty b, value ty a ] none
+  compares : {ty : Ty} {op : Comparison} {a b : ℕ}
+      → Gives (compare ty op) [ value ty b, value ty a ]
+          (some [ flag (compare_bits op (width ty) a b) ])
+  tests : {ty : Ty} {a : ℕ} → Gives (eqz ty) [ value ty a ] (some [ flag (eqb a 0) ])
+  float_unaries : {ty : FloatTy} {op : FloatUnaryOp} {a c : ℕ}
+      → answers ty [ a ] (float_unary_of ty op a) c ≡ true
+      → Gives (float_unary ty op) [ float_of ty a ] (some [ float_of ty c ])
+  float_binaries : {ty : FloatTy} {op : FloatBinaryOp} {a b c : ℕ}
+      → answers ty [ a, b ] (float_binary_of ty op a b) c ≡ true
+      → Gives (float_binary ty op) [ float_of ty b, float_of ty a ] (some [ float_of ty c ])
+  float_compares : {ty : FloatTy} {op : FloatComparison} {a b : ℕ}
+      → Gives (float_compare ty op) [ float_of ty b, float_of ty a ]
+          (some [ flag (float_compare_of ty op a b) ])
+  changes : {c : Conversion} {v : Value} {result : Option Value}
+      → Becomes (changed c v) result
+      → Gives (change c) [ v ] (elim result [ some w ↦ some [ w ] | none ↦ none ])</code></pre><p>An instruction that only works on the top of the stack: what it takes and gives. <code>none</code> where it traps.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Step.antt#L130">source</a></div>
+<h2>Wasm.Syntax</h2>
+<div class="item" id="d-Syntax-Ty"><pre><code>pub data Ty : Type 0 where
+  i32 i64 : Ty</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L13">source</a></div>
+<div class="item" id="d-Syntax-FloatTy"><pre><code>pub data FloatTy : Type 0 where
+  f32 f64 : FloatTy</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L16">source</a></div>
+<div class="item" id="d-Syntax-ValueTy"><pre><code>pub data ValueTy : Type 0 where
+  int : Ty → ValueTy
+  float : FloatTy → ValueTy</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L19">source</a></div>
+<div class="item" id="d-Syntax-Value"><pre><code>pub data Value : Type 0 where
+  i32_of i64_of : (bits : ℕ) → Value
+  float_of : FloatTy → (bits : ℕ) → Value</code></pre><p>A number&#39;s bits, where an integer&#39;s are read as unsigned.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L24">source</a></div>
+<div class="item" id="d-Syntax-Width"><pre><code>pub data Width : Type 0 where
+  bits8 bits16 bits32 bits64 : Width</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L28">source</a></div>
+<div class="item" id="d-Syntax-Sign"><pre><code>pub data Sign : Type 0 where
+  signed unsigned : Sign</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L31">source</a></div>
+<div class="item" id="d-Syntax-UnaryOp"><pre><code>pub data UnaryOp : Type 0 where
+  clz ctz popcnt : UnaryOp</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L34">source</a></div>
+<div class="item" id="d-Syntax-BinaryOp"><pre><code>pub data BinaryOp : Type 0 where
+  add sub mul and or xor shl rotl rotr : BinaryOp
+  div rem shr : Sign → BinaryOp</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L37">source</a></div>
+<div class="item" id="d-Syntax-Comparison"><pre><code>pub data Comparison : Type 0 where
+  eq ne : Comparison
+  lt gt le ge : Sign → Comparison</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L41">source</a></div>
+<div class="item" id="d-Syntax-FloatUnaryOp"><pre><code>pub data FloatUnaryOp : Type 0 where
+  abs neg ceil floor trunc nearest sqrt : FloatUnaryOp</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L45">source</a></div>
+<div class="item" id="d-Syntax-FloatBinaryOp"><pre><code>pub data FloatBinaryOp : Type 0 where
+  plus minus times over minimum maximum copysign : FloatBinaryOp</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L48">source</a></div>
+<div class="item" id="d-Syntax-FloatComparison"><pre><code>pub data FloatComparison : Type 0 where
+  equal unequal less greater at_most at_least : FloatComparison</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L51">source</a></div>
+<div class="item" id="d-Syntax-Conversion"><pre><code>pub data Conversion : Type 0 where
+  wrap_i64 : Conversion
+  extend_i32 : Sign → Conversion
+  -- The low bits of an integer, as a signed number.
+  extend_low : Ty → Width → Conversion
+  truncate truncate_saturating : (to : Ty) (from : FloatTy) → Sign → Conversion
+  convert : (to : FloatTy) (from : Ty) → Sign → Conversion
+  demote promote : Conversion
+  -- The same bits.
+  to_float to_int : FloatTy → Conversion</code></pre><p>What a number may become.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L55">source</a></div>
+<div class="item" id="d-Syntax-FunctionType"><pre><code>pub record FunctionType : Type 0 where
+  pub parameters : List ValueTy
+  pub results : List ValueTy</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L66">source</a></div>
+<div class="item" id="d-Syntax-plain"><pre><code>abbrev pub plain : FunctionType
+plain = record { parameters = []; results = [] }</code></pre><p>Takes nothing and leaves nothing.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L71">source</a></div>
+<div class="item" id="d-Syntax-_25ccthen_25cc"><pre><code>abbrev pub ◌then◌ : Code → Code → Code</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L109">source</a></div>
+<div class="item" id="d-Syntax-Function"><pre><code>pub record Function : Type 0 where
+  pub type : FunctionType
+  pub locals : List ValueTy  -- beyond its parameters
+  pub body : Code</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L113">source</a></div>
+<div class="item" id="d-Syntax-Segment"><pre><code>pub record Segment : Type 0 where
+  pub start : ℕ
+  pub contents : List ℕ</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L118">source</a></div>
+<div class="item" id="d-Syntax-Module"><pre><code>pub record Module : Type 0 where
+  -- What the host has to supply. These have the first numbers, before the module&#39;s own functions.
+  pub imports : List FunctionType
+  pub functions : List Function
+  pub table : List (Option ℕ)
+  pub globals : List Value  -- as they start; all can change
+  pub pages : ℕ
+  pub max_pages : ℕ
+  pub data_segments : List Segment</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L122">source</a></div>
+<div class="item" id="d-Syntax-Callee"><pre><code>pub data Callee : Type 0 where
+  own : Function → Callee
+  host : FunctionType → Callee</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L132">source</a></div>
+<div class="item" id="d-Syntax-function_in"><pre><code>abbrev pub function_in : Module → (index : ℕ) → Option Callee
+function_in m x = elim (get_elem? m.imports x) [
+  | some type ↦ some (host type)
+  | none ↦ elim (get_elem? m.functions (x - length m.imports)) [
+    | some f ↦ some (own f)
+    | none ↦ none
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L136">source</a></div>
+<div class="item" id="d-Syntax-type_of"><pre><code>abbrev pub type_of : Callee → FunctionType
+type_of (own f) = f.type
+type_of (host type) = type</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Syntax.antt#L145">source</a></div>
+<h2>Wasm.Valid</h2>
+<div class="item" id="d-Valid-is_valid"><pre><code>pub is_valid : Bool
+is_valid =
+    all function_fits m.functions &amp;&amp; all entry_exists m.table &amp;&amp; all_fit m.globals
+    &amp;&amp; leb m.pages m.max_pages &amp;&amp; leb m.max_pages 65536 &amp;&amp; all segment_fits m.data_segments</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Valid.antt#L226">source</a></div>
+<div class="item" id="d-Valid-Typing"><pre><code>pub record Typing : Type 0 where
+  pub stack : List (Option ValueTy)
+  pub unreached : Bool</code></pre><p>The types on the stack, the top one first. Code after a jump never runs, so there the stack is <code>unreached</code> below: it has whatever is asked for. A type of <code>none</code> is any type.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Valid.antt#L25">source</a></div>
+<div class="item" id="d-Valid-Context"><pre><code>pub record Context : Type 0 where
+  pub locals : List ValueTy
+  pub labels : List (List ValueTy)  -- what a branch to each takes; the innermost first
+  pub results : List ValueTy</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/model/src/Valid.antt#L29">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

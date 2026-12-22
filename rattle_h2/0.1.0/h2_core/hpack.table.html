@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>h2_core::hpack::table — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="connection.html">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html" aria-current="page">hpack::table</a>
+<a href="hpack.text.html">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html">stream</a>
+<a href="streams.html">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>h2_core::hpack::table</code></h1>
+<p>The tables of header fields (RFC 7541, 2.3 and 4).</p>
+<p><span class="label">All 7 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Constants and statics</h2>
+<div class="item" id="MOST"><pre><code>pub const <a href="hpack.table.html#MOST">MOST</a>: u32 = 4096</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L10">source</a><p>The most that the dynamic table may hold: what SETTINGS_HEADER_TABLE_SIZE is unless a server changes it.</p>
+</div>
+<h2>Types</h2>
+<div class="item" id="Field"><pre><code>pub struct <a href="hpack.table.html#Field">Field</a> {
+    pub name: Vec&lt;u8&gt;,
+    pub value: Vec&lt;u8&gt;,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L14">source</a><p>A header field.</p>
+</div>
+<div class="item" id="Field.size"><span class="label">Proved</span><pre><code>pub fn size(&amp;self) -&gt; usize</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L21">source</a><p>Its size as HPACK counts it.</p>
+<p class="part">You must ensure</p><pre><code><a href="#Field.size~d-Tables-size_of">size_of</a> self.now &lt; 2 ^ 32</code></pre><p class="part">You get</p><pre><code>result ≡ <a href="#Field.size~d-Tables-size_of">size_of</a> self.now</code></pre><details id="Field.size~d-Tables-size_of"><summary>Definition used: size_of</summary><pre><code>abbrev pub size_of : Field → ℕ
+size_of field = length field.name + length field.value + 32</code></pre><p>4.1</p>
+<p class="small">In <a href="specs.html#d-Tables-size_of">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Field.fits"><span class="label">Proved</span><pre><code>pub fn fits(&amp;self, room: usize) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L29">source</a><p>Whether its size is at most this.</p>
+<p class="part">You get</p><pre><code>result ≡ <span class="from" title="from native.Bool">leb</span> (<a href="#Field.fits~d-Tables-size_of">size_of</a> self.now) room</code></pre><details id="Field.fits~d-Tables-size_of"><summary>Definition used: size_of</summary><pre><code>abbrev pub size_of : Field → ℕ
+size_of field = length field.name + length field.value + 32</code></pre><p>4.1</p>
+<p class="small">In <a href="specs.html#d-Tables-size_of">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Table"><pre><code>pub struct <a href="hpack.table.html#Table">Table</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L38">source</a><p>The dynamic table, with the oldest field first.</p>
+<p class="part">Always true of every <code>Table</code></p><pre><code>sound: (size ≡ <a href="#Table~d-Tables-all_sizes">all_sizes</a> fields) × (size ≤ limit) × (limit ≤ 4096)</code></pre><details id="Table~d-Tables-all_sizes"><summary>Definition used: all_sizes</summary><pre><code>unfoldable pub all_sizes : List Field → ℕ
+all_sizes [] = 0
+all_sizes (field ∷ later) = size_of field + all_sizes later</code></pre><p class="small">In <a href="specs.html#d-Tables-all_sizes">specs/Tables.antt</a>.</p></details></div>
+<div class="item" id="Table.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; <a href="hpack.table.html#Table">Table</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L46">source</a><p class="part">You get</p><pre><code>(result.fields ≡ []) × (result.limit ≡ 4096)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Table.add"><span class="label">Proved</span><pre><code>pub fn add(&amp;mut self, field: <a href="hpack.table.html#Field">Field</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L63">source</a><p>Adds a field. One that is larger than the whole table only empties it.</p>
+<p class="part">You must ensure</p><pre><code><a href="#Table.add~d-Tables-size_of">size_of</a> field &lt; 2 ^ 32</code></pre><p class="part">You get</p><pre><code>(self.new.fields ≡ <a href="#Table.add~d-Tables-added">added</a> self.old.limit field self.old.fields) × (self.new.limit ≡ self.old.limit)</code></pre><details id="Table.add~d-Tables-size_of"><summary>Definition used: size_of</summary><pre><code>abbrev pub size_of : Field → ℕ
+size_of field = length field.name + length field.value + 32</code></pre><p>4.1</p>
+<p class="small">In <a href="specs.html#d-Tables-size_of">specs/Tables.antt</a>.</p></details><details id="Table.add~d-Tables-added"><summary>Definition used: added</summary><pre><code>abbrev pub added : (limit : ℕ) → Field → List Field → List Field
+added limit field fields =
+    cond (leb (size_of field) limit) (evicted (limit - size_of field) fields ++ [ field ]) []</code></pre><p>4.4</p>
+<p class="small">In <a href="specs.html#d-Tables-added">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Table.resize"><span class="label">Proved</span><pre><code>pub fn resize(&amp;mut self, limit: u32)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L79">source</a><p>A dynamic table size update (6.3).</p>
+<p class="part">You must ensure</p><pre><code>limit ≤ 4096</code></pre><p class="part">You get</p><pre><code>(self.new.fields ≡ <a href="#Table.resize~d-Tables-evicted">evicted</a> limit self.old.fields) × (self.new.limit ≡ limit)</code></pre><details id="Table.resize~d-Tables-evicted"><summary>Definition used: evicted</summary><pre><code>unfoldable pub evicted : (room : ℕ) → List Field → List Field
+evicted room [] = []
+evicted room (field ∷ later) = cond (leb (all_sizes (field ∷ later)) room) (field ∷ later) (evicted room later)</code></pre><p>4.3: what is left when the oldest fields are evicted until the size is at most <code>room</code>. The oldest field is first.</p>
+<p class="small">In <a href="specs.html#d-Tables-evicted">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Table.find"><span class="label">Proved</span><pre><code>pub fn find(&amp;self, index: u32) -&gt; Option&lt;<a href="hpack.table.html#Field">Field</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L88">source</a><p>The field with this index: first those of the static table from 1, and then the dynamic ones, the newest first.</p>
+<p class="part">You get</p><pre><code>result ≡ <a href="#Table.find~d-Tables-found">found</a> self.now.fields index</code></pre><details id="Table.find~d-Tables-found"><summary>Definition used: found</summary><pre><code>abbrev pub found : (fields : List Field) (index : ℕ) → Option Field
+found fields index =
+    cond (eqb index 0) None
+      (cond (leb index 61) (entry (get_elem? static_table (index - 1)))
+        (cond (leb (index - 61) (length fields)) (get_elem? fields (length fields - (index - 61))) None))</code></pre><p>2.3.3: the static table has the indexes 1 to 61, and after them come the dynamic fields, the newest first.</p>
+<p class="small">In <a href="specs.html#d-Tables-found">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<h2>Functions</h2>
+<div class="item" id="fit"><span class="label">Proved</span><pre><code>pub fn fit(fields: &amp;[<a href="hpack.table.html#Field">Field</a>], most: u32) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/table.rt#L106">source</a><p>Whether the sizes of these fields add up to at most this.</p>
+<p class="part">You get</p><pre><code>result ≡ <span class="from" title="from native.Bool">leb</span> (<a href="#fit~d-Tables-all_sizes">all_sizes</a> fields.now) most</code></pre><details id="fit~d-Tables-all_sizes"><summary>Definition used: all_sizes</summary><pre><code>unfoldable pub all_sizes : List Field → ℕ
+all_sizes [] = 0
+all_sizes (field ∷ later) = size_of field + all_sizes later</code></pre><p class="small">In <a href="specs.html#d-Tables-all_sizes">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

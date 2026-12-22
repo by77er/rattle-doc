@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>protobuf::message — rattle_grpc</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>protobuf</b></a>
+<span class="small">rattle_grpc 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="codec.html">codec</a>
+<a href="error.html">error</a>
+<a href="field.html">field</a>
+<a href="message.html" aria-current="page">message</a>
+<a href="pair.html">pair</a>
+<a href="scalar.html">scalar</a>
+<a href="service.html">service</a>
+<a href="shape.html">shape</a>
+<a href="varint.html">varint</a>
+<a href="word.html">word</a>
+<a href="zigzag.html">zigzag</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>protobuf::message</code></h1>
+<p>Messages: the trait that generated types have, and how a whole one is read and written.</p>
+<p><span class="label">All 16 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Constants and statics</h2>
+<div class="item" id="MOST_LEVELS"><pre><code>pub const <a href="message.html#MOST_LEVELS">MOST_LEVELS</a>: u32 = 100</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L16">source</a><p>How deeply messages and groups may nest, unless you say otherwise. Other implementations have the same limit.</p>
+</div>
+<div class="item" id="MOST_BYTES"><pre><code>pub const <a href="message.html#MOST_BYTES">MOST_BYTES</a>: usize = 2_147_483_647</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L19">source</a><p>The most bytes in a message, unless you say otherwise: 2^31 - 1, as the specification has it.</p>
+</div>
+<h2>Types</h2>
+<div class="item" id="Nested"><pre><code>pub struct <a href="message.html#Nested">Nested</a>;</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L89">source</a><p>A message inside another.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;M: <a href="message.html#Message">Message</a>&gt; <a href="codec.html#Codec">Codec</a>&lt;M&gt; for <a href="message.html#Nested">Nested</a>
+</code></pre></details>
+<div class="item" id="Boxed"><pre><code>pub struct <a href="message.html#Boxed">Boxed</a>;</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L137">source</a><p>A message inside another in a <code>Box</code>, as one that holds itself has to be.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;M: <a href="message.html#Message">Message</a>&gt; <a href="codec.html#Codec">Codec</a>&lt;Box&lt;M&gt;&gt; for <a href="message.html#Boxed">Boxed</a>
+</code></pre></details>
+<h2>Traits</h2>
+<div class="item" id="Message"><pre><code>pub trait <a href="message.html#Message">Message</a>: Drop + Send</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L22">source</a><p>A type that <code>.proto</code> files define. The generator writes its impls.</p>
+<div class="member"><div class="item" id="Message.empty"><pre><code>ghost empty: { Self }</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L24">source</a><p>A message with no field set.</p>
+</div>
+</div><div class="member"><div class="item" id="Message.wire"><pre><code>ghost wire: { Self → List ℕ }</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L26">source</a><p>Its bytes: the fields that are set by their number, and then the unknown ones as they came.</p>
+</div>
+</div><div class="member"><div class="item" id="Message.step"><pre><code>ghost step: { ℕ → Self → fields.Field → Option Self }</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L29">source</a><p>The message after one more field, or <code>None</code> if that field can&#39;t be read. Messages in that field may nest up to this many levels.</p>
+</div>
+</div><div class="member"><div class="item" id="Message.new"><span class="label">Proved</span><pre><code>fn new() -&gt; Self</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L31">source</a><p class="part">You get</p><pre><code>result ≡ empty</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Message.encoded_len"><span class="label">Proved</span><pre><code>fn encoded_len(&amp;self) -&gt; u64</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L35">source</a><p>How many bytes it takes, or <code>u64::MAX</code> if they are more.</p>
+<p class="part">You get</p><pre><code>result ≡ <a href="#Message.encoded_len~d-Fields-capped">capped</a> (length (wire self.now))</code></pre><details id="Message.encoded_len~d-Fields-capped"><summary>Definition used: capped</summary><pre><code>abbrev pub capped : ℕ → ℕ
+capped n = min n 18446744073709551615</code></pre><p>A size as the code has it. No size in memory is that large, but a sum of them might be.</p>
+<p class="small">In <a href="specs.html#d-Fields-capped">specs/Fields.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Message.put"><span class="label">Proved</span><pre><code>fn put(&amp;self, out: &amp;mut Vec&lt;u8&gt;)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L39">source</a><p>Writes it after what <code>out</code> has.</p>
+<p class="part">You get</p><pre><code>out.new ≡ out.old ++ wire self.now</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Message.merge_field"><span class="label">Proved</span><pre><code>fn merge_field(&amp;mut self, field: &amp;<a href="field.html#Field">Field</a>&lt;&#39;_&gt;, depth: u32) -&gt; Result&lt;(), <a href="error.html#DecodeError">DecodeError</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L43">source</a><p>Takes in one field. After an error, the message may be anything.</p>
+<p class="part">You get</p><pre><code><a href="#Message.merge_field~d-Messages-same_state">same_state</a> result self.new (step depth self.old (<a href="#Message.merge_field~d-Fields-field_seen">field_seen</a> <span class="from" title="from crate::field">field</span>.now))</code></pre><details id="Message.merge_field~d-Messages-same_state"><summary>Definition used: same_state</summary><pre><code>abbrev pub same_state : {M O E : Type 0} → Result O E → (new : M) → Option M → Type 0
+same_state (Ok _) new its = its ≡ Some new
+same_state (Err _) _ its = its ≡ None</code></pre><p class="small">In <a href="specs.html#d-Messages-same_state">specs/Messages.antt</a>.</p></details><details id="Message.merge_field~d-Fields-field_seen"><summary>Definition used: field_seen</summary><pre><code>abbrev pub field_seen : field-Field → Field
+field_seen it = record { number = it.number; value = value_seen it.value; raw = it.raw.now }</code></pre><p class="small">In <a href="specs.html#d-Fields-field_seen">specs/Fields.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<h2>Functions</h2>
+<div class="item" id="merge"><span class="label">Proved</span><pre><code>pub fn merge&lt;M: <a href="message.html#Message">Message</a>&gt;(message: &amp;mut M, bytes: &amp;[u8], depth: u32) -&gt; Result&lt;(), <a href="error.html#DecodeError">DecodeError</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L48">source</a><p>Takes in the fields of <code>bytes</code>, one by one. After an error, the message may be anything.</p>
+<p class="part">You get</p><pre><code><a href="#merge~d-Messages-same_state">same_state</a> result message.new (<a href="#merge~d-Messages-merged">merged</a> (M-Message.step depth) depth (length bytes.now) message.old bytes.now)</code></pre><details id="merge~d-Messages-same_state"><summary>Definition used: same_state</summary><pre><code>abbrev pub same_state : {M O E : Type 0} → Result O E → (new : M) → Option M → Type 0
+same_state (Ok _) new its = its ≡ Some new
+same_state (Err _) _ its = its ≡ None</code></pre><p class="small">In <a href="specs.html#d-Messages-same_state">specs/Messages.antt</a>.</p></details><details id="merge~d-Messages-merged"><summary>Definition used: merged</summary><pre><code>unfoldable pub merged : (M → Field → Option M) → (depth fuel : ℕ) → M → List ℕ → Option M
+merged _ _ zero message from = cond (eqb (length from) 0) (Some message) None
+merged step depth (suc fuel) message from =
+    cond (eqb (length from) 0) (Some message) (merged_on step (merged step depth fuel) message (field_in depth from))</code></pre><p>The message after all fields of the bytes. <code>step</code> takes in one, whose groups may nest up to <code>depth</code> levels. <code>fuel</code> is there for the recursion to end, and the bytes&#39; <code>length</code> is enough.</p>
+<p class="small">In <a href="specs.html#d-Messages-merged">specs/Messages.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<div class="item" id="decode"><span class="label">Proved</span><pre><code>pub fn decode&lt;M: <a href="message.html#Message">Message</a>&gt;(bytes: &amp;[u8]) -&gt; Result&lt;M, <a href="error.html#DecodeError">DecodeError</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L61">source</a><p>The message that <code>bytes</code> holds, within the usual limits.</p>
+<p class="part">You get</p><pre><code><a href="#decode~d-Messages-is_result">is_result</a> result (<a href="#decode~d-Messages-decoded">decoded</a> M-Message.step M-Message.empty 2147483647 100 bytes.now)</code></pre><details id="decode~d-Messages-is_result"><summary>Definition used: is_result</summary><pre><code>abbrev pub is_result : {M E : Type 0} → Result M E → Option M → Type 0
+is_result (Ok message) its = its ≡ Some message
+is_result (Err _) its = its ≡ None</code></pre><p class="small">In <a href="specs.html#d-Messages-is_result">specs/Messages.antt</a>.</p></details><details id="decode~d-Messages-decoded"><summary>Definition used: decoded</summary><pre><code>abbrev pub decoded : (ℕ → M → Field → Option M) → (empty : M) → (most_bytes most_levels : ℕ) → List ℕ → Option M
+decoded step empty most_bytes most_levels from =
+    cond (leb (length from) most_bytes) (merged (step most_levels) most_levels (length from) empty from) None</code></pre><p>The message that bytes hold, where they are up to <code>most_bytes</code>, and messages and groups nest up to <code>most_levels</code> deep.</p>
+<p class="small">In <a href="specs.html#d-Messages-decoded">specs/Messages.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<div class="item" id="decode_within"><span class="label">Proved</span><pre><code>pub fn decode_within&lt;M: <a href="message.html#Message">Message</a>&gt;(bytes: &amp;[u8], most_bytes: usize, most_levels: u32) -&gt; Result&lt;M, <a href="error.html#DecodeError">DecodeError</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L69">source</a><p>The message that <code>bytes</code> holds, if it has up to <code>most_bytes</code> bytes, and messages and groups nest up to <code>most_levels</code> levels in it.</p>
+<p class="part">You get</p><pre><code><a href="#decode_within~d-Messages-is_result">is_result</a> result (<a href="#decode_within~d-Messages-decoded">decoded</a> M-Message.step M-Message.empty most_bytes most_levels bytes.now)</code></pre><details id="decode_within~d-Messages-is_result"><summary>Definition used: is_result</summary><pre><code>abbrev pub is_result : {M E : Type 0} → Result M E → Option M → Type 0
+is_result (Ok message) its = its ≡ Some message
+is_result (Err _) its = its ≡ None</code></pre><p class="small">In <a href="specs.html#d-Messages-is_result">specs/Messages.antt</a>.</p></details><details id="decode_within~d-Messages-decoded"><summary>Definition used: decoded</summary><pre><code>abbrev pub decoded : (ℕ → M → Field → Option M) → (empty : M) → (most_bytes most_levels : ℕ) → List ℕ → Option M
+decoded step empty most_bytes most_levels from =
+    cond (leb (length from) most_bytes) (merged (step most_levels) most_levels (length from) empty from) None</code></pre><p>The message that bytes hold, where they are up to <code>most_bytes</code>, and messages and groups nest up to <code>most_levels</code> deep.</p>
+<p class="small">In <a href="specs.html#d-Messages-decoded">specs/Messages.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<div class="item" id="encode"><span class="label">Proved</span><pre><code>pub fn encode&lt;M: <a href="message.html#Message">Message</a>&gt;(message: &amp;M) -&gt; Vec&lt;u8&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/src/message.rt#L80">source</a><p class="part">You get</p><pre><code>result ≡ M-Message.wire message.now</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

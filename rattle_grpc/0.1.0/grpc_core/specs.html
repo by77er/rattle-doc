@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>Definitions of grpc_core</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>grpc_core</b></a>
+<span class="small">rattle_grpc 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="answer.html">answer</a>
+<a href="base64.html">base64</a>
+<a href="head.html">head</a>
+<a href="incoming.html">incoming</a>
+<a href="outgoing.html">outgoing</a>
+<a href="status.html">status</a>
+<a href="timeout.html">timeout</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Definitions of <code>grpc_core</code></h1>
+<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>
+<h2>Rattle.grpc_core.specs.Answers</h2>
+<div class="item" id="d-Answers-http_code"><pre><code>abbrev pub http_code : ℕ → Code
+http_code status =
+    cond (eqb status 400) Internal (cond (eqb status 401) Unauthenticated (cond (eqb status 403) PermissionDenied
+      (cond (eqb status 404) Unimplemented (cond (eqb status 429) Unavailable (cond (eqb status 502) Unavailable
+        (cond (eqb status 503) Unavailable (cond (eqb status 504) Unavailable Unknown)))))))</code></pre><p>gRPC&#39;s table for answers that aren&#39;t gRPC&#39;s.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L14">source</a></div>
+<div class="item" id="d-Answers-reset_code"><pre><code>abbrev pub reset_code : ℕ → Code
+reset_code error =
+    cond (eqb error 7) Unavailable (cond (eqb error 8) Cancelled (cond (eqb error 11) ResourceExhausted
+      (cond (eqb error 12) PermissionDenied Internal)))</code></pre><p>gRPC&#39;s table for HTTP/2&#39;s error codes.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L21">source</a></div>
+<div class="item" id="d-Answers-waits"><pre><code>abbrev pub waits : Answer → List ℕ
+waits it = drop it.incoming.used it.incoming.kept</code></pre><p>The bytes that came and weren&#39;t taken.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L27">source</a></div>
+<div class="item" id="d-Answers-is_going"><pre><code>abbrev pub is_going : Phase → Bool
+is_going Waiting = true
+is_going Running = true
+is_going _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L30">source</a></div>
+<div class="item" id="d-Answers-or_else"><pre><code>abbrev pub or_else : Option Code → Code → Code
+or_else (Some code) _ = code
+or_else None other = other</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L35">source</a></div>
+<div class="item" id="d-Answers-Same"><pre><code>abbrev pub Same : (old new : Answer) → Type 0
+Same old new = (new.phase ≡ old.phase) × (waits new ≡ waits old)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L39">source</a></div>
+<div class="item" id="d-Answers-Begins"><pre><code>abbrev pub Begins : Answer → Type 0
+Begins it = (it.phase ≡ Waiting) × (waits it ≡ [])</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L42">source</a></div>
+<div class="item" id="d-Answers-after_head"><pre><code>abbrev pub after_head : (http : ℕ) → (is_grpc : Bool) → Option Code → (ends : Bool) → Phase
+after_head http _ status true = Closed (or_else status (http_code http))
+after_head http true _ false = cond (eqb http 200) Running (Closed (http_code http))
+after_head http false _ false = Closed (http_code http)</code></pre><p>How a call goes on after the head.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L48">source</a></div>
+<div class="item" id="d-Answers-Heads"><pre><code>abbrev pub Heads : (http : ℕ) → (is_grpc : Bool) → Option Code → (ends : Bool) → (old new : Answer) → Type 0
+Heads http is_grpc status ends old new =
+    (waits new ≡ waits old) × (old.phase ≡ Waiting → new.phase ≡ after_head http is_grpc status ends)
+    × ((old.phase ≡ Waiting → ⊥) → new.phase ≡ old.phase)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L53">source</a></div>
+<div class="item" id="d-Answers-Hears"><pre><code>abbrev pub Hears : Bool → (bytes : List ℕ) → (old new : Answer) → Type 0
+Hears true bytes old new = (old.phase ≡ Running) × (new.phase ≡ Running) × (waits new ≡ waits old ++ bytes)
+Hears false bytes old new = (old.phase ≡ Running → ⊥) × Same old new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L58">source</a></div>
+<div class="item" id="d-Answers-Closes"><pre><code>abbrev pub Closes : Code → (old new : Answer) → Type 0
+Closes code old new = (waits new ≡ waits old) × (new.phase ≡ cond (is_going old.phase) (Closed code) old.phase)</code></pre><p>The first end counts, and later ones don&#39;t.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L63">source</a></div>
+<div class="item" id="d-Answers-Stops"><pre><code>abbrev pub Stops : Code → (old new : Answer) → Type 0
+Stops code old new =
+    (new.phase ≡ cond (is_going old.phase) (Closed code) old.phase)
+    × (waits new ≡ cond (is_going old.phase) [] (waits old))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L66">source</a></div>
+<div class="item" id="d-Answers-Because"><pre><code>abbrev pub Because : (most : ℕ) → Code → Answer → Type 0
+Because most code old =
+    (old.phase ≡ Closed code) × (first_frame most (waits old) ≡ part) × (code ≡ Fine → waits old ≡ [])
+    ⊎ (code ≡ Internal) × (old.phase ≡ Closed Fine) × (first_frame most (waits old) ≡ part) × (waits old ≡ [] → ⊥)
+    ⊎ (code ≡ Internal) × ((flag : ℕ) × (first_frame most (waits old) ≡ flagged flag))
+    ⊎ (code ≡ ResourceExhausted) × ((size : ℕ) × (first_frame most (waits old) ≡ too_long size))</code></pre><p>Why the program gets this status: the call had ended so and nothing is left, or what came can&#39;t be read.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L72">source</a></div>
+<div class="item" id="d-Answers-Asks"><pre><code>abbrev pub Asks : (most : ℕ) → Told → (old new : Answer) → Type 0
+Asks most Wait old new = Same old new × (is_going old.phase ≡ true) × (first_frame most (waits old) ≡ part)
+Asks most (Got message) old new =
+    (old.phase ≡ Known → ⊥) × (new.phase ≡ old.phase) × (first_frame most (waits old) ≡ whole message (waits new))
+Asks most (Status code) old new =
+    (old.phase ≡ Known → ⊥) × (new.phase ≡ Known) × (waits new ≡ []) × Because most code old
+Asks most Nothing old new = (old.phase ≡ Known) × Same old new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L79">source</a></div>
+<div class="item" id="d-Answers-Done"><pre><code>pub data Done : Type 0 where
+  headed : (http : ℕ) → (is_grpc : Bool) → Option Code → (ends : Bool) → Done
+  heard : (bytes : List ℕ) → Done
+  closed : Code → Done
+  stopped : Code → Done
+  asked : (most : ℕ) → Told → Done
+  -- Bytes that were refused.
+  nothing : Done</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L89">source</a></div>
+<div class="item" id="d-Answers-Does"><pre><code>abbrev pub Does : Done → (old new : Answer) → Type 0
+Does (headed http is_grpc status ends) old new = Heads http is_grpc status ends old new
+Does (heard bytes) old new = Hears true bytes old new
+Does (closed code) old new = Closes code old new
+Does (stopped code) old new = (code ≡ Fine → ⊥) × Stops code old new
+Does (asked most told) old new = Asks most told old new
+Does nothing old new = Same old new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L98">source</a></div>
+<div class="item" id="d-Answers-Life"><pre><code>unfoldable pub Life : List Done → (old new : Answer) → Type 0
+Life [] old new = new ≡ old
+Life (done ∷ later) old new = (next : Answer) × Does done old next × Life later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L106">source</a></div>
+<div class="item" id="d-Answers-told"><pre><code>unfoldable pub told : List Done → List Told
+told [] = []
+told (asked _ (Got message) ∷ later) = Got message ∷ told later
+told (asked _ (Status code) ∷ later) = Status code ∷ told later
+told (_ ∷ later) = told later</code></pre><p>What the program was told, but for <code>Wait</code> and <code>Nothing</code>, which say nothing.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L111">source</a></div>
+<div class="item" id="d-Answers-messages"><pre><code>unfoldable pub messages : List Told → List (List ℕ)
+messages [] = []
+messages (Got message ∷ later) = message ∷ messages later
+messages (_ ∷ later) = messages later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L117">source</a></div>
+<div class="item" id="d-Answers-body"><pre><code>unfoldable pub body : List Done → List ℕ
+body [] = []
+body (heard bytes ∷ later) = bytes ++ body later
+body (_ ∷ later) = body later</code></pre><p>The bytes that came.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L123">source</a></div>
+<div class="item" id="d-Answers-InOrder"><pre><code>unfoldable pub InOrder : List Told → Type 0
+InOrder [] = ⊤
+InOrder (Got _ ∷ later) = InOrder later
+InOrder (Status _ ∷ later) = later ≡ []
+InOrder _ = ⊥</code></pre><p>Messages, and then one status at most, with nothing after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L129">source</a></div>
+<div class="item" id="d-Answers-EndsWith"><pre><code>unfoldable pub EndsWith : Code → List Told → Type 0
+EndsWith _ [] = ⊥
+EndsWith code (first ∷ later) = (first ≡ Status code) × (later ≡ []) ⊎ EndsWith code later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L135">source</a></div>
+<div class="item" id="d-Answers-HasStatus"><pre><code>unfoldable pub HasStatus : List Told → Type 0
+HasStatus [] = ⊥
+HasStatus (Status _ ∷ later) = ⊤
+HasStatus (_ ∷ later) = HasStatus later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L139">source</a></div>
+<div class="item" id="d-Answers-Asked"><pre><code>unfoldable pub Asked : List Done → Type 0
+Asked [] = ⊤
+Asked (asked _ _ ∷ later) = Asked later
+Asked _ = ⊥</code></pre><p>Only questions, and how many.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L145">source</a></div>
+<div class="item" id="d-Answers-SaysFine"><pre><code>abbrev pub SaysFine : Done → Type 0
+SaysFine (headed _ _ status ends) = (status ≡ Some Fine) × (ends ≡ true)
+SaysFine (closed code) = code ≡ Fine
+SaysFine _ = ⊥</code></pre><p>Whether the end of the stream, as it came, said that all went well.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L151">source</a></div>
+<div class="item" id="d-Answers-SaidFine"><pre><code>unfoldable pub SaidFine : List Done → Type 0
+SaidFine [] = ⊥
+SaidFine (done ∷ later) = SaysFine done ⊎ SaidFine later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L156">source</a></div>
+<div class="item" id="d-Answers-TellsInOrder"><pre><code>abbrev pub TellsInOrder : Type 0
+TellsInOrder = (old new : Answer) (life : List Done) → Begins old → Life life old new → InOrder (told life)</code></pre><p>The program is told messages, and then one status at most, with nothing after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L163">source</a></div>
+<div class="item" id="d-Answers-TellsTheEnd"><pre><code>abbrev pub TellsTheEnd : Type 0
+TellsTheEnd = (old new : Answer) (life : List Done) → is_going old.phase ≡ false → (old.phase ≡ Known → ⊥)
+    → Life life old new → Asked life → length (waits old) &lt; length life → HasStatus (told life)</code></pre><p>Once the call is over, asking often enough gives a status: once more than there are bytes left is enough.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L167">source</a></div>
+<div class="item" id="d-Answers-FineMeansAll"><pre><code>abbrev pub FineMeansAll : Type 0
+FineMeansAll = (old new : Answer) (life : List Done) → Begins old → AreBytes (body life) → Life life old new → EndsWith Fine (told life)
+    → SaidFine life × (body life ≡ frames (messages (told life)))</code></pre><p>If the program is told that all went well, then the stream&#39;s end said so, and the messages are all that came, whole and in order.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L172">source</a></div>
+<div class="item" id="d-Answers-OnlyWhatCame"><pre><code>abbrev pub OnlyWhatCame : Type 0
+OnlyWhatCame = (old new : Answer) (life : List Done) → Begins old → AreBytes (body life) → Life life old new
+    → (rest : List ℕ) × (body life ≡ frames (messages (told life)) ++ rest)</code></pre><p>Whatever happens, the messages that were told are the first that came.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Answers.antt#L177">source</a></div>
+<h2>Rattle.grpc_core.specs.Base64</h2>
+<div class="item" id="d-Base64-symbol"><pre><code>abbrev pub symbol : ℕ → ℕ
+symbol number =
+    cond (ltb number 26) (65 + number) (cond (ltb number 52) (97 + (number - 26)) (cond (ltb number 62) (48 + (number - 52))
+      (cond (eqb number 62) 43 47)))</code></pre><p>Table 1.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L10">source</a></div>
+<div class="item" id="d-Base64-between"><pre><code>abbrev pub between : (low high it : ℕ) → Bool
+between low high it = cond (leb low it) (leb it high) false</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L15">source</a></div>
+<div class="item" id="d-Base64-value"><pre><code>abbrev pub value : ℕ → ℕ
+value letter =
+    cond (between 65 90 letter) (letter - 65) (cond (between 97 122 letter) (letter - 97 + 26)
+      (cond (between 48 57 letter) (letter - 48 + 52) (cond (eqb letter 43) 62 (cond (eqb letter 47) 63 64))))</code></pre><p>What a symbol stands for, or 64.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L19">source</a></div>
+<div class="item" id="d-Base64-encoded"><pre><code>unfoldable pub encoded : List ℕ → List ℕ
+encoded (a ∷ b ∷ c ∷ later) =
+    symbol (a / 4) ∷ symbol (a % 4 * 16 + b / 16) ∷ symbol (b % 16 * 4 + c / 64) ∷ symbol (c % 64) ∷ encoded later
+encoded (a ∷ b ∷ []) = [ symbol (a / 4), symbol (a % 4 * 16 + b / 16), symbol (b % 16 * 4) ]
+encoded (a ∷ []) = [ symbol (a / 4), symbol (a % 4 * 16) ]
+encoded [] = []</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L24">source</a></div>
+<div class="item" id="d-Base64-good"><pre><code>abbrev pub good : ℕ → Bool
+good letter = ltb (value letter) 64</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L31">source</a></div>
+<div class="item" id="d-Base64-before"><pre><code>abbrev pub before : List ℕ → Option (List ℕ) → Option (List ℕ)
+before bytes (Some later) = Some (bytes ++ later)
+before _ None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L34">source</a></div>
+<div class="item" id="d-Base64-checked"><pre><code>abbrev pub checked : Bool → Option (List ℕ) → Option (List ℕ)
+checked is_good found = cond is_good found None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L38">source</a></div>
+<div class="item" id="d-Base64-both"><pre><code>abbrev pub both : Bool → Bool → Bool
+both a b = cond a b false</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L41">source</a></div>
+<div class="item" id="d-Base64-decoded"><pre><code>unfoldable pub decoded : List ℕ → Option (List ℕ)
+decoded (a ∷ b ∷ c ∷ d ∷ later) =
+    checked (both (good a) (both (good b) (both (good c) (good d))))
+      (before [ value a * 4 + value b / 16, value b % 16 * 16 + value c / 4, value c % 4 * 64 + value d ] (decoded later))
+decoded (a ∷ b ∷ c ∷ []) =
+    checked (both (good a) (both (good b) (good c))) (Some [ value a * 4 + value b / 16, value b % 16 * 16 + value c / 4 ])
+decoded (a ∷ b ∷ []) = checked (both (good a) (good b)) (Some [ value a * 4 + value b / 16 ])
+decoded (a ∷ []) = None
+decoded [] = Some []</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L44">source</a></div>
+<div class="item" id="d-Base64-unpadded"><pre><code>abbrev pub unpadded : List ℕ → List ℕ
+unpadded text =
+    cond (both (ltb 0 (length text)) (eqb (get_or text (length text - 1) 0) 61)) (take (length text - 1) text) text</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L54">source</a></div>
+<div class="item" id="d-Base64-AreBytes"><pre><code>unfoldable pub AreBytes : List ℕ → Type 0
+AreBytes [] = ⊤
+AreBytes (first ∷ later) = (first &lt; 256) × AreBytes later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L58">source</a></div>
+<div class="item" id="d-Base64-BytesComeBack"><pre><code>abbrev pub BytesComeBack : Type 0
+BytesComeBack = (bytes : List ℕ) → AreBytes bytes → decoded (encoded bytes) ≡ Some bytes</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Base64.antt#L62">source</a></div>
+<h2>Rattle.grpc_core.specs.BothEnds</h2>
+<div class="item" id="d-BothEnds-Call"><pre><code>abbrev pub Call : List Sender.Done → List Client.Done → Type 0
+Call sending hearing =
+    (from_ to : Outgoing) × (before after : Answer) × Sender.Begins from_ × Sender.Life sending from_ to
+    × Client.Begins before × Client.Life hearing before after</code></pre><p>What was sent, and what the client was told, for the whole life of each.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/BothEnds.antt#L13">source</a></div>
+<div class="item" id="d-BothEnds-FirstOfTheSent"><pre><code>abbrev pub FirstOfTheSent : Type 0
+FirstOfTheSent = (sending : List Sender.Done) (hearing : List Client.Done) (lost : List ℕ) → Call sending hearing
+    → AreBytes (Client.body hearing) → Sender.body (Sender.pieces sending) ≡ Client.body hearing ++ lost
+    → (others : List (List ℕ))
+      × (Sender.messages sending ≡ Client.messages (Client.told hearing) ++ others)</code></pre><p>Wherever the connection broke off, the messages that the client was told are the first of those that the server&#39;s handler sent, whole and in order.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/BothEnds.antt#L20">source</a></div>
+<div class="item" id="d-BothEnds-FineMeansSame"><pre><code>abbrev pub FineMeansSame : Type 0
+FineMeansSame = (sending : List Sender.Done) (hearing : List Client.Done) → Call sending hearing
+    → AreBytes (Client.body hearing) → Client.EndsWith Fine (Client.told hearing)
+    → (Client.SaidFine hearing
+        → (Sender.EndsWith (Sender.status true) (Sender.pieces sending)
+            ⊎ Sender.EndsWith (Sender.head_and_status true) (Sender.pieces sending))
+          × (Sender.body (Sender.pieces sending) ≡ Client.body hearing))
+    → Client.messages (Client.told hearing) ≡ Sender.messages sending</code></pre><p>If the client is told that all went well, it was told every message that the handler sent. It needs that a status that says so comes only after all the bytes before it, which HTTP/2 promises.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/BothEnds.antt#L28">source</a></div>
+<div class="item" id="d-BothEnds-RequestsArrive"><pre><code>abbrev pub RequestsArrive : Type 0
+RequestsArrive = (from_ to : Outgoing) (sending : List Sender.Done) (most : ℕ) (reading : List Read) (left lost : List ℕ)
+    → Sender.Begins from_ → Sender.Life sending from_ to → Reading most reading [] left → AreBytes (all_came reading)
+    → Sender.body (Sender.pieces sending) ≡ all_came reading ++ lost
+    → (others : List (List ℕ)) × (Sender.messages sending ≡ all_took reading ++ others)</code></pre><p>The same the other way: the messages that a server takes from a request are the first of those that the client sent.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/BothEnds.antt#L38">source</a></div>
+<h2>Rattle.grpc_core.specs.Framing</h2>
+<div class="item" id="d-Framing-frame"><pre><code>abbrev pub frame : List ℕ → List ℕ
+frame message =
+    let size = length message in
+    [ 0, size / 16777216, size / 65536 % 256, size / 256 % 256, size % 256 ] ++ message</code></pre><p>One message that isn&#39;t compressed: a zero, its length in four bytes with the highest first, and its bytes.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Framing.antt#L10">source</a></div>
+<div class="item" id="d-Framing-frames"><pre><code>unfoldable pub frames : List (List ℕ) → List ℕ
+frames [] = []
+frames (message ∷ later) = frame message ++ frames later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Framing.antt#L15">source</a></div>
+<div class="item" id="d-Framing-First"><pre><code>pub data First : Type 0 where
+  part : First
+  flagged : ℕ → First
+  too_long : ℕ → First
+  whole : (message rest : List ℕ) → First</code></pre><p>What some bytes begin with.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Framing.antt#L20">source</a></div>
+<div class="item" id="d-Framing-size_of"><pre><code>abbrev pub size_of : List ℕ → ℕ
+size_of bytes =
+    get_or bytes 1 0 * 16777216 + get_or bytes 2 0 * 65536 + get_or bytes 3 0 * 256 + get_or bytes 4 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Framing.antt#L26">source</a></div>
+<div class="item" id="d-Framing-first_frame"><pre><code>abbrev pub first_frame : (most : ℕ) → List ℕ → First
+first_frame most bytes =
+    cond (ltb (length bytes) 5) part
+      (cond (eqb (get_or bytes 0 0) 0)
+        (cond (ltb most (size_of bytes)) (too_long (size_of bytes))
+          (cond (ltb (length bytes) (5 + size_of bytes)) part
+            (whole (take (size_of bytes) (drop 5 bytes)) (drop (5 + size_of bytes) bytes))))
+        (flagged (get_or bytes 0 0)))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Framing.antt#L30">source</a></div>
+<div class="item" id="d-Framing-IsNext"><pre><code>abbrev pub IsNext : First → Next → (left before : List ℕ) → Type 0
+IsNext part next left before = (next ≡ More) × (left ≡ before)
+IsNext (flagged flag) next left before = (next ≡ Flagged flag) × (left ≡ before)
+IsNext (too_long size) next left before = (next ≡ TooLong size) × (left ≡ before)
+IsNext (whole message rest) next left before = (next ≡ Message message) × (left ≡ rest)</code></pre><p>What <code>take</code> gives, and what is left then.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Framing.antt#L40">source</a></div>
+<h2>Rattle.grpc_core.specs.Reading</h2>
+<div class="item" id="d-Reading-Read"><pre><code>pub data Read : Type 0 where
+  -- `push`
+  came : List ℕ → Read
+  -- `take`, which gave a message.
+  took : List ℕ → Read
+  -- `take`, which gave none.
+  none : Read</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Reading.antt#L7">source</a></div>
+<div class="item" id="d-Reading-Reads"><pre><code>abbrev pub Reads : (most : ℕ) → Read → (old new : List ℕ) → Type 0
+Reads _ (came bytes) old new = new ≡ old ++ bytes
+Reads most (took message) old new = first_frame most old ≡ whole message new
+Reads _ none old new = new ≡ old</code></pre><p>What the contracts say of the bytes that are left.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Reading.antt#L16">source</a></div>
+<div class="item" id="d-Reading-Reading"><pre><code>unfoldable pub Reading : (most : ℕ) → List Read → (old new : List ℕ) → Type 0
+Reading _ [] old new = new ≡ old
+Reading most (read ∷ later) old new = (next : List ℕ) × Reads most read old next × Reading most later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Reading.antt#L21">source</a></div>
+<div class="item" id="d-Reading-all_came"><pre><code>unfoldable pub all_came : List Read → List ℕ
+all_came [] = []
+all_came (came bytes ∷ later) = bytes ++ all_came later
+all_came (_ ∷ later) = all_came later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Reading.antt#L25">source</a></div>
+<div class="item" id="d-Reading-all_took"><pre><code>unfoldable pub all_took : List Read → List (List ℕ)
+all_took [] = []
+all_took (took message ∷ later) = message ∷ all_took later
+all_took (_ ∷ later) = all_took later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Reading.antt#L30">source</a></div>
+<div class="item" id="d-Reading-AllFit"><pre><code>unfoldable pub AllFit : (most : ℕ) → List (List ℕ) → Type 0
+AllFit _ [] = ⊤
+AllFit most (message ∷ later) = (length message ≤ most) × AllFit most later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Reading.antt#L35">source</a></div>
+<div class="item" id="d-Reading-HoweverSplit"><pre><code>abbrev pub HoweverSplit : Type 0
+HoweverSplit = (most : ℕ) (messages : List (List ℕ)) (life : List Read) (left : List ℕ) → most ≤ 4294967295
+    → AllFit most messages → Reading most life [] left → all_came life ≡ frames messages
+    → (others : List (List ℕ)) × (messages ≡ all_took life ++ others) × (left ≡ frames others)</code></pre><p>If the client sent these messages, then however its bytes were split and whenever <code>take</code> was called: what was taken are the first of them, and what is left are the others.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Reading.antt#L41">source</a></div>
+<div class="item" id="d-Reading-TakesAll"><pre><code>abbrev pub TakesAll : Type 0
+TakesAll = (most : ℕ) (messages : List (List ℕ)) (life : List Read) (left : List ℕ) → most ≤ 4294967295
+    → AllFit most messages → Reading most life [] left → all_came life ≡ frames messages → first_frame most left ≡ part
+    → (all_took life ≡ messages) × (left ≡ [])</code></pre><p>So once all has come and no whole message is left, every message was taken, and nothing is left.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Reading.antt#L47">source</a></div>
+<h2>Rattle.grpc_core.specs.Replies</h2>
+<div class="item" id="d-Replies-left"><pre><code>abbrev pub left : Outgoing → List ℕ
+left it = drop it.sent it.bytes</code></pre><p>The bytes that wait to be sent.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L11">source</a></div>
+<div class="item" id="d-Replies-Same"><pre><code>abbrev pub Same : (old new : Outgoing) → Type 0
+Same old new = (new.phase ≡ old.phase) × (new.bytes ≡ old.bytes) × (new.sent ≡ old.sent)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L14">source</a></div>
+<div class="item" id="d-Replies-Opens"><pre><code>abbrev pub Opens : Bool → (old new : Outgoing) → Type 0
+Opens true old new = (old.phase ≡ Fresh) × (new.phase ≡ Open) × (new.bytes ≡ old.bytes) × (new.sent ≡ old.sent)
+Opens false old new = (old.phase ≡ Fresh → ⊥) × Same old new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L19">source</a></div>
+<div class="item" id="d-Replies-Adds"><pre><code>abbrev pub Adds : Bool → (message : List ℕ) → (old new : Outgoing) → Type 0
+Adds true message old new =
+    (old.phase ≡ Over → ⊥) × (left old ≡ []) × (new.phase ≡ old.phase) × (new.bytes ≡ frame message) × (new.sent ≡ 0)
+Adds false message old new = Same old new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L23">source</a></div>
+<div class="item" id="d-Replies-Sends"><pre><code>abbrev pub Sends : (count : ℕ) → (old new : Outgoing) → Type 0
+Sends count old new =
+    (old.phase ≡ Open) × (count ≤ length (left old)) × (new.phase ≡ Open) × (new.bytes ≡ old.bytes)
+    × (new.sent ≡ old.sent + count)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L28">source</a></div>
+<div class="item" id="d-Replies-Ends"><pre><code>abbrev pub Ends : End → (is_fine : Bool) → (old : Outgoing) → Type 0
+Ends Already _ old = old.phase ≡ Over
+Ends Alone is_fine old = (old.phase ≡ Fresh) × (is_fine ≡ true → left old ≡ [])
+Ends After is_fine old = (old.phase ≡ Open) × ((left old ≡ []) ⊎ (is_fine ≡ false) × (old.sent ≡ 0))
+Ends Cut is_fine old = (old.phase ≡ Over → ⊥) × (left old ≡ [] → ⊥)</code></pre><p>When each end is chosen.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L34">source</a></div>
+<div class="item" id="d-Replies-Finishes"><pre><code>abbrev pub Finishes : (is_fine : Bool) → End → (old new : Outgoing) → Type 0
+Finishes is_fine end old new = (new.phase ≡ Over) × (new.bytes ≡ []) × (new.sent ≡ 0) × Ends end is_fine old</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L40">source</a></div>
+<div class="item" id="d-Replies-Done"><pre><code>pub data Done : Type 0 where
+  opened : Done
+  added : (message : List ℕ) → Done
+  sent : (bytes : List ℕ) → Done
+  ended : (is_fine : Bool) → End → Done
+  -- A call that was refused.
+  nothing : Done</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L45">source</a></div>
+<div class="item" id="d-Replies-Does"><pre><code>abbrev pub Does : Done → (old new : Outgoing) → Type 0
+Does opened old new = Opens true old new
+Does (added message) old new = Adds true message old new
+Does (sent bytes) old new = Sends (length bytes) old new × (bytes ≡ take (length bytes) (left old))
+Does (ended is_fine end) old new = Finishes is_fine end old new
+Does nothing old new = Same old new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L53">source</a></div>
+<div class="item" id="d-Replies-Sound"><pre><code>abbrev pub Sound : Outgoing → Type 0
+Sound it = (it.sent ≤ length it.bytes) × (it.phase ≡ Fresh → it.sent ≡ 0)</code></pre><p>What holds of every value of the type.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L61">source</a></div>
+<div class="item" id="d-Replies-Life"><pre><code>unfoldable pub Life : List Done → (old new : Outgoing) → Type 0
+Life [] old new = new ≡ old
+Life (done ∷ later) old new = (next : Outgoing) × Does done old next × Sound next × Life later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L64">source</a></div>
+<div class="item" id="d-Replies-Begins"><pre><code>abbrev pub Begins : Outgoing → Type 0
+Begins it = (it.phase ≡ Fresh) × (it.bytes ≡ []) × (it.sent ≡ 0)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L68">source</a></div>
+<div class="item" id="d-Replies-Piece"><pre><code>pub data Piece : Type 0 where
+  -- The fields that begin a response.
+  head : Piece
+  data_of : List ℕ → Piece
+  -- The one status, in trailers or in a head without a body.
+  status : (is_fine : Bool) → Piece
+  head_and_status : (is_fine : Bool) → Piece
+  reset : Piece</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L73">source</a></div>
+<div class="item" id="d-Replies-ending"><pre><code>abbrev pub ending : Bool → End → List Piece
+ending is_fine Alone = [ head_and_status is_fine ]
+ending is_fine After = [ status is_fine ]
+ending _ Cut = [ reset ]
+ending _ Already = []</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L82">source</a></div>
+<div class="item" id="d-Replies-piece"><pre><code>abbrev pub piece : Done → List Piece
+piece opened = [ head ]
+piece (added _) = []
+piece (sent bytes) = [ data_of bytes ]
+piece (ended is_fine end) = ending is_fine end
+piece nothing = []</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L88">source</a></div>
+<div class="item" id="d-Replies-pieces"><pre><code>unfoldable pub pieces : List Done → List Piece
+pieces [] = []
+pieces (done ∷ later) = piece done ++ pieces later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L95">source</a></div>
+<div class="item" id="d-Replies-messages"><pre><code>unfoldable pub messages : List Done → List (List ℕ)
+messages [] = []
+messages (added message ∷ later) = message ∷ messages later
+messages (_ ∷ later) = messages later</code></pre><p>The messages that the handler sent.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L100">source</a></div>
+<div class="item" id="d-Replies-body"><pre><code>unfoldable pub body : List Piece → List ℕ
+body [] = []
+body (data_of bytes ∷ later) = bytes ++ body later
+body (_ ∷ later) = body later</code></pre><p>A response that goes on: its head, and pieces of its body.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L106">source</a></div>
+<div class="item" id="d-Replies-InOrder"><pre><code>unfoldable pub InOrder : (has_head : Bool) → List Piece → Type 0
+InOrder _ [] = ⊤
+InOrder false (head ∷ later) = InOrder true later
+InOrder false (head_and_status _ ∷ later) = later ≡ []
+InOrder true (data_of _ ∷ later) = InOrder true later
+InOrder true (status _ ∷ later) = later ≡ []
+InOrder _ (reset ∷ later) = later ≡ []
+InOrder _ _ = ⊥</code></pre><p>After the head, there are only bytes, and then one end at most.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L112">source</a></div>
+<div class="item" id="d-Replies-HasEnd"><pre><code>unfoldable pub HasEnd : List Piece → Type 0
+HasEnd [] = ⊥
+HasEnd (head ∷ later) = HasEnd later
+HasEnd (data_of _ ∷ later) = HasEnd later
+HasEnd _ = ⊤</code></pre><p>The end of a list of pieces, if there is one.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L122">source</a></div>
+<div class="item" id="d-Replies-EndsWith"><pre><code>unfoldable pub EndsWith : Piece → List Piece → Type 0
+EndsWith _ [] = ⊥
+EndsWith last (first ∷ later) = (first ≡ last) × (later ≡ []) ⊎ EndsWith last later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L128">source</a></div>
+<div class="item" id="d-Replies-KeepsOrder"><pre><code>abbrev pub KeepsOrder : Type 0
+KeepsOrder = (old new : Outgoing) (life : List Done) → Begins old → Life life old new → InOrder false (pieces life)</code></pre><p>The client gets a head, then bytes, and then one end at most, with nothing after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L135">source</a></div>
+<div class="item" id="d-Replies-EndsOnce"><pre><code>abbrev pub EndsOnce : Type 0
+EndsOnce = (old new : Outgoing) (life : List Done) → Begins old → Life life old new → new.phase ≡ Over
+    → HasEnd (pieces life)</code></pre><p>Once <code>finish</code> was called, there has been an end.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L139">source</a></div>
+<div class="item" id="d-Replies-FineMeansAll"><pre><code>abbrev pub FineMeansAll : Type 0
+FineMeansAll = (old new : Outgoing) (life : List Done) → Begins old → Life life old new
+    → EndsWith (status true) (pieces life) ⊎ EndsWith (head_and_status true) (pieces life)
+    → body (pieces life) ≡ frames (messages life)</code></pre><p>If the status says that all went well, the client got every message that the handler sent, in order and whole.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L144">source</a></div>
+<div class="item" id="d-Replies-StatusAfterWhole"><pre><code>abbrev pub StatusAfterWhole : Type 0
+StatusAfterWhole = (old new : Outgoing) (life : List Done) (is_fine : Bool) → Begins old → Life life old new
+    → EndsWith (status is_fine) (pieces life)
+    → (got lost : List (List ℕ)) × (messages life ≡ got ++ lost) × (body (pieces life) ≡ frames got)</code></pre><p>Whatever the status says, the bytes before it are whole messages: the first ones that the handler sent.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Replies.antt#L150">source</a></div>
+<h2>Rattle.grpc_core.specs.Statuses</h2>
+<div class="item" id="d-Statuses-number_of"><pre><code>abbrev pub number_of : Code → ℕ
+number_of Fine = 0
+number_of Cancelled = 1
+number_of Unknown = 2
+number_of InvalidArgument = 3
+number_of DeadlineExceeded = 4
+number_of NotFound = 5
+number_of AlreadyExists = 6
+number_of PermissionDenied = 7
+number_of ResourceExhausted = 8
+number_of FailedPrecondition = 9
+number_of Aborted = 10
+number_of OutOfRange = 11
+number_of Unimplemented = 12
+number_of Internal = 13
+number_of Unavailable = 14
+number_of DataLoss = 15
+number_of Unauthenticated = 16</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L12">source</a></div>
+<div class="item" id="d-Statuses-code_text"><pre><code>abbrev pub code_text : ℕ → List ℕ
+code_text number = cond (ltb number 10) [ 48 + number ] [ 48 + number / 10, 48 + number % 10 ]</code></pre><p>Decimal digits, for numbers below 100.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L32">source</a></div>
+<div class="item" id="d-Statuses-hex_digit"><pre><code>abbrev pub hex_digit : ℕ → ℕ
+hex_digit digit = cond (ltb digit 10) (48 + digit) (55 + digit)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L35">source</a></div>
+<div class="item" id="d-Statuses-stays"><pre><code>abbrev pub stays : ℕ → Bool
+stays byte = cond (leb 32 byte) (cond (leb byte 126) (cond (eqb byte 37) false (eqb 0 0)) false) false</code></pre><p>Bytes from the space to <code>~</code>, but for <code>%</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L39">source</a></div>
+<div class="item" id="d-Statuses-escaped"><pre><code>unfoldable pub escaped : List ℕ → List ℕ
+escaped [] = []
+escaped (byte ∷ later) =
+    cond (stays byte) [ byte ] [ 37, hex_digit (byte / 16), hex_digit (byte % 16) ] ++ escaped later</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L42">source</a></div>
+<div class="item" id="d-Statuses-is_in"><pre><code>abbrev pub is_in : (low high byte : ℕ) → Bool
+is_in low high byte = cond (leb low byte) (leb byte high) false</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L47">source</a></div>
+<div class="item" id="d-Statuses-hex_value"><pre><code>abbrev pub hex_value : ℕ → ℕ
+hex_value digit =
+    cond (is_in 48 57 digit) (digit - 48) (cond (is_in 65 70 digit) (digit - 55) (cond (is_in 97 102 digit) (digit - 87) 16))</code></pre><p>How a client reads it. What isn&#39;t a digit gives 16.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L51">source</a></div>
+<div class="item" id="d-Statuses-unescaped"><pre><code>unfoldable pub unescaped : List ℕ → List ℕ
+unescaped (first ∷ high ∷ low ∷ later) =
+    cond (cond (eqb first 37) (cond (ltb (hex_value high) 16) (ltb (hex_value low) 16) false) false)
+      ((hex_value high * 16 + hex_value low) ∷ unescaped later) (first ∷ unescaped (high ∷ low ∷ later))
+unescaped bytes = bytes</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L55">source</a></div>
+<div class="item" id="d-Statuses-MessageComesBack"><pre><code>abbrev pub MessageComesBack : Type 0
+MessageComesBack = (message : List ℕ) → ((place : ℕ) → place &lt; length message → get_or message place 0 &lt; 256)
+    → unescaped (escaped message) ≡ message</code></pre><p>The client sees the message that the handler gave.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Statuses.antt#L62">source</a></div>
+<h2>Rattle.grpc_core.specs.Timeouts</h2>
+<div class="item" id="d-Timeouts-digits"><pre><code>unfoldable pub digits : (so_far : ℕ) → List ℕ → Option ℕ
+digits so_far [] = Some so_far
+digits so_far (digit ∷ later) =
+    cond (ltb digit 48) None (cond (ltb 57 digit) None (digits (so_far * 10 + (digit - 48)) later))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L9">source</a></div>
+<div class="item" id="d-Timeouts-is_number"><pre><code>abbrev pub is_number : List ℕ → Option ℕ
+is_number text = cond (eqb (length text) 0) None (cond (ltb 8 (length text)) None (digits 0 text))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L14">source</a></div>
+<div class="item" id="d-Timeouts-unit"><pre><code>abbrev pub unit : ℕ → Option ℕ
+unit letter =
+    cond (eqb letter 72) (Some 3600000000000) (cond (eqb letter 77) (Some 60000000000) (cond (eqb letter 83) (Some 1000000000)
+      (cond (eqb letter 109) (Some 1000000) (cond (eqb letter 117) (Some 1000) (cond (eqb letter 110) (Some 1) None)))))</code></pre><p>What a unit is, in billionths of a second.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L18">source</a></div>
+<div class="item" id="d-Timeouts-in_all"><pre><code>abbrev pub in_all : Timeout → ℕ
+in_all time = time.seconds * 1000000000 + time.nanoseconds</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L23">source</a></div>
+<div class="item" id="d-Timeouts-Is"><pre><code>abbrev pub Is : Option ℕ → Option ℕ → Option Timeout → Type 0
+Is (Some value) (Some each) (Some time) = (in_all time ≡ value * each) × (time.nanoseconds &lt; 1000000000)
+Is (Some _) (Some _) None = ⊥
+Is _ _ found = found ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L26">source</a></div>
+<div class="item" id="d-Timeouts-each"><pre><code>abbrev pub each : Option ℕ → Option ℕ → Option ℕ
+each (Some value) (Some size) = Some (value * size)
+each _ _ = None</code></pre><p>What a text says, in billionths of a second.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L32">source</a></div>
+<div class="item" id="d-Timeouts-last"><pre><code>abbrev pub last : List ℕ → ℕ
+last text = get_or text (length text - 1) 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L36">source</a></div>
+<div class="item" id="d-Timeouts-time_of"><pre><code>abbrev pub time_of : List ℕ → Option ℕ
+time_of text = each (is_number (take (length text - 1) text)) (unit (last text))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L39">source</a></div>
+<div class="item" id="d-Timeouts-or_zero"><pre><code>abbrev pub or_zero : Option ℕ → ℕ
+or_zero (Some size) = size
+or_zero None = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L42">source</a></div>
+<div class="item" id="d-Timeouts-unit_size"><pre><code>abbrev pub unit_size : ℕ → ℕ
+unit_size letter = or_zero (unit letter)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L46">source</a></div>
+<div class="item" id="d-Timeouts-near"><pre><code>abbrev pub near : (time written size : ℕ) → Type 0
+near time written size =
+    (time ≤ written) × (written &lt; time + size) ⊎ (written ≡ 359999996400000000000) × (359999996400000000000 ≤ time)</code></pre><p>What was written isn&#39;t less than the time, and less than one unit more. Or it is the most that can be said.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L50">source</a></div>
+<div class="item" id="d-Timeouts-NearIn"><pre><code>abbrev pub NearIn : (time size : ℕ) → Option ℕ → Type 0
+NearIn time size (Some written) = near time written size
+NearIn _ _ None = ⊥</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L54">source</a></div>
+<div class="item" id="d-Timeouts-Near"><pre><code>abbrev pub Near : (time : ℕ) → List ℕ → Type 0
+Near time text = NearIn time (unit_size (last text)) (time_of text)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L58">source</a></div>
+<div class="item" id="d-Timeouts-IsTime"><pre><code>abbrev pub IsTime : List ℕ → Option Timeout → Type 0
+IsTime text found = Is (is_number (take (length text - 1) text)) (unit (get_or text (length text - 1) 0)) found</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L61">source</a></div>
+<div class="item" id="d-Timeouts-ReadsWhatItSays"><pre><code>abbrev pub ReadsWhatItSays : Type 0
+ReadsWhatItSays = (text : List ℕ) (found : Timeout) → IsTime text (Some found) → time_of text ≡ Some (in_all found)</code></pre><p>What <code>read</code> finds is what the text says.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/specs/Timeouts.antt#L65">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

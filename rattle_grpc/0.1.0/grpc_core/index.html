@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>grpc_core — rattle_grpc</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>grpc_core</b></a>
+<span class="small">rattle_grpc 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html" aria-current="page">crate root</a>
+<a href="answer.html">answer</a>
+<a href="base64.html">base64</a>
+<a href="head.html">head</a>
+<a href="incoming.html">incoming</a>
+<a href="outgoing.html">outgoing</a>
+<a href="status.html">status</a>
+<a href="timeout.html">timeout</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Crate <code>grpc_core</code></h1>
+<p>The rules of gRPC over HTTP/2 for clients and servers, with no input or output.</p>
+<p>Each function here is proved to end and never to panic, whatever bytes it is given.</p>
+<h2>Modules</h2>
+<table>
+<tr><td><a href="answer.html"><code>answer</code></a></td><td>What a client gets for its call: whole messages, and then one status.</td></tr>
+<tr><td><a href="base64.html"><code>base64</code></a></td><td>Base64 (RFC 4648, 4), as metadata whose names end in `-bin` have it.</td></tr>
+<tr><td><a href="head.html"><code>head</code></a></td><td>What the head of a request says.</td></tr>
+<tr><td><a href="incoming.html"><code>incoming</code></a></td><td>The messages in a request&#39;s body, however its bytes are split.</td></tr>
+<tr><td><a href="outgoing.html"><code>outgoing</code></a></td><td>What a response sends, and in which order: its head, whole messages, and one status at the end.</td></tr>
+<tr><td><a href="status.html"><code>status</code></a></td><td>How a call ends.</td></tr>
+<tr><td><a href="timeout.html"><code>timeout</code></a></td><td>`grpc-timeout`: how long a client will wait.</td></tr>
+</table>
+<h2 id="theorems">Theorems</h2>
+<div class="item" id="t-TellsInOrder"><span class="label">Proved</span><pre><code>abbrev pub TellsInOrder : Type 0
+TellsInOrder = (old new : Answer) (life : List Done) → Begins old → Life life old new → InOrder (told life)</code></pre><p>The program is told messages, and then one status at most, with nothing after it.</p>
+<p class="small">Stated in specs/Answers.antt, proved by tells_in_order in proofs/Answers.antt.</p></div>
+<div class="item" id="t-TellsTheEnd"><span class="label">Proved</span><pre><code>abbrev pub TellsTheEnd : Type 0
+TellsTheEnd = (old new : Answer) (life : List Done) → is_going old.phase ≡ false → (old.phase ≡ Known → ⊥)
+    → Life life old new → Asked life → length (waits old) &lt; length life → HasStatus (told life)</code></pre><p>Once the call is over, asking often enough gives a status: once more than there are bytes left is enough.</p>
+<p class="small">Stated in specs/Answers.antt, proved by tells_the_end in proofs/Answers.antt.</p></div>
+<div class="item" id="t-OnlyWhatCame"><span class="label">Proved</span><pre><code>abbrev pub OnlyWhatCame : Type 0
+OnlyWhatCame = (old new : Answer) (life : List Done) → Begins old → AreBytes (body life) → Life life old new
+    → (rest : List ℕ) × (body life ≡ frames (messages (told life)) ++ rest)</code></pre><p>Whatever happens, the messages that were told are the first that came.</p>
+<p class="small">Stated in specs/Answers.antt, proved by only_what_came in proofs/Answers.antt.</p></div>
+<div class="item" id="t-FineMeansAll"><span class="label">Proved</span><pre><code>abbrev pub FineMeansAll : Type 0
+FineMeansAll = (old new : Answer) (life : List Done) → Begins old → AreBytes (body life) → Life life old new → EndsWith Fine (told life)
+    → SaidFine life × (body life ≡ frames (messages (told life)))</code></pre><p>If the program is told that all went well, then the stream&#39;s end said so, and the messages are all that came, whole and in order.</p>
+<p class="small">Stated in specs/Answers.antt, proved by fine_means_all in proofs/Answers.antt.</p></div>
+<div class="item" id="t-BytesComeBack"><span class="label">Proved</span><pre><code>abbrev pub BytesComeBack : Type 0
+BytesComeBack = (bytes : List ℕ) → AreBytes bytes → decoded (encoded bytes) ≡ Some bytes</code></pre><p class="small">Stated in specs/Base64.antt, proved by bytes_come_back in proofs/Base64.antt.</p></div>
+<div class="item" id="t-FirstOfTheSent"><span class="label">Proved</span><pre><code>abbrev pub FirstOfTheSent : Type 0
+FirstOfTheSent = (sending : List Sender.Done) (hearing : List Client.Done) (lost : List ℕ) → Call sending hearing
+    → AreBytes (Client.body hearing) → Sender.body (Sender.pieces sending) ≡ Client.body hearing ++ lost
+    → (others : List (List ℕ))
+      × (Sender.messages sending ≡ Client.messages (Client.told hearing) ++ others)</code></pre><p>Wherever the connection broke off, the messages that the client was told are the first of those that the server&#39;s handler sent, whole and in order.</p>
+<p class="small">Stated in specs/BothEnds.antt, proved by first_of_the_sent in proofs/BothEnds.antt.</p></div>
+<div class="item" id="t-FineMeansSame"><span class="label">Proved</span><pre><code>abbrev pub FineMeansSame : Type 0
+FineMeansSame = (sending : List Sender.Done) (hearing : List Client.Done) → Call sending hearing
+    → AreBytes (Client.body hearing) → Client.EndsWith Fine (Client.told hearing)
+    → (Client.SaidFine hearing
+        → (Sender.EndsWith (Sender.status true) (Sender.pieces sending)
+            ⊎ Sender.EndsWith (Sender.head_and_status true) (Sender.pieces sending))
+          × (Sender.body (Sender.pieces sending) ≡ Client.body hearing))
+    → Client.messages (Client.told hearing) ≡ Sender.messages sending</code></pre><p>If the client is told that all went well, it was told every message that the handler sent. It needs that a status that says so comes only after all the bytes before it, which HTTP/2 promises.</p>
+<p class="small">Stated in specs/BothEnds.antt, proved by fine_means_same in proofs/BothEnds.antt.</p></div>
+<div class="item" id="t-RequestsArrive"><span class="label">Proved</span><pre><code>abbrev pub RequestsArrive : Type 0
+RequestsArrive = (from_ to : Outgoing) (sending : List Sender.Done) (most : ℕ) (reading : List Read) (left lost : List ℕ)
+    → Sender.Begins from_ → Sender.Life sending from_ to → Reading most reading [] left → AreBytes (all_came reading)
+    → Sender.body (Sender.pieces sending) ≡ all_came reading ++ lost
+    → (others : List (List ℕ)) × (Sender.messages sending ≡ all_took reading ++ others)</code></pre><p>The same the other way: the messages that a server takes from a request are the first of those that the client sent.</p>
+<p class="small">Stated in specs/BothEnds.antt, proved by requests_arrive in proofs/BothEnds.antt.</p></div>
+<div class="item" id="t-HoweverSplit"><span class="label">Proved</span><pre><code>abbrev pub HoweverSplit : Type 0
+HoweverSplit = (most : ℕ) (messages : List (List ℕ)) (life : List Read) (left : List ℕ) → most ≤ 4294967295
+    → AllFit most messages → Reading most life [] left → all_came life ≡ frames messages
+    → (others : List (List ℕ)) × (messages ≡ all_took life ++ others) × (left ≡ frames others)</code></pre><p>If the client sent these messages, then however its bytes were split and whenever <code>take</code> was called: what was taken are the first of them, and what is left are the others.</p>
+<p class="small">Stated in specs/Reading.antt, proved by however_split in proofs/Reading.antt.</p></div>
+<div class="item" id="t-TakesAll"><span class="label">Proved</span><pre><code>abbrev pub TakesAll : Type 0
+TakesAll = (most : ℕ) (messages : List (List ℕ)) (life : List Read) (left : List ℕ) → most ≤ 4294967295
+    → AllFit most messages → Reading most life [] left → all_came life ≡ frames messages → first_frame most left ≡ part
+    → (all_took life ≡ messages) × (left ≡ [])</code></pre><p>So once all has come and no whole message is left, every message was taken, and nothing is left.</p>
+<p class="small">Stated in specs/Reading.antt, proved by takes_all in proofs/Reading.antt.</p></div>
+<div class="item" id="t-KeepsOrder"><span class="label">Proved</span><pre><code>abbrev pub KeepsOrder : Type 0
+KeepsOrder = (old new : Outgoing) (life : List Done) → Begins old → Life life old new → InOrder false (pieces life)</code></pre><p>The client gets a head, then bytes, and then one end at most, with nothing after it.</p>
+<p class="small">Stated in specs/Replies.antt, proved by keeps_order in proofs/Replies.antt.</p></div>
+<div class="item" id="t-EndsOnce"><span class="label">Proved</span><pre><code>abbrev pub EndsOnce : Type 0
+EndsOnce = (old new : Outgoing) (life : List Done) → Begins old → Life life old new → new.phase ≡ Over
+    → HasEnd (pieces life)</code></pre><p>Once <code>finish</code> was called, there has been an end.</p>
+<p class="small">Stated in specs/Replies.antt, proved by ends_once in proofs/Replies.antt.</p></div>
+<div class="item" id="t-FineMeansAll"><span class="label">Proved</span><pre><code>abbrev pub FineMeansAll : Type 0
+FineMeansAll = (old new : Answer) (life : List Done) → Begins old → AreBytes (body life) → Life life old new → EndsWith Fine (told life)
+    → SaidFine life × (body life ≡ frames (messages (told life)))</code></pre><p>If the program is told that all went well, then the stream&#39;s end said so, and the messages are all that came, whole and in order.</p>
+<p class="small">Stated in specs/Answers.antt, proved by fine_means_all in proofs/Replies.antt.</p></div>
+<div class="item" id="t-StatusAfterWhole"><span class="label">Proved</span><pre><code>abbrev pub StatusAfterWhole : Type 0
+StatusAfterWhole = (old new : Outgoing) (life : List Done) (is_fine : Bool) → Begins old → Life life old new
+    → EndsWith (status is_fine) (pieces life)
+    → (got lost : List (List ℕ)) × (messages life ≡ got ++ lost) × (body (pieces life) ≡ frames got)</code></pre><p>Whatever the status says, the bytes before it are whole messages: the first ones that the handler sent.</p>
+<p class="small">Stated in specs/Replies.antt, proved by status_after_whole in proofs/Replies.antt.</p></div>
+<div class="item" id="t-MessageComesBack"><span class="label">Proved</span><pre><code>abbrev pub MessageComesBack : Type 0
+MessageComesBack = (message : List ℕ) → ((place : ℕ) → place &lt; length message → get_or message place 0 &lt; 256)
+    → unescaped (escaped message) ≡ message</code></pre><p>The client sees the message that the handler gave.</p>
+<p class="small">Stated in specs/Statuses.antt, proved by message_comes_back in proofs/Statuses.antt.</p></div>
+<div class="item" id="t-ReadsWhatItSays"><span class="label">Proved</span><pre><code>abbrev pub ReadsWhatItSays : Type 0
+ReadsWhatItSays = (text : List ℕ) (found : Timeout) → IsTime text (Some found) → time_of text ≡ Some (in_all found)</code></pre><p>What <code>read</code> finds is what the text says.</p>
+<p class="small">Stated in specs/Timeouts.antt, proved by reads_what_it_says in proofs/Timeouts.antt.</p></div>
+<h2 id="trust">What this crate rests on</h2>
+<table>
+<tr><td>Checked by</td><td>A Bazel build of the crate with its proofs. rattle-doc’s rule takes the crate’s theorem as an input, so these pages could only be made after that check passed, for this very source.</td></tr>
+<tr><td>Contracts</td><td>The text of each contract here was found in the contracts that the build checked.</td></tr>
+<tr><td>Axioms</td><td>None</td></tr>
+<tr><td>Foreign functions</td><td>None</td></tr>
+<tr><td>Unproved modules</td><td>None in this crate. Below it: core has 4; std has 5; alloc has 3. A program that reaches one of those gets no verdict.</td></tr>
+<tr><td><code>unsafe</code> functions</td><td>None</td></tr>
+<tr><td>Crates below it</td><td>Only Rattle’s standard library</td></tr>
+<tr><td>Always trusted</td><td>Rattle’s front end and proof checker, and its models of x86-64 and Linux</td></tr>
+<tr><td>Good to know</td><td>A library’s contracts count fully only once a verified program uses them.</td></tr>
+</table>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

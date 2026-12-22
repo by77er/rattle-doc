@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>Definitions of rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>rattle_h2</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="boxes.html" class="private">boxes</a>
+<a href="client.html">client</a>
+<a href="clock.html">clock</a>
+<a href="drive.html" class="private">drive</a>
+<a href="lock.html" class="private">lock</a>
+<a href="mailbox.html" class="private">mailbox</a>
+<a href="openers.html" class="private">openers</a>
+<a href="request.html">request</a>
+<a href="server.html">server</a>
+<a href="stop.html">stop</a>
+<a href="wakers.html" class="private">wakers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Definitions of <code>rattle_h2</code></h1>
+<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>
+<h2>Rattle.rattle_h2.specs.Boxes</h2>
+<div class="item" id="d-Boxes-box_at"><pre><code>unfoldable pub box_at : List Mailbox → (id : ℕ) → Option Mailbox
+box_at [] _ = None
+box_at (one ∷ later) id = cond (eqb id one.stream) (Some one) (box_at later id)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/Boxes.antt#L9">source</a></div>
+<div class="item" id="d-Boxes-Distinct"><pre><code>unfoldable pub Distinct : List Mailbox → Type 0
+Distinct [] = ⊤
+Distinct (one ∷ later) = (box_at later one.stream ≡ None) × Distinct later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/Boxes.antt#L13">source</a></div>
+<div class="item" id="d-Boxes-kept"><pre><code>unfoldable pub kept : List Mailbox → ℕ
+kept [] = 0
+kept (one ∷ later) = length one.body + kept later</code></pre><p>How many bytes there are in all.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/Boxes.antt#L18">source</a></div>
+<div class="item" id="d-Boxes-SameBut"><pre><code>abbrev pub SameBut : (old new : Option Mailbox) → Type 0
+SameBut None new = new ≡ None
+SameBut (Some old) new =
+    (one : Mailbox) × (new ≡ Some one) × (one.stream ≡ old.stream) × (one.body ≡ old.body)
+    × (one.trailers ≡ old.trailers) × (one.has_ended ≡ old.has_ended) × (one.reset ≡ old.reset)
+    × (one.head ≡ old.head) × (one.is_answered ≡ old.is_answered)</code></pre><p>The same but for who waits to send.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/Boxes.antt#L23">source</a></div>
+<div class="item" id="d-Boxes-AllOver"><pre><code>unfoldable pub AllOver : List Mailbox → Type 0
+AllOver [] = ⊤
+AllOver (one ∷ later) = (one.reset ≡ None → ⊥) × AllOver later</code></pre><p>Every request has been told that its stream is over.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/Boxes.antt#L31">source</a></div>
+<div class="item" id="d-Boxes-Refused"><pre><code>unfoldable pub Refused : (last : ℕ) → List Mailbox → Type 0
+Refused _ [] = ⊤
+Refused last (one ∷ later) = (last &lt; one.stream → one.reset ≡ Some 7) × Refused last later</code></pre><p>Every request on a stream above this one has been told that the server did nothing with it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/Boxes.antt#L36">source</a></div>
+<h2>Rattle.rattle_h2.specs.States</h2>
+<div class="item" id="d-States-OnlyBox"><pre><code>abbrev pub OnlyBox : (id : ℕ) → (old new : List Mailbox) → Type 0
+OnlyBox id old new = (other : ℕ) → (other ≡ id → ⊥) → box_at new other ≡ box_at old other</code></pre><p>Nothing about any other request has changed.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/States.antt#L17">source</a></div>
+<div class="item" id="d-States-Delivers"><pre><code>abbrev pub Delivers : Event → (old new : List Mailbox) → Type 0
+Delivers (Request id fields ends) old new =
+    OnlyBox id old new
+    × ((box_at new id ≡ box_at old id)
+      ⊎ ((one : Mailbox) × (box_at new id ≡ Some one) × (one.body ≡ []) × (one.has_ended ≡ ends) × (one.trailers ≡ None)
+        × (one.reset ≡ None)))
+Delivers (Bytes id bytes ends) old new =
+    OnlyBox id old new
+    × ((one : Mailbox) → box_at old id ≡ Some one
+      → (now : Mailbox) × (box_at new id ≡ Some now)
+        × ((one.is_read ≡ false) ⊎ ((now.body ≡ one.body ++ bytes) × (now.has_ended ≡ ends))))
+Delivers (Trailers id fields) old new =
+    OnlyBox id old new
+    × ((one : Mailbox) → box_at old id ≡ Some one
+      → (now : Mailbox) × (box_at new id ≡ Some now) × (now.body ≡ one.body) × (now.has_ended ≡ true)
+        × (now.trailers ≡ Some fields))
+Delivers (Gone id code) old new =
+    OnlyBox id old new
+    × ((one : Mailbox) → box_at old id ≡ Some one
+      → (now : Mailbox) × (box_at new id ≡ Some now) × (now.body ≡ one.body) × (now.has_ended ≡ one.has_ended)
+        × (now.reset ≡ Some code))
+Delivers (Response id fields ends) old new =
+    OnlyBox id old new
+    × ((one : Mailbox) → box_at old id ≡ Some one
+      → (now : Mailbox) × (box_at new id ≡ Some now) × (now.body ≡ one.body) × (now.has_ended ≡ ends)
+        × (now.head ≡ Some fields) × (now.is_answered ≡ true))
+Delivers (Leaving last code) old new = Refused last new × ((id : ℕ) → id ≤ last → SameBut (box_at old id) (box_at new id))
+Delivers (Over code) old new = ⊤
+Delivers _ old new = (id : ℕ) → SameBut (box_at old id) (box_at new id)</code></pre><p>What an event from the other end does to the requests. What comes for one is added after what it had.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/States.antt#L21">source</a></div>
+<div class="item" id="d-States-Reads"><pre><code>abbrev pub Reads : (id : ℕ) → Part → (old new : List Mailbox) → Type 0
+Reads id part old new =
+    OnlyBox id old new
+    × elim part [
+        | Taken bytes ↦ (one now : Mailbox) × (box_at old id ≡ Some one) × (box_at new id ≡ Some now) × (one.body ≡ bytes)
+            × (now.body ≡ []) × (now.has_ended ≡ one.has_ended) × (now.trailers ≡ one.trailers)
+        | End ↦ (one : Mailbox) × (box_at old id ≡ Some one) × (one.body ≡ []) × (one.has_ended ≡ true)
+        | Cut code ↦ (one : Mailbox) → box_at old id ≡ Some one
+            → (one.body ≡ []) × (one.has_ended ≡ false) × (one.reset ≡ Some code)
+        | Empty ↦ (one : Mailbox) × (box_at old id ≡ Some one) × (one.body ≡ []) × (one.has_ended ≡ false) × (one.reset ≡ None)
+      ]</code></pre><p>What a request&#39;s program is given: the bytes that had come for its stream, all of them and in order.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/States.antt#L52">source</a></div>
+<div class="item" id="d-States-Heads"><pre><code>abbrev pub Heads : (id : ℕ) → Head → (old new : List Mailbox) → Type 0
+Heads id head old new =
+    OnlyBox id old new
+    × elim head [
+        | Came fields ends ↦ (one now : Mailbox) × (box_at old id ≡ Some one) × (box_at new id ≡ Some now)
+            × (one.head ≡ Some fields) × (now.head ≡ None) × (now.body ≡ one.body)
+            -- `ends`: nothing came after the head, and nothing will.
+            × (ends ≡ true → (one.has_ended ≡ true) × (one.body ≡ []) × (one.trailers ≡ None))
+            × (one.has_ended ≡ true → one.body ≡ [] → one.trailers ≡ None → ends ≡ true)
+            × (now.has_ended ≡ one.has_ended) × (now.trailers ≡ one.trailers) × (now.reset ≡ one.reset)
+        | Never code ↦ (one : Mailbox) → box_at old id ≡ Some one
+            → (one.head ≡ None) × ((one.reset ≡ Some code) ⊎ (one.is_answered ≡ true))
+        | Waits ↦ (one : Mailbox) × (box_at old id ≡ Some one) × (one.head ≡ None) × (one.reset ≡ None)
+            × (one.is_answered ≡ false)
+      ]</code></pre><p>What a client&#39;s program is told of the response&#39;s fields: those that had come for its stream.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/States.antt#L65">source</a></div>
+<div class="item" id="d-States-Begins"><pre><code>abbrev pub Begins : Begun → (fields : List Field) → (ends : Bool) → (old new : State) → Type 0
+Begins (Stream id) fields ends old new =
+    Opened id ends old.core new.core × Adds (fields_item id fields ends) old.core new.core
+    × (box_at old.boxes.list id ≡ None) × OnlyBox id old.boxes.list new.boxes.list
+    × ((one : Mailbox) × (box_at new.boxes.list id ≡ Some one) × (one.body ≡ []) × (one.head ≡ None)
+      × (one.is_answered ≡ false) × (one.reset ≡ None) × (one.has_ended ≡ false))
+Begins Closed fields ends old new =
+    (new.boxes ≡ old.boxes)
+    -- A new stream has never had a place yet. If it had one, the request would be given up.
+    × ((new.core ≡ old.core) ⊎ ((id : ℕ) × (old.core.streams.last &lt; id) × (box_at old.boxes.list id ≡ None → ⊥)))
+Begins _ fields ends old new = (new.boxes ≡ old.boxes) × (new.core ≡ old.core)</code></pre><p>What an attempt to send a request does. A new one gets a stream and a place of its own.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/States.antt#L82">source</a></div>
+<div class="item" id="d-States-IsOver"><pre><code>abbrev pub IsOver : State → Type 0
+IsOver state =
+    (state.core.streams.list ≡ []) × AllOver state.boxes.list × (state.openers.list ≡ []) × (state.is_over ≡ true)</code></pre><p>The connection is over: no stream is open, and every request has been told. By <code>Reads</code>, by the clause <code>waits</code> of <code>send_data</code>, by <code>Heads</code>, by the clause <code>over</code> of <code>open</code> and by the clause of <code>wait_for_reset</code>, nobody waits on it any more, or can begin to.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/server/specs/States.antt#L97">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

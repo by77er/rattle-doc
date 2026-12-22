@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>h2_core::hpack::text — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="connection.html">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html">hpack::table</a>
+<a href="hpack.text.html" aria-current="page">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html">stream</a>
+<a href="streams.html">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>h2_core::hpack::text</code></h1>
+<p>Strings (RFC 7541, 5.2).</p>
+<p><span class="label">All 2 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Functions</h2>
+<div class="item" id="read"><span class="label">Proved</span><pre><code>pub fn read&lt;&#39;a&gt;(bytes: &amp;&#39;a [u8]) -&gt; Option&lt;(Vec&lt;u8&gt;, &amp;&#39;a [u8])&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/text.rt#L11">source</a><p>A string, and the bytes after it.</p>
+<p class="part">You get</p><pre><code><a href="#read~d-Numbers-same_rest">same_rest</a> result (<a href="#read~d-Strings-string">string</a> bytes.now)</code></pre><details id="read~d-Numbers-same_rest"><summary>Definition used: same_rest</summary><pre><code>abbrev pub same_rest : {A : Type 0} → Option (A × RefValue (List ℕ)) → Option (A × List ℕ) → Type 0
+same_rest (Some (value, rest)) (Some (its_value, its_rest)) = (value ≡ its_value) × (rest.now ≡ its_rest)
+same_rest None None = ⊤
+same_rest _ _ = ⊥</code></pre><p>What code found is what a spec found, where the bytes after it are a part of the same slice.</p>
+<p class="small">In <a href="specs.html#d-Numbers-same_rest">specs/Numbers.antt</a>.</p></details><details id="read~d-Strings-string"><summary>Definition used: string</summary><pre><code>abbrev pub string : List ℕ → Option (List ℕ × List ℕ)
+string bytes = cut (get_or bytes 0 0) (number 127 bytes)</code></pre><p class="small">In <a href="specs.html#d-Strings-string">specs/Strings.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<div class="item" id="put"><span class="label">Proved</span><pre><code>pub fn put(out: &amp;mut Vec&lt;u8&gt;, text: &amp;[u8])</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/hpack/text.rt#L32">source</a><p>Adds a string as it is, with no Huffman code.</p>
+<p class="part">You must ensure</p><pre><code>length text.now &lt; 268435456</code></pre><p class="part">You get</p><pre><code>out.new ≡ out.old ++ <a href="#put~d-Strings-string_of">string_of</a> text.now</code></pre><details id="put~d-Strings-string_of"><summary>Definition used: string_of</summary><pre><code>abbrev pub string_of : (text : List ℕ) → List ℕ
+string_of text = number_of 0 127 (length text) ++ text</code></pre><p>A string with no Huffman code.</p>
+<p class="small">In <a href="specs.html#d-Strings-string_of">specs/Strings.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

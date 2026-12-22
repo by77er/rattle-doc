@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>h2_core::patience — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="connection.html">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html">hpack::table</a>
+<a href="hpack.text.html">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html" aria-current="page">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html">stream</a>
+<a href="streams.html">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>h2_core::patience</code></h1>
+<p>How many streams may still end early.</p>
+<p>A peer that keeps opening streams and ending them makes work at no cost to itself, so each early end takes a point, and with none left the connection ends. A proxy puts many people on one connection, and some of them always leave, so points come back with time.</p>
+<p><span class="label">All 5 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Constants and statics</h2>
+<div class="item" id="MOST"><pre><code>pub const <a href="patience.html#MOST">MOST</a>: u32 = 2_000</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/patience.rt#L11">source</a><p>How many points there are at first, and how many milliseconds it takes until one comes back. A proxy may send a thousand requests before it has heard of the limit, and all but a hundred of them are refused.</p>
+</div>
+<div class="item" id="EVERY"><pre><code>pub const <a href="patience.html#EVERY">EVERY</a>: u32 = 10</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/patience.rt#L12">source</a></div>
+<h2>Types</h2>
+<div class="item" id="Patience"><pre><code>pub struct <a href="patience.html#Patience">Patience</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/patience.rt#L15">source</a><p class="part">Always true of every <code>Patience</code></p><pre><code>small: (left ≤ most) × (0 &lt; every)</code></pre></div>
+<div class="item" id="Patience.new"><span class="label">Proved</span><pre><code>pub fn new(most: u32, every: u32) -&gt; <a href="patience.html#Patience">Patience</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/patience.rt#L26">source</a><p>At most this many points, with one coming back <code>every</code> so many milliseconds, but at least one.</p>
+<p class="part">You get</p><pre><code>(result.left ≡ most) × (result.most ≡ most) × (result.since ≡ 0) × (0 &lt; every → result.every ≡ every)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Patience.usual"><span class="label">Proved</span><pre><code>pub fn usual() -&gt; <a href="patience.html#Patience">Patience</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/patience.rt#L32">source</a><p class="part">You get</p><pre><code>(result.left ≡ 2000) × (result.most ≡ 2000) × (result.since ≡ 0) × (result.every ≡ 10)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Patience.take"><span class="label">Proved</span><pre><code>pub fn take(&amp;mut self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/patience.rt#L39">source</a><p>Takes a point. It is false if there is none.</p>
+<p class="part">You get</p><pre><code>elim result [ | true ↦ self.new.left + 1 ≡ self.old.left | false ↦ (self.old.left ≡ 0) × (self.new.left ≡ 0) ]
+rate: <a href="#Patience.take~d-Patience-SameRate">SameRate</a> self.old self.new</code></pre><details id="Patience.take~d-Patience-SameRate"><summary>Definition used: SameRate</summary><pre><code>abbrev pub SameRate : (old new : Patience) → Type 0
+SameRate old new = (new.most ≡ old.most) × (new.every ≡ old.every) × (new.since ≡ old.since)</code></pre><p class="small">In <a href="specs.html#d-Patience-SameRate">specs/Patience.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Patience.give"><span class="label">Proved</span><pre><code>pub fn give(&amp;mut self)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/patience.rt#L53">source</a><p>Gives one back.</p>
+<p class="part">You get</p><pre><code>(self.old.left ≤ self.new.left) × (self.new.left ≤ self.old.left + 1)
+rate: <a href="#Patience.give~d-Patience-SameRate">SameRate</a> self.old self.new</code></pre><details id="Patience.give~d-Patience-SameRate"><summary>Definition used: SameRate</summary><pre><code>abbrev pub SameRate : (old new : Patience) → Type 0
+SameRate old new = (new.most ≡ old.most) × (new.every ≡ old.every) × (new.since ≡ old.since)</code></pre><p class="small">In <a href="specs.html#d-Patience-SameRate">specs/Patience.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Patience.pass"><span class="label">Proved</span><pre><code>pub fn pass(&amp;mut self, now: u64)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/patience.rt#L63">source</a><p>It is this time now.</p>
+<p class="part">You get</p><pre><code><a href="#Patience.pass~d-Patience-Passed">Passed</a> now self.old self.new</code></pre><details id="Patience.pass~d-Patience-Passed"><summary>Definition used: Passed</summary><pre><code>abbrev pub Passed : (now : ℕ) → (old new : Patience) → Type 0
+Passed now old new =
+    (new.most ≡ old.most) × (new.every ≡ old.every) × (old.since ≤ new.since) × (new.since ≤ newer old.since now)
+    × (now &lt; new.since + new.every) × (old.left ≤ new.left)
+    × (new.every * new.left + old.since ≤ new.every * old.left + new.since)
+    × ((new.left ≡ new.most) ⊎ (new.every * new.left + old.since ≡ new.every * old.left + new.since))</code></pre><p>One point has come back for every so many milliseconds up to <code>new.since</code>, which isn&#39;t after now, and less than one point before it. Only if there were as many as there can be, some haven&#39;t.</p>
+<p class="small">In <a href="specs.html#d-Patience-Passed">specs/Patience.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>args::shape — rattle_args</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>args</b></a>
+<span class="small">rattle_args 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="bytes.html" class="private">bytes</a>
+<a href="check.html">check</a>
+<a href="field.html">field</a>
+<a href="message.html" class="private">message</a>
+<a href="names.html">names</a>
+<a href="program.html" class="private">program</a>
+<a href="scan.html">scan</a>
+<a href="shape.html" aria-current="page">shape</a>
+<a href="table.html">table</a>
+<a href="value.html">value</a>
+<a href="write.html">write</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>args::shape</code></h1>
+<p>The shape of a whole struct or enum: the types that a derive writes, and what they mean.</p>
+<p>A struct is its fields as nested pairs, <code>(A, (B, ()))</code>, and an enum of subcommands is a <code>Case&lt;A, Case&lt;B, NoCase&gt;&gt;</code>. All theorems are about these.</p>
+<p><span class="label">All 23 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Types</h2>
+<div class="item" id="Stop"><pre><code>pub struct <a href="shape.html#Stop">Stop</a> {
+    pub problem: <a href="table.html#Problem">Problem</a>,
+    pub table: <a href="table.html#Table">Table</a>,
+    pub path: Vec&lt;<a href="table.html#Named">Named</a>&gt;,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L20">source</a><p>Why there are no options to give back, and in which subcommand.</p>
+</div>
+<div class="item" id="Level"><pre><code>pub struct <a href="shape.html#Level">Level</a>&lt;&#39;a&gt; {
+    pub table: <a href="table.html#Table">Table</a>,
+    pub line: <a href="scan.html#Line">Line</a>,
+    pub args: &amp;&#39;a [OsString],
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L30">source</a><p>The arguments of a program, or of one of its subcommands.</p>
+</div>
+<div class="item" id="Sub"><pre><code>pub struct <a href="shape.html#Sub">Sub</a>&lt;C: <a href="shape.html#Commands">Commands</a>&gt;(pub C);</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L222">source</a><p>A subcommand that has to be given. It comes after all the options.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;C: <a href="shape.html#Commands">Commands</a>&gt; Model for <a href="shape.html#Sub">Sub</a>&lt;C&gt;
+impl&lt;C: <a href="shape.html#Commands">Commands</a>&gt; <a href="shape.html#Fields">Fields</a> for <a href="shape.html#Sub">Sub</a>&lt;C&gt;
+</code></pre></details>
+<div class="item" id="MaybeSub"><pre><code>pub struct <a href="shape.html#MaybeSub">MaybeSub</a>&lt;C: <a href="shape.html#Commands">Commands</a>&gt;(pub Option&lt;C&gt;);</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L231">source</a><p>A subcommand that may be left out.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;C: <a href="shape.html#Commands">Commands</a>&gt; Model for <a href="shape.html#MaybeSub">MaybeSub</a>&lt;C&gt;
+impl&lt;C: <a href="shape.html#Commands">Commands</a>&gt; <a href="shape.html#Fields">Fields</a> for <a href="shape.html#MaybeSub">MaybeSub</a>&lt;C&gt;
+</code></pre></details>
+<div class="item" id="Case"><pre><code>pub enum <a href="shape.html#Case">Case</a>&lt;A: <a href="shape.html#Args">Args</a>, R: <a href="shape.html#Cases">Cases</a>&gt; {
+    This(A),
+    Later(R),
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L320">source</a><p>The first subcommand, or one of the later ones.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;A: <a href="shape.html#Args">Args</a>, R: <a href="shape.html#Cases">Cases</a>&gt; <a href="shape.html#Cases">Cases</a> for <a href="shape.html#Case">Case</a>&lt;A, R&gt;
+</code></pre></details>
+<div class="item" id="NoCase"><pre><code>pub enum <a href="shape.html#NoCase">NoCase</a> {}</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L327">source</a><p>There are no more subcommands.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl <a href="shape.html#Cases">Cases</a> for <a href="shape.html#NoCase">NoCase</a>
+</code></pre></details>
+<h2>Traits</h2>
+<div class="item" id="Args"><pre><code>pub trait <a href="shape.html#Args">Args</a>: Drop</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L44">source</a><p>A struct that describes options. Derive it with <code>#[derive(Args)]</code>.</p>
+<div class="member"><div class="item" id="Args.Fields"><pre><code>type <a href="shape.html#Fields">Fields</a>: <a href="shape.html#Fields">Fields</a>;</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L45">source</a></div>
+</div><div class="member"><div class="item" id="Args.splits"><pre><code>ghost splits: { Self → Self-<a href="shape.html#Fields">Fields</a> → Type 0 } = { λ _ _. ⊤ }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L48">source</a><p>Holds of a struct and what <code>split</code> may make of it. By default this says nothing.</p>
+</div>
+</div><div class="member"><div class="item" id="Args.joins"><pre><code>ghost joins: { Self-<a href="shape.html#Fields">Fields</a> → Self → Type 0 } = { λ _ _. ⊤ }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L50">source</a><p>Holds of fields and what <code>join</code> may make of them. By default this says nothing.</p>
+</div>
+</div><div class="member"><div class="item" id="Args.TABLE"><pre><code>const TABLE: <a href="table.html#Table">Table</a></code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L52">source</a></div>
+</div><div class="member"><div class="item" id="Args.split"><span class="label">Proved</span><pre><code>fn split(self) -&gt; Self::<a href="shape.html#Fields">Fields</a></code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L54">source</a><p class="part">You get</p><pre><code>splits self result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Args.join"><span class="label">Proved</span><pre><code>fn join(fields: Self::<a href="shape.html#Fields">Fields</a>) -&gt; Self</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L57">source</a><p class="part">You get</p><pre><code>joins fields result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Commands"><pre><code>pub trait <a href="shape.html#Commands">Commands</a>: Drop</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L62">source</a><p>An enum of subcommands. Derive it with <code>#[derive(Commands)]</code>.</p>
+<div class="member"><div class="item" id="Commands.Cases"><pre><code>type <a href="shape.html#Cases">Cases</a>: <a href="shape.html#Cases">Cases</a>;</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L63">source</a></div>
+</div><div class="member"><div class="item" id="Commands.splits"><pre><code>ghost splits: { Self → Self-<a href="shape.html#Cases">Cases</a> → Type 0 } = { λ _ _. ⊤ }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L65">source</a></div>
+</div><div class="member"><div class="item" id="Commands.joins"><pre><code>ghost joins: { Self-<a href="shape.html#Cases">Cases</a> → Self → Type 0 } = { λ _ _. ⊤ }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L66">source</a></div>
+</div><div class="member"><div class="item" id="Commands.COMMANDS"><pre><code>const COMMANDS: &amp;&#39;static [<a href="table.html#Named">Named</a>]</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L68">source</a></div>
+</div><div class="member"><div class="item" id="Commands.split"><span class="label">Proved</span><pre><code>fn split(self) -&gt; Self::<a href="shape.html#Cases">Cases</a></code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L70">source</a><p class="part">You get</p><pre><code>splits self result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Commands.join"><span class="label">Proved</span><pre><code>fn join(cases: Self::<a href="shape.html#Cases">Cases</a>) -&gt; Self</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L73">source</a><p class="part">You get</p><pre><code>joins cases result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Fields"><pre><code>pub trait <a href="shape.html#Fields">Fields</a>: Drop</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L89">source</a><p>All the fields of a struct, from one of them on.</p>
+<div class="member"><div class="item" id="Fields.fits_as"><pre><code>ghost fits_as: { ℕ → types.table-<a href="table.html#Table">Table</a> → Bool }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L91">source</a><p>Whether the table&#39;s options, from this place on, are those of these fields.</p>
+</div>
+</div><div class="member"><div class="item" id="Fields.gathers"><pre><code>ghost gathers: { ℕ → types.shape-<a href="shape.html#Level">Level</a> → Result Self types.shape-<a href="shape.html#Stop">Stop</a> → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L92">source</a></div>
+</div><div class="member"><div class="item" id="Fields.scatters"><pre><code>ghost scatters: { types.table-<a href="table.html#Table">Table</a> → Self → types.write-<a href="write.html#Parts">Parts</a> → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L94">source</a><p>What the fields are written as, by the program&#39;s table.</p>
+</div>
+</div><div class="member"><div class="item" id="Fields.is_sound"><pre><code>ghost is_sound: { Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L95">source</a></div>
+</div><div class="member"><div class="item" id="Fields.back"><pre><code>ghost back: { shapes.FieldsBack fits_as gathers scatters is_sound }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L96">source</a></div>
+</div><div class="member"><div class="item" id="Fields.fits"><span class="label">Proved</span><pre><code>fn fits(option: usize, table: &amp;<a href="table.html#Table">Table</a>) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L98">source</a><p class="part">You get</p><pre><code>result ≡ fits_as option table.now</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Fields.gather"><span class="label">Proved</span><pre><code>fn gather(option: usize, level: &amp;<a href="shape.html#Level">Level</a>&lt;&#39;_&gt;) -&gt; Result&lt;Self, <a href="shape.html#Stop">Stop</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L101">source</a><p class="part">You get</p><pre><code>gathers option level.now result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Fields.scatter"><span class="label">Proved</span><pre><code>fn scatter(self, table: &amp;<a href="table.html#Table">Table</a>) -&gt; <a href="write.html#Parts">Parts</a></code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L104">source</a><p class="part">You get</p><pre><code>scatters table.now self result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Cases"><pre><code>pub trait <a href="shape.html#Cases">Cases</a>: Drop</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L109">source</a><p>All the cases of an enum, from one of them on.</p>
+<div class="member"><div class="item" id="Cases.counts"><pre><code>ghost counts: { ℕ → Bool }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L111">source</a><p>Whether there are this many.</p>
+</div>
+</div><div class="member"><div class="item" id="Cases.reads"><pre><code>ghost reads: { ℕ → List (List ℕ) → ℕ → Result Self types.shape-<a href="shape.html#Stop">Stop</a> → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L113">source</a><p>What the arguments after a subcommand&#39;s name give. It is known by how many cases come before it.</p>
+</div>
+</div><div class="member"><div class="item" id="Cases.writes"><pre><code>ghost writes: { List types.table-<a href="table.html#Named">Named</a> → Self → List (List ℕ) → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L115">source</a><p>The subcommand&#39;s name, out of these, and its arguments.</p>
+</div>
+</div><div class="member"><div class="item" id="Cases.is_sound"><pre><code>ghost is_sound: { Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L116">source</a></div>
+</div><div class="member"><div class="item" id="Cases.back"><pre><code>ghost back: { shapes.CasesBack counts reads writes is_sound }</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L117">source</a></div>
+</div><div class="member"><div class="item" id="Cases.count"><span class="label">Proved</span><pre><code>fn count(count: usize) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L119">source</a><p class="part">You get</p><pre><code>result ≡ counts count</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Cases.read"><span class="label">Proved</span><pre><code>fn read(case: usize, args: &amp;[OsString], from: usize) -&gt; Result&lt;Self, <a href="shape.html#Stop">Stop</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L122">source</a><p class="part">You get</p><pre><code>reads case args.now from result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Cases.write"><span class="label">Proved</span><pre><code>fn write(self, commands: &amp;[<a href="table.html#Named">Named</a>]) -&gt; Vec&lt;OsString&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L125">source</a><p class="part">You get</p><pre><code>writes commands.now self result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<h2>Functions</h2>
+<div class="item" id="stop"><span class="label">Proved</span><pre><code>fn stop(problem: <a href="table.html#Problem">Problem</a>, table: &amp;<a href="table.html#Table">Table</a>) -&gt; <a href="shape.html#Stop">Stop</a></code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L37">source</a><p class="part">You get</p><pre><code>result ≡ shapes.stop problem table.now</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="read_from"><span class="label">Proved</span><pre><code>pub fn read_from&lt;A: <a href="shape.html#Args">Args</a>&gt;(args: &amp;[OsString], from: usize) -&gt; Result&lt;A, <a href="shape.html#Stop">Stop</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L396">source</a><p>Reads the arguments from the one at <code>from</code> on.</p>
+<p class="part">You get</p><pre><code>shapes.Reads A-Args.TABLE A-Fields-Fields.fits_as A-Fields-Fields.gathers A-Args.joins args.now from result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<div class="item" id="write_all"><span class="label">Proved</span><pre><code>pub fn write_all&lt;A: <a href="shape.html#Args">Args</a>&gt;(options: A) -&gt; Vec&lt;OsString&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L415">source</a><p>Writes options as arguments, in one standard form.</p>
+<p class="part">You get</p><pre><code>shapes.Writes A-Args.TABLE A-Fields-Fields.scatters A-Args.splits options result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<div class="item" id="there_and_back"><span class="label">Proved</span><pre><code>pub fn there_and_back&lt;A: <a href="shape.html#Args">Args</a>&gt;(options: A) -&gt; Result&lt;A, <a href="shape.html#Stop">Stop</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-args/blob/v0.1.0/args/src/shape.rt#L425">source</a><p>Writes options as arguments and reads those: this gives the same options, if the type is sound.</p>
+<p>That a type is sound says that its table makes sense and is its own, that <code>join</code> undoes <code>split</code>, and that whatever <code>show</code> writes for a value in it, <code>read</code> reads as that value.</p>
+<p class="part">You get</p><pre><code>shapes.LevelIsSound A-Args.TABLE A-Fields-Fields.fits_as A-Fields-Fields.is_sound A-Args.splits A-Args.joins
+→ result ≡ Ok options</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible. Its marks assume the same of the methods of its bounds.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

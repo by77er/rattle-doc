@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>Definitions of protobuf</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>protobuf</b></a>
+<span class="small">rattle_grpc 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="codec.html">codec</a>
+<a href="error.html">error</a>
+<a href="field.html">field</a>
+<a href="message.html">message</a>
+<a href="pair.html">pair</a>
+<a href="scalar.html">scalar</a>
+<a href="service.html">service</a>
+<a href="shape.html">shape</a>
+<a href="varint.html">varint</a>
+<a href="word.html">word</a>
+<a href="zigzag.html">zigzag</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Definitions of <code>protobuf</code></h1>
+<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>
+<h2>Rattle.protobuf.specs.Fields</h2>
+<div class="item" id="d-Fields-Value"><pre><code>pub data Value : Type 0 where
+  varint : ℕ → Value
+  fixed64 : ℕ → Value
+  bytes : List ℕ → Value
+  group : Value
+  fixed32 : ℕ → Value</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L14">source</a></div>
+<div class="item" id="d-Fields-Field"><pre><code>pub record Field : Type 0 where
+  pub number : ℕ
+  pub value : Value
+  pub raw : List ℕ</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L21">source</a></div>
+<div class="item" id="d-Fields-tag_after"><pre><code>abbrev pub tag_after : (size : ℕ) → Option (ℕ × List ℕ) → Option (ℕ × ℕ × List ℕ)
+tag_after _ None = None
+tag_after size (Some (tag, rest)) =
+    cond (leb 8 tag &amp;&amp; leb size (length rest + 5) &amp;&amp; ltb tag 4294967296 &amp;&amp; leb (tag % 8) 5) (Some (tag / 8, tag % 8, rest)) None</code></pre><p>The number, the wire type, and the bytes after the tag, which has five at most. <code>size</code> is how many there were.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L27">source</a></div>
+<div class="item" id="d-Fields-tag_in"><pre><code>unfoldable pub tag_in : List ℕ → Option (ℕ × ℕ × List ℕ)
+tag_in from = tag_after (length from) (varint_in 10 from)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L32">source</a></div>
+<div class="item" id="d-Fields-number_after"><pre><code>abbrev pub number_after : Option (ℕ × List ℕ) → Option (Value × List ℕ)
+number_after None = None
+number_after (Some (number, rest)) = Some (varint number, rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L35">source</a></div>
+<div class="item" id="d-Fields-bytes_after"><pre><code>abbrev pub bytes_after : Option (ℕ × List ℕ) → Option (Value × List ℕ)
+bytes_after None = None
+bytes_after (Some (size, rest)) = cond (leb size (length rest)) (Some (bytes (take size rest), drop size rest)) None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L39">source</a></div>
+<div class="item" id="d-Fields-value_in"><pre><code>unfoldable pub value_in : (kind : ℕ) → List ℕ → Option (Value × List ℕ)
+value_in kind from =
+    cond (eqb kind 0) (number_after (varint_in 10 from))
+      (cond (eqb kind 1) (cond (leb 8 (length from)) (Some (fixed64 (word_of 8 from), drop 8 from)) None)
+        (cond (eqb kind 2) (bytes_after (varint_in 10 from))
+          (cond (eqb kind 5) (cond (leb 4 (length from)) (Some (fixed32 (word_of 4 from), drop 4 from)) None)
+            None)))</code></pre><p>The value after a tag of this wire type, if that isn&#39;t a group&#39;s.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L44">source</a></div>
+<div class="item" id="d-Fields-Skip"><pre><code>abbrev pub Skip : Type 0
+Skip = (depth number : ℕ) → List ℕ → Option (List ℕ)</code></pre><p>What to do after a tag in a group. <code>next</code> skips from there on: it takes a depth, a group&#39;s number and the bytes.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L53">source</a></div>
+<div class="item" id="d-Fields-group_onward"><pre><code>abbrev pub group_onward : Skip → (depth number : ℕ) → Option (List ℕ) → Option (List ℕ)
+group_onward _ _ _ None = None
+group_onward next depth number (Some rest) = next depth number rest</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L56">source</a></div>
+<div class="item" id="d-Fields-group_past"><pre><code>abbrev pub group_past : Skip → (depth number : ℕ) → Option (Value × List ℕ) → Option (List ℕ)
+group_past _ _ _ None = None
+group_past next depth number (Some (_, rest)) = next depth number rest</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L60">source</a></div>
+<div class="item" id="d-Fields-group_step"><pre><code>abbrev pub group_step : Skip → (depth number : ℕ) → Option (ℕ × ℕ × List ℕ) → Option (List ℕ)
+group_step _ _ _ None = None
+group_step next depth number (Some (its_number, kind, rest)) =
+    cond (eqb kind 4) (cond (eqb its_number number) (Some rest) None)
+      (cond (eqb kind 3) (cond (eqb depth 0) None (group_onward next depth number (next (depth - 1) its_number rest)))
+        (group_past next depth number (value_in kind rest)))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L64">source</a></div>
+<div class="item" id="d-Fields-group_after"><pre><code>unfoldable pub group_after : (fuel : ℕ) → Skip
+group_after zero _ _ _ = None
+group_after (suc fuel) depth number from = group_step (group_after fuel) depth number (tag_in from)</code></pre><p>The bytes after the end of the group <code>number</code>, whose first tag has been read. <code>fuel</code> is there for the recursion to end, and the bytes&#39; <code>length</code> is enough. Up to <code>depth</code> groups may be open inside it at once.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L74">source</a></div>
+<div class="item" id="d-Fields-with_raw"><pre><code>abbrev pub with_raw : (all : List ℕ) (number : ℕ) → Option (Value × List ℕ) → Option (Field × List ℕ)
+with_raw _ _ None = None
+with_raw all number (Some (value, rest)) =
+    Some (record { number = number; value = value; raw = take (length all - length rest) all }, rest)</code></pre><p>A field and the bytes after it, where <code>all</code> begins with its tag.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L79">source</a></div>
+<div class="item" id="d-Fields-as_group"><pre><code>abbrev pub as_group : Option (List ℕ) → Option (Value × List ℕ)
+as_group None = None
+as_group (Some rest) = Some (group, rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L84">source</a></div>
+<div class="item" id="d-Fields-field_step"><pre><code>abbrev pub field_step : (depth : ℕ) (all : List ℕ) → Option (ℕ × ℕ × List ℕ) → Option (Field × List ℕ)
+field_step _ _ None = None
+field_step depth all (Some (number, kind, rest)) =
+    with_raw all number
+      (cond (eqb kind 3) (cond (eqb depth 0) None (as_group (group_after (length rest) (depth - 1) number rest)))
+        (value_in kind rest))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L88">source</a></div>
+<div class="item" id="d-Fields-field_in"><pre><code>unfoldable pub field_in : (depth : ℕ) → List ℕ → Option (Field × List ℕ)
+field_in depth from = field_step depth from (tag_in from)</code></pre><p>The first field, and the bytes after it. Groups may nest up to <code>depth</code> levels.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L96">source</a></div>
+<div class="item" id="d-Fields-capped"><pre><code>abbrev pub capped : ℕ → ℕ
+capped n = min n 18446744073709551615</code></pre><p>A size as the code has it. No size in memory is that large, but a sum of them might be.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L102">source</a></div>
+<div class="item" id="d-Fields-kind_of"><pre><code>abbrev pub kind_of : Value → ℕ
+kind_of (varint _) = 0
+kind_of (fixed64 _) = 1
+kind_of (bytes _) = 2
+kind_of group = 3
+kind_of (fixed32 _) = 5</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L105">source</a></div>
+<div class="item" id="d-Fields-payload"><pre><code>abbrev pub payload : Value → List ℕ
+payload (varint n) = varint_of n
+payload (fixed64 n) = little 8 n
+payload (bytes its) = varint_of (length its) ++ its
+payload group = []
+payload (fixed32 n) = little 4 n</code></pre><p>A value without its tag.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L113">source</a></div>
+<div class="item" id="d-Fields-tag_of"><pre><code>abbrev pub tag_of : (number kind : ℕ) → List ℕ
+tag_of number kind = varint_of (number * 8 + kind)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L120">source</a></div>
+<div class="item" id="d-Fields-record_of"><pre><code>abbrev pub record_of : (number : ℕ) → Value → List ℕ
+record_of number value = tag_of number (kind_of value) ++ payload value</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L123">source</a></div>
+<div class="item" id="d-Fields-Item"><pre><code>abbrev pub Item : Type 0
+Item = ℕ × Value</code></pre><p>What a message writes: for each of its fields, a number and a value.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L127">source</a></div>
+<div class="item" id="d-Fields-records"><pre><code>abbrev pub records : List Item → List ℕ
+records [] = []
+records ((number, value) ∷ rest) = record_of number value ++ records rest</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L130">source</a></div>
+<div class="item" id="d-Fields-value_seen"><pre><code>abbrev pub value_seen : field-Value → Value
+value_seen (types.Varint n) = varint n
+value_seen (types.Fixed64 n) = fixed64 n
+value_seen (types.Bytes its) = bytes its.now
+value_seen types.Group = group
+value_seen (types.Fixed32 n) = fixed32 n</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L136">source</a></div>
+<div class="item" id="d-Fields-field_seen"><pre><code>abbrev pub field_seen : field-Field → Field
+field_seen it = record { number = it.number; value = value_seen it.value; raw = it.raw.now }</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L143">source</a></div>
+<div class="item" id="d-Fields-same_tag"><pre><code>abbrev pub same_tag : {E : Type 0} → Result (field-Tag × RefValue (List ℕ)) E → Option (ℕ × ℕ × List ℕ) → Type 0
+same_tag (Ok (tag, rest)) its = its ≡ Some (tag.number, tag.kind, rest.now)
+same_tag (Err _) its = its ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L148">source</a></div>
+<div class="item" id="d-Fields-same_value"><pre><code>abbrev pub same_value : {E : Type 0} → Result (field-Value × RefValue (List ℕ)) E → Option (Value × List ℕ) → Type 0
+same_value (Ok (value, rest)) its = its ≡ Some (value_seen value, rest.now)
+same_value (Err _) its = its ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L152">source</a></div>
+<div class="item" id="d-Fields-same_group"><pre><code>abbrev pub same_group : {E : Type 0} → Result (RefValue (List ℕ)) E → Option (List ℕ) → Type 0
+same_group (Ok rest) its = its ≡ Some rest.now
+same_group (Err _) its = its ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L156">source</a></div>
+<div class="item" id="d-Fields-same_field"><pre><code>abbrev pub same_field : {E : Type 0} → Result (field-Field × RefValue (List ℕ)) E → Option (Field × List ℕ) → Type 0
+same_field (Ok (field, rest)) its = its ≡ Some (field_seen field, rest.now)
+same_field (Err _) its = its ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Fields.antt#L160">source</a></div>
+<h2>Rattle.protobuf.specs.Lib</h2>
+<div class="item" id="d-Lib-from"><pre><code>pub from Messages use nested</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Lib.antt#L13">source</a></div>
+<h2>Rattle.protobuf.specs.Messages</h2>
+<div class="item" id="d-Messages-merged_next"><pre><code>abbrev pub merged_next : (M → Option M) → Option M → Option M
+merged_next _ None = None
+merged_next next (Some message) = next message</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Messages.antt#L16">source</a></div>
+<div class="item" id="d-Messages-merged_on"><pre><code>abbrev pub merged_on : (M → Field → Option M) → (M → List ℕ → Option M) → M → Option (Field × List ℕ) → Option M
+merged_on _ _ _ None = None
+merged_on step next message (Some (field, rest)) = merged_next (λ it. next it rest) (step message field)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Messages.antt#L20">source</a></div>
+<div class="item" id="d-Messages-merged"><pre><code>unfoldable pub merged : (M → Field → Option M) → (depth fuel : ℕ) → M → List ℕ → Option M
+merged _ _ zero message from = cond (eqb (length from) 0) (Some message) None
+merged step depth (suc fuel) message from =
+    cond (eqb (length from) 0) (Some message) (merged_on step (merged step depth fuel) message (field_in depth from))</code></pre><p>The message after all fields of the bytes. <code>step</code> takes in one, whose groups may nest up to <code>depth</code> levels. <code>fuel</code> is there for the recursion to end, and the bytes&#39; <code>length</code> is enough.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Messages.antt#L26">source</a></div>
+<div class="item" id="d-Messages-as_reading"><pre><code>abbrev pub as_reading : Option M → Reading M
+as_reading None = refused
+as_reading (Some message) = item message</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Messages.antt#L31">source</a></div>
+<div class="item" id="d-Messages-nested"><pre><code>abbrev pub nested : (ℕ → M → Field → Option M) → (depth : ℕ) → M → Value → Reading M
+nested _ zero _ (bytes _) = refused
+nested step (suc depth) message (bytes its) = as_reading (merged (step depth) depth (length its) message its)
+nested _ _ _ (varint _) = other
+nested _ _ _ (fixed32 _) = other
+nested _ _ _ (fixed64 _) = other
+nested _ _ _ group = other</code></pre><p>What a value makes of a message that is a field of another.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Messages.antt#L36">source</a></div>
+<div class="item" id="d-Messages-decoded"><pre><code>abbrev pub decoded : (ℕ → M → Field → Option M) → (empty : M) → (most_bytes most_levels : ℕ) → List ℕ → Option M
+decoded step empty most_bytes most_levels from =
+    cond (leb (length from) most_bytes) (merged (step most_levels) most_levels (length from) empty from) None</code></pre><p>The message that bytes hold, where they are up to <code>most_bytes</code>, and messages and groups nest up to <code>most_levels</code> deep.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Messages.antt#L45">source</a></div>
+<div class="item" id="d-Messages-same_state"><pre><code>abbrev pub same_state : {M O E : Type 0} → Result O E → (new : M) → Option M → Type 0
+same_state (Ok _) new its = its ≡ Some new
+same_state (Err _) _ its = its ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Messages.antt#L11">source</a></div>
+<div class="item" id="d-Messages-is_result"><pre><code>abbrev pub is_result : {M E : Type 0} → Result M E → Option M → Type 0
+is_result (Ok message) its = its ≡ Some message
+is_result (Err _) its = its ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Messages.antt#L49">source</a></div>
+<h2>Rattle.protobuf.specs.Pairs</h2>
+<div class="item" id="d-Pairs-last_value"><pre><code>abbrev pub last_value : (A → A → Bool) → (key : A) → Option B → List (A × B) → Option B
+last_value _ _ found [] = found
+last_value same key found ((its_key, value) ∷ rest) = last_value same key (cond (same its_key key) (Some value) found) rest</code></pre><p>The value of the last pair with this key, or else what an earlier one had.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Pairs.antt#L17">source</a></div>
+<div class="item" id="d-Pairs-of_pair"><pre><code>abbrev pub of_pair : (A → Value) → (B → Value) → A × B → Value
+of_pair key_of value_of (key, value) = bytes (records [ (1, key_of key), (2, value_of value) ])</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Pairs.antt#L21">source</a></div>
+<div class="item" id="d-Pairs-pair_step"><pre><code>abbrev pub pair_step : (A → Value → Reading A) → (B → Value → Reading B) → A × B → Field → Option (A × B)
+pair_step read_key read_value (key, value) field =
+    cond (eqb field.number 1) (settled (key, value) (λ it. (it, value)) (read_key key field.value))
+      (cond (eqb field.number 2) (settled (key, value) (λ it. (key, it)) (read_value value field.value))
+        (Some (key, value)))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Pairs.antt#L24">source</a></div>
+<div class="item" id="d-Pairs-to_pair"><pre><code>abbrev pub to_pair : (depth : ℕ) → (A → Value → Reading A) → (B → Value → Reading B) → A × B → Value → Reading (A × B)
+to_pair depth read_key read_value pair (bytes its) =
+    as_reading (merged (pair_step read_key read_value) depth (length its) pair its)
+to_pair _ _ _ _ (varint _) = other
+to_pair _ _ _ _ (fixed32 _) = other
+to_pair _ _ _ _ (fixed64 _) = other
+to_pair _ _ _ _ group = other</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Pairs.antt#L30">source</a></div>
+<div class="item" id="d-Pairs-shown"><pre><code>abbrev pub shown : {A B : Type 0} → Option A → (A → B) → Option B
+shown None _ = None
+shown (Some it) show = Some (show it)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Pairs.antt#L11">source</a></div>
+<h2>Rattle.protobuf.specs.Readings</h2>
+<div class="item" id="d-Readings-Reading"><pre><code>pub data Reading (A : Type 0) : Type 0 where
+  other : Reading A
+  refused : Reading A
+  item : A → Reading A</code></pre><p>What a value is for a field: of another wire type, refused, or an item.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Readings.antt#L4">source</a></div>
+<div class="item" id="d-Readings-same_slot"><pre><code>abbrev pub same_slot : {A E : Type 0} → Result Bool E → (new old : A) → Reading A → Type 0
+same_slot (Ok true) new _ its = its ≡ item new
+same_slot (Ok false) new old its = (its ≡ other) × (new ≡ old)
+same_slot (Err _) _ _ its = its ≡ refused</code></pre><p>What code did to a slot. <code>Ok false</code> is for another wire type.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Readings.antt#L10">source</a></div>
+<div class="item" id="d-Readings-mapped"><pre><code>abbrev pub mapped : {A B : Type 0} → (A → B) → Reading A → Reading B
+mapped _ other = other
+mapped _ refused = refused
+mapped f (item it) = item (f it)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Readings.antt#L15">source</a></div>
+<div class="item" id="d-Readings-settled"><pre><code>abbrev pub settled : {A M : Type 0} → (kept : M) → (with : A → M) → Reading A → Option M
+settled kept _ other = Some kept
+settled _ _ refused = None
+settled _ with (item it) = Some (with it)</code></pre><p>A message after a field: <code>kept</code> keeps one that it doesn&#39;t know, and <code>with</code> gives it a new item.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Readings.antt#L21">source</a></div>
+<h2>Rattle.protobuf.specs.Rounds</h2>
+<div class="item" id="d-Rounds-Fits"><pre><code>abbrev pub Fits : Value → Type 0
+Fits (varint n) = n &lt; 2 ^ 64
+Fits (fixed64 n) = n &lt; 2 ^ 64
+Fits (bytes its) = length its &lt; 2 ^ 64
+Fits group = ⊥
+Fits (fixed32 n) = n &lt; 2 ^ 32</code></pre><p>The values that a field can hold: what a size or a number has room for. A group is only ever read.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L20">source</a></div>
+<div class="item" id="d-Rounds-IsNumber"><pre><code>abbrev pub IsNumber : ℕ → Type 0
+IsNumber number = (1 ≤ number) × (number &lt; 2 ^ 29)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L27">source</a></div>
+<div class="item" id="d-Rounds-AllFit"><pre><code>abbrev pub AllFit : List Item → Type 0
+AllFit [] = ⊤
+AllFit ((number, value) ∷ rest) = IsNumber number × Fits value × AllFit rest</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L30">source</a></div>
+<div class="item" id="d-Rounds-written"><pre><code>abbrev pub written : (number : ℕ) → Value → Field
+written number value = record { number = number; value = value; raw = record_of number value }</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L34">source</a></div>
+<div class="item" id="d-Rounds-taken"><pre><code>abbrev pub taken : {M : Type 0} → (M → Field → Option M) → M → List Item → Option M
+taken _ message [] = Some message
+taken step message ((number, value) ∷ rest) = merged_next (λ it. taken step it rest) (step message (written number value))</code></pre><p>What fields make of a message, one by one, without any bytes.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L38">source</a></div>
+<div class="item" id="d-Rounds-Each"><pre><code>abbrev pub Each : {A : Type 0} → (A → Type 0) → List A → Type 0
+Each _ [] = ⊤
+Each P (it ∷ rest) = P it × Each P rest</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L42">source</a></div>
+<div class="item" id="d-Rounds-Perhaps"><pre><code>abbrev pub Perhaps : {A : Type 0} → (A → Type 0) → Option A → Type 0
+Perhaps _ None = ⊤
+Perhaps P (Some it) = P it</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L46">source</a></div>
+<div class="item" id="d-Rounds-Returns"><pre><code>abbrev pub Returns : {A : Type 0} → (A → Value) → (Value → Reading A) → A → Type 0
+Returns value_of read it = Fits (value_of it) × (read (value_of it) ≡ item it)</code></pre><p>An item that comes back from the value that stands for it, which a field can hold.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L51">source</a></div>
+<div class="item" id="d-Rounds-Below"><pre><code>abbrev pub Below : (depth : ℕ) → (ℕ → Type 0) → Type 0
+Below zero _ = ⊥
+Below (suc depth) Holds = Holds depth</code></pre><p>What holds one level further down, if there is one.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L55">source</a></div>
+<div class="item" id="d-Rounds-Inside"><pre><code>abbrev pub Inside : {M : Type 0} → (Fit : ℕ → M → Type 0) → (wire : M → List ℕ) → (depth : ℕ) → M → Type 0
+Inside Fit wire depth it = Below depth (λ below. Fit below it) × (length (wire it) &lt; 2 ^ 64)</code></pre><p>A message inside another, which takes one level of the depth.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L60">source</a></div>
+<div class="item" id="d-Rounds-PairFits"><pre><code>abbrev pub PairFits : {A B : Type 0} → (A → Value) → (B → Value) → (A → Type 0) → (B → Type 0) → A × B → Type 0
+PairFits key_of value_of FitKey Fit (key, it) =
+    FitKey key × Fit it × (length (records [ (1, key_of key), (2, value_of it) ]) &lt; 2 ^ 64)</code></pre><p>An item of a map.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L64">source</a></div>
+<div class="item" id="d-Rounds-strange_on"><pre><code>abbrev pub strange_on : (known : ℕ → Bool) → (List ℕ → Type 0) → Option (Field × List ℕ) → Type 0
+strange_on _ _ None = ⊥
+strange_on known Next (Some (field, rest)) = (known field.number ≡ false) × Next rest</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L68">source</a></div>
+<div class="item" id="d-Rounds-Strange"><pre><code>unfoldable pub Strange : (known : ℕ → Bool) → (depth fuel : ℕ) → List ℕ → Type 0
+Strange _ _ zero from = length from ≡ 0
+Strange known depth (suc fuel) from =
+    cond (eqb (length from) 0) ⊤ (strange_on known (Strange known depth fuel) (field_in depth from))</code></pre><p>Bytes that are fields, none of which is known.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L73">source</a></div>
+<div class="item" id="d-Rounds-fit_int32"><pre><code>abbrev pub fit_int32 : ℤ → Type 0
+fit_int32 = int.Fits 32</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L80">source</a></div>
+<div class="item" id="d-Rounds-fit_int64"><pre><code>abbrev pub fit_int64 : ℤ → Type 0
+fit_int64 = int.Fits 64</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L83">source</a></div>
+<div class="item" id="d-Rounds-fit_uint32"><pre><code>abbrev pub fit_uint32 : ℕ → Type 0
+fit_uint32 x = x &lt; 2 ^ 32</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L86">source</a></div>
+<div class="item" id="d-Rounds-fit_uint64"><pre><code>abbrev pub fit_uint64 : ℕ → Type 0
+fit_uint64 x = x &lt; 2 ^ 64</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L89">source</a></div>
+<div class="item" id="d-Rounds-fit_sint32"><pre><code>abbrev pub fit_sint32 : ℤ → Type 0
+fit_sint32 = int.Fits 32</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L92">source</a></div>
+<div class="item" id="d-Rounds-fit_sint64"><pre><code>abbrev pub fit_sint64 : ℤ → Type 0
+fit_sint64 = int.Fits 64</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L95">source</a></div>
+<div class="item" id="d-Rounds-fit_bool"><pre><code>abbrev pub fit_bool : Bool → Type 0
+fit_bool _ = ⊤</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L98">source</a></div>
+<div class="item" id="d-Rounds-fit_fixed32"><pre><code>abbrev pub fit_fixed32 : ℕ → Type 0
+fit_fixed32 x = x &lt; 2 ^ 32</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L101">source</a></div>
+<div class="item" id="d-Rounds-fit_fixed64"><pre><code>abbrev pub fit_fixed64 : ℕ → Type 0
+fit_fixed64 x = x &lt; 2 ^ 64</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L104">source</a></div>
+<div class="item" id="d-Rounds-fit_sfixed32"><pre><code>abbrev pub fit_sfixed32 : ℤ → Type 0
+fit_sfixed32 = int.Fits 32</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L107">source</a></div>
+<div class="item" id="d-Rounds-fit_sfixed64"><pre><code>abbrev pub fit_sfixed64 : ℤ → Type 0
+fit_sfixed64 = int.Fits 64</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L110">source</a></div>
+<div class="item" id="d-Rounds-fit_float"><pre><code>abbrev pub fit_float : Float → Type 0
+fit_float x = T (fits binary32 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L113">source</a></div>
+<div class="item" id="d-Rounds-fit_double"><pre><code>abbrev pub fit_double : Float → Type 0
+fit_double x = T (fits binary64 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L116">source</a></div>
+<div class="item" id="d-Rounds-fit_string"><pre><code>abbrev pub fit_string : List ℕ → Type 0
+fit_string x = (is_utf8 x ≡ true) × (length x &lt; 2 ^ 64)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L119">source</a></div>
+<div class="item" id="d-Rounds-fit_bytes"><pre><code>abbrev pub fit_bytes : List ℕ → Type 0
+fit_bytes x = length x &lt; 2 ^ 64</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Rounds.antt#L122">source</a></div>
+<h2>Rattle.protobuf.specs.Scalars</h2>
+<div class="item" id="d-Scalars-from_varint"><pre><code>abbrev pub from_varint : {A : Type 0} → (ℕ → A) → Value → Reading A
+from_varint f (varint n) = item (f n)
+from_varint _ _ = other</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L18">source</a></div>
+<div class="item" id="d-Scalars-from_fixed32"><pre><code>abbrev pub from_fixed32 : {A : Type 0} → (ℕ → A) → Value → Reading A
+from_fixed32 f (fixed32 n) = item (f n)
+from_fixed32 _ _ = other</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L22">source</a></div>
+<div class="item" id="d-Scalars-from_fixed64"><pre><code>abbrev pub from_fixed64 : {A : Type 0} → (ℕ → A) → Value → Reading A
+from_fixed64 f (fixed64 n) = item (f n)
+from_fixed64 _ _ = other</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L26">source</a></div>
+<div class="item" id="d-Scalars-is_zero"><pre><code>abbrev pub is_zero : ℤ → Bool
+is_zero (pos n) = eqb n 0
+is_zero (negsuc _) = false</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L30">source</a></div>
+<div class="item" id="d-Scalars-of_int32"><pre><code>abbrev pub of_int32 : ℤ → Value
+of_int32 x = varint (int.unsigned 64 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L36">source</a></div>
+<div class="item" id="d-Scalars-to_int32"><pre><code>abbrev pub to_int32 : Value → Reading ℤ
+to_int32 = from_varint λ n. int.signed 32 (n % 2 ^ 32)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L39">source</a></div>
+<div class="item" id="d-Scalars-no_int32"><pre><code>abbrev pub no_int32 : ℤ
+no_int32 = pos 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L42">source</a></div>
+<div class="item" id="d-Scalars-out_int32"><pre><code>abbrev pub out_int32 : ℤ → Bool
+out_int32 = is_zero</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L45">source</a></div>
+<div class="item" id="d-Scalars-of_int64"><pre><code>abbrev pub of_int64 : ℤ → Value
+of_int64 x = varint (int.unsigned 64 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L50">source</a></div>
+<div class="item" id="d-Scalars-to_int64"><pre><code>abbrev pub to_int64 : Value → Reading ℤ
+to_int64 = from_varint (int.signed 64)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L53">source</a></div>
+<div class="item" id="d-Scalars-no_int64"><pre><code>abbrev pub no_int64 : ℤ
+no_int64 = pos 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L56">source</a></div>
+<div class="item" id="d-Scalars-out_int64"><pre><code>abbrev pub out_int64 : ℤ → Bool
+out_int64 = is_zero</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L59">source</a></div>
+<div class="item" id="d-Scalars-of_uint32"><pre><code>abbrev pub of_uint32 : ℕ → Value
+of_uint32 x = varint x</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L64">source</a></div>
+<div class="item" id="d-Scalars-to_uint32"><pre><code>abbrev pub to_uint32 : Value → Reading ℕ
+to_uint32 = from_varint λ n. n % 2 ^ 32</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L67">source</a></div>
+<div class="item" id="d-Scalars-no_uint32"><pre><code>abbrev pub no_uint32 : ℕ
+no_uint32 = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L70">source</a></div>
+<div class="item" id="d-Scalars-out_uint32"><pre><code>abbrev pub out_uint32 : ℕ → Bool
+out_uint32 x = eqb x 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L73">source</a></div>
+<div class="item" id="d-Scalars-of_uint64"><pre><code>abbrev pub of_uint64 : ℕ → Value
+of_uint64 x = varint x</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L78">source</a></div>
+<div class="item" id="d-Scalars-to_uint64"><pre><code>abbrev pub to_uint64 : Value → Reading ℕ
+to_uint64 = from_varint λ n. n</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L81">source</a></div>
+<div class="item" id="d-Scalars-no_uint64"><pre><code>abbrev pub no_uint64 : ℕ
+no_uint64 = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L84">source</a></div>
+<div class="item" id="d-Scalars-out_uint64"><pre><code>abbrev pub out_uint64 : ℕ → Bool
+out_uint64 x = eqb x 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L87">source</a></div>
+<div class="item" id="d-Scalars-of_sint32"><pre><code>abbrev pub of_sint32 : ℤ → Value
+of_sint32 x = varint (zigzag x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L92">source</a></div>
+<div class="item" id="d-Scalars-to_sint32"><pre><code>abbrev pub to_sint32 : Value → Reading ℤ
+to_sint32 = from_varint λ n. unzigzag (n % 2 ^ 32)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L95">source</a></div>
+<div class="item" id="d-Scalars-no_sint32"><pre><code>abbrev pub no_sint32 : ℤ
+no_sint32 = pos 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L98">source</a></div>
+<div class="item" id="d-Scalars-out_sint32"><pre><code>abbrev pub out_sint32 : ℤ → Bool
+out_sint32 = is_zero</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L101">source</a></div>
+<div class="item" id="d-Scalars-of_sint64"><pre><code>abbrev pub of_sint64 : ℤ → Value
+of_sint64 x = varint (zigzag x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L106">source</a></div>
+<div class="item" id="d-Scalars-to_sint64"><pre><code>abbrev pub to_sint64 : Value → Reading ℤ
+to_sint64 = from_varint unzigzag</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L109">source</a></div>
+<div class="item" id="d-Scalars-no_sint64"><pre><code>abbrev pub no_sint64 : ℤ
+no_sint64 = pos 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L112">source</a></div>
+<div class="item" id="d-Scalars-out_sint64"><pre><code>abbrev pub out_sint64 : ℤ → Bool
+out_sint64 = is_zero</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L115">source</a></div>
+<div class="item" id="d-Scalars-of_bool"><pre><code>abbrev pub of_bool : Bool → Value
+of_bool x = varint (cond x 1 0)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L120">source</a></div>
+<div class="item" id="d-Scalars-to_bool"><pre><code>abbrev pub to_bool : Value → Reading Bool
+to_bool = from_varint λ n. not (eqb n 0)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L123">source</a></div>
+<div class="item" id="d-Scalars-no_bool"><pre><code>abbrev pub no_bool : Bool
+no_bool = false</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L126">source</a></div>
+<div class="item" id="d-Scalars-out_bool"><pre><code>abbrev pub out_bool : Bool → Bool
+out_bool = not</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L129">source</a></div>
+<div class="item" id="d-Scalars-of_fixed32"><pre><code>abbrev pub of_fixed32 : ℕ → Value
+of_fixed32 x = fixed32 x</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L134">source</a></div>
+<div class="item" id="d-Scalars-to_fixed32"><pre><code>abbrev pub to_fixed32 : Value → Reading ℕ
+to_fixed32 = from_fixed32 λ n. n</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L137">source</a></div>
+<div class="item" id="d-Scalars-no_fixed32"><pre><code>abbrev pub no_fixed32 : ℕ
+no_fixed32 = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L140">source</a></div>
+<div class="item" id="d-Scalars-out_fixed32"><pre><code>abbrev pub out_fixed32 : ℕ → Bool
+out_fixed32 x = eqb x 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L143">source</a></div>
+<div class="item" id="d-Scalars-of_fixed64"><pre><code>abbrev pub of_fixed64 : ℕ → Value
+of_fixed64 x = fixed64 x</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L148">source</a></div>
+<div class="item" id="d-Scalars-to_fixed64"><pre><code>abbrev pub to_fixed64 : Value → Reading ℕ
+to_fixed64 = from_fixed64 λ n. n</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L151">source</a></div>
+<div class="item" id="d-Scalars-no_fixed64"><pre><code>abbrev pub no_fixed64 : ℕ
+no_fixed64 = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L154">source</a></div>
+<div class="item" id="d-Scalars-out_fixed64"><pre><code>abbrev pub out_fixed64 : ℕ → Bool
+out_fixed64 x = eqb x 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L157">source</a></div>
+<div class="item" id="d-Scalars-of_sfixed32"><pre><code>abbrev pub of_sfixed32 : ℤ → Value
+of_sfixed32 x = fixed32 (int.unsigned 32 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L162">source</a></div>
+<div class="item" id="d-Scalars-to_sfixed32"><pre><code>abbrev pub to_sfixed32 : Value → Reading ℤ
+to_sfixed32 = from_fixed32 (int.signed 32)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L165">source</a></div>
+<div class="item" id="d-Scalars-no_sfixed32"><pre><code>abbrev pub no_sfixed32 : ℤ
+no_sfixed32 = pos 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L168">source</a></div>
+<div class="item" id="d-Scalars-out_sfixed32"><pre><code>abbrev pub out_sfixed32 : ℤ → Bool
+out_sfixed32 = is_zero</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L171">source</a></div>
+<div class="item" id="d-Scalars-of_sfixed64"><pre><code>abbrev pub of_sfixed64 : ℤ → Value
+of_sfixed64 x = fixed64 (int.unsigned 64 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L176">source</a></div>
+<div class="item" id="d-Scalars-to_sfixed64"><pre><code>abbrev pub to_sfixed64 : Value → Reading ℤ
+to_sfixed64 = from_fixed64 (int.signed 64)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L179">source</a></div>
+<div class="item" id="d-Scalars-no_sfixed64"><pre><code>abbrev pub no_sfixed64 : ℤ
+no_sfixed64 = pos 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L182">source</a></div>
+<div class="item" id="d-Scalars-out_sfixed64"><pre><code>abbrev pub out_sfixed64 : ℤ → Bool
+out_sfixed64 = is_zero</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L185">source</a></div>
+<div class="item" id="d-Scalars-of_float"><pre><code>abbrev pub of_float : Float → Value
+of_float x = fixed32 (of_f32 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L190">source</a></div>
+<div class="item" id="d-Scalars-to_float"><pre><code>abbrev pub to_float : Value → Reading Float
+to_float = from_fixed32 to_f32</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L193">source</a></div>
+<div class="item" id="d-Scalars-no_float"><pre><code>abbrev pub no_float : Float
+no_float = to_f32 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L196">source</a></div>
+<div class="item" id="d-Scalars-out_float"><pre><code>abbrev pub out_float : Float → Bool
+out_float x = eqb (of_f32 x) 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L199">source</a></div>
+<div class="item" id="d-Scalars-of_double"><pre><code>abbrev pub of_double : Float → Value
+of_double x = fixed64 (to_bits binary64 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L204">source</a></div>
+<div class="item" id="d-Scalars-to_double"><pre><code>abbrev pub to_double : Value → Reading Float
+to_double = from_fixed64 (of_bits binary64)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L207">source</a></div>
+<div class="item" id="d-Scalars-no_double"><pre><code>abbrev pub no_double : Float
+no_double = of_bits binary64 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L210">source</a></div>
+<div class="item" id="d-Scalars-out_double"><pre><code>abbrev pub out_double : Float → Bool
+out_double x = eqb (to_bits binary64 x) 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L213">source</a></div>
+<div class="item" id="d-Scalars-of_string"><pre><code>abbrev pub of_string : List ℕ → Value
+of_string x = bytes x</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L218">source</a></div>
+<div class="item" id="d-Scalars-to_string"><pre><code>abbrev pub to_string : Value → Reading (List ℕ)
+to_string (bytes its) = cond (is_utf8 its) (item its) refused
+to_string _ = other</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L221">source</a></div>
+<div class="item" id="d-Scalars-no_string"><pre><code>abbrev pub no_string : List ℕ
+no_string = []</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L225">source</a></div>
+<div class="item" id="d-Scalars-out_string"><pre><code>abbrev pub out_string : List ℕ → Bool
+out_string x = eqb (length x) 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L228">source</a></div>
+<div class="item" id="d-Scalars-of_bytes"><pre><code>abbrev pub of_bytes : List ℕ → Value
+of_bytes x = bytes x</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L233">source</a></div>
+<div class="item" id="d-Scalars-to_bytes"><pre><code>abbrev pub to_bytes : Value → Reading (List ℕ)
+to_bytes (bytes its) = item its
+to_bytes _ = other</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L236">source</a></div>
+<div class="item" id="d-Scalars-no_bytes"><pre><code>abbrev pub no_bytes : List ℕ
+no_bytes = []</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L240">source</a></div>
+<div class="item" id="d-Scalars-out_bytes"><pre><code>abbrev pub out_bytes : List ℕ → Bool
+out_bytes x = eqb (length x) 0</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Scalars.antt#L243">source</a></div>
+<h2>Rattle.protobuf.specs.Shapes</h2>
+<div class="item" id="d-Shapes-one"><pre><code>abbrev pub one : (A → Value) → (number : ℕ) → A → List Item
+one value_of number it = [ (number, value_of it) ]</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L13">source</a></div>
+<div class="item" id="d-Shapes-single"><pre><code>abbrev pub single : (A → Value) → (left_out : A → Bool) → (number : ℕ) → A → List Item
+single value_of left_out number it = cond (left_out it) [] (one value_of number it)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L16">source</a></div>
+<div class="item" id="d-Shapes-maybe"><pre><code>abbrev pub maybe : (A → Value) → (number : ℕ) → Option A → List Item
+maybe _ _ None = []
+maybe value_of number (Some it) = one value_of number it</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L19">source</a></div>
+<div class="item" id="d-Shapes-list"><pre><code>abbrev pub list : (A → Value) → (number : ℕ) → List A → List Item
+list _ _ [] = []
+list value_of number (it ∷ rest) = (number, value_of it) ∷ list value_of number rest</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L23">source</a></div>
+<div class="item" id="d-Shapes-run"><pre><code>abbrev pub run : (A → Value) → List A → List ℕ
+run _ [] = []
+run value_of (it ∷ rest) = payload (value_of it) ++ run value_of rest</code></pre><p>Packed numbers, without a tag or a size.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L28">source</a></div>
+<div class="item" id="d-Shapes-packed"><pre><code>abbrev pub packed : (A → Value) → (number : ℕ) → List A → List Item
+packed _ _ [] = []
+packed value_of number (it ∷ rest) = [ (number, bytes (run value_of (it ∷ rest))) ]</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L32">source</a></div>
+<div class="item" id="d-Shapes-read_maybe"><pre><code>abbrev pub read_maybe : (blank : A) → (A → Value → Reading A) → Option A → Value → Reading (Option A)
+read_maybe blank read None value = mapped Some (read blank value)
+read_maybe _ read (Some it) value = mapped Some (read it value)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L36">source</a></div>
+<div class="item" id="d-Shapes-read_list"><pre><code>abbrev pub read_list : (blank : A) → (A → Value → Reading A) → List A → Value → Reading (List A)
+read_list blank read items value = mapped (λ it. items ++ [ it ]) (read blank value)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L40">source</a></div>
+<div class="item" id="d-Shapes-run_step"><pre><code>abbrev pub run_step : (A → Reading (List A)) → Reading A → Reading (List A)
+run_step _ other = refused
+run_step _ refused = refused
+run_step next (item it) = next it</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L43">source</a></div>
+<div class="item" id="d-Shapes-run_on"><pre><code>abbrev pub run_on : (Value → Reading A) → (List A → List ℕ → Reading (List A)) → List A → Option (Value × List ℕ) → Reading (List A)
+run_on _ _ _ None = refused
+run_on read next items (Some (value, rest)) = run_step (λ it. next (items ++ [ it ]) rest) (read value)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L48">source</a></div>
+<div class="item" id="d-Shapes-read_run"><pre><code>unfoldable pub read_run : (kind : ℕ) → (Value → Reading A) → (fuel : ℕ) → List A → List ℕ → Reading (List A)
+read_run _ _ zero items from = cond (eqb (length from) 0) (item items) refused
+read_run kind read (suc fuel) items from =
+    cond (eqb (length from) 0) (item items) (run_on read (read_run kind read fuel) items (value_in kind from))</code></pre><p>The items of a packed value. <code>fuel</code> is there for the recursion to end, and the bytes&#39; <code>length</code> is enough.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L53">source</a></div>
+<div class="item" id="d-Shapes-read_packed"><pre><code>abbrev pub read_packed : (kind : ℕ) → (blank : A) → (A → Value → Reading A) → List A → Value → Reading (List A)
+read_packed kind blank read items (bytes its) = read_run kind (read blank) (length its) items its
+read_packed _ blank read items (varint n) = read_list blank read items (varint n)
+read_packed _ blank read items (fixed32 n) = read_list blank read items (fixed32 n)
+read_packed _ blank read items (fixed64 n) = read_list blank read items (fixed64 n)
+read_packed _ blank read items group = read_list blank read items group</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Shapes.antt#L58">source</a></div>
+<h2>Rattle.protobuf.specs.Varints</h2>
+<div class="item" id="d-Varints-same_rest"><pre><code>abbrev pub same_rest : {A : Type 0} → Option (A × RefValue (List ℕ)) → Option (A × List ℕ) → Type 0
+same_rest (Some (value, rest)) its = its ≡ Some (value, rest.now)
+same_rest None its = its ≡ None</code></pre><p>What code found is what a spec found, where the bytes after it are a part of the same slice.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Varints.antt#L11">source</a></div>
+<div class="item" id="d-Varints-with_first"><pre><code>abbrev pub with_first : (first : ℕ) → Option (ℕ × List ℕ) → Option (ℕ × List ℕ)
+with_first first (Some (more, rest)) = Some (first % 128 + more * 128, rest)
+with_first _ None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Varints.antt#L15">source</a></div>
+<div class="item" id="d-Varints-varint_in"><pre><code>unfoldable pub varint_in : (left : ℕ) → List ℕ → Option (ℕ × List ℕ)
+varint_in zero _ = None
+varint_in (suc left) bytes =
+    let first = get_or bytes 0 0 in
+    cond (eqb (length bytes) 0) None
+      (cond (ltb first 128) (Some (cond (eqb left 0) (first % 2) first, drop 1 bytes))
+        (with_first first (varint_in left (drop 1 bytes))))</code></pre><p>At most <code>left</code> bytes, of which each but the last has its highest bit set. The last of the ten has just one bit.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Varints.antt#L20">source</a></div>
+<div class="item" id="d-Varints-varint_with"><pre><code>unfoldable pub varint_with : (left value : ℕ) → List ℕ
+varint_with zero value = [ value ]
+varint_with (suc left) value = cond (ltb value 128) [ value ] ((value % 128 + 128) ∷ varint_with left (value / 128))</code></pre><p><code>left</code> is only there for the recursion to end, and no value needs more than itself.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Varints.antt#L29">source</a></div>
+<div class="item" id="d-Varints-varint_of"><pre><code>abbrev pub varint_of : (value : ℕ) → List ℕ
+varint_of value = varint_with value value</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Varints.antt#L33">source</a></div>
+<h2>Rattle.protobuf.specs.Words</h2>
+<div class="item" id="d-Words-little"><pre><code>unfoldable pub little : (size word : ℕ) → List ℕ
+little zero _ = []
+little (suc size) word = word % 256 ∷ little size (word / 256)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Words.antt#L7">source</a></div>
+<div class="item" id="d-Words-word_of"><pre><code>unfoldable pub word_of : (size : ℕ) → List ℕ → ℕ
+word_of zero _ = 0
+word_of (suc size) bytes = get_or bytes 0 0 + word_of size (drop 1 bytes) * 256</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Words.antt#L11">source</a></div>
+<h2>Rattle.protobuf.specs.Zigzags</h2>
+<div class="item" id="d-Zigzags-zigzag"><pre><code>abbrev pub zigzag : ℤ → ℕ
+zigzag (pos n) = n * 2
+zigzag (negsuc n) = n * 2 + 1</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Zigzags.antt#L7">source</a></div>
+<div class="item" id="d-Zigzags-unzigzag"><pre><code>abbrev pub unzigzag : ℕ → ℤ
+unzigzag n = cond (eqb (n % 2) 0) (pos (n / 2)) (negsuc (n / 2))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/specs/Zigzags.antt#L11">source</a></div>
+<h2>Rattle.protobuf.lemmas.Again</h2>
+<div class="item" id="d-Again-number-again"><pre><code>pub number-again : (n : ℕ) (rest : List ℕ) → n &lt; 2 ^ 64 → varint_in 10 (varint_of n ++ rest) ≡ Some (n, rest)
+number-again n rest small = varint-again 9 n n rest omega small</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Again.antt#L14">source</a></div>
+<div class="item" id="d-Again-tag-again"><pre><code>pub tag-again : (number kind : ℕ) (rest : List ℕ) → IsNumber number → kind ≤ 5
+    → tag_in (tag_of number kind ++ rest) ≡ Some (number, kind, rest)
+unfolding tag_in
+tag-again number kind rest is few =
+    grind (number-again (number * 8 + kind) rest, length-append, varint-short 4 (number * 8 + kind) (number * 8 + kind) omega)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Again.antt#L17">source</a></div>
+<div class="item" id="d-Again-value-again"><pre><code>pub value-again : (value : Value) (rest : List ℕ) → Fits value
+    → value_in (kind_of value) (payload value ++ rest) ≡ Some (value, rest)
+unfolding value_in
+value-again (varint n) rest fits = grind (number-again n rest)
+value-again (fixed64 n) rest fits = grind (word-again 8 n rest, little-length 8 n, drop_left (little 8 n) rest, length-append)
+value-again (bytes its) rest fits =
+    grind (number-again (length its) (its ++ rest), append_assoc, take_left its rest, drop_left its rest, length-append)
+value-again group rest fits = absurd fits
+value-again (fixed32 n) rest fits = grind (word-again 4 n rest, little-length 4 n, drop_left (little 4 n) rest, length-append)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Again.antt#L23">source</a></div>
+<div class="item" id="d-Again-field-again"><pre><code>pub field-again : (depth number : ℕ) (value : Value) (rest : List ℕ) → IsNumber number → Fits value
+    → field_in depth (record_of number value ++ rest)
+      ≡ Some (record { number = number; value = value; raw = record_of number value }, rest)
+unfolding field_in
+field-again depth number value rest is fits =
+    grind (tag-again number (kind_of value) (payload value ++ rest), value-again value rest, append_assoc, take_left (record_of number value) rest, length-append)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Again.antt#L33">source</a></div>
+<h2>Rattle.protobuf.lemmas.Ends</h2>
+<div class="item" id="d-Ends-IsEnd"><pre><code>abbrev pub IsEnd : (rest from : List ℕ) → Type 0
+IsEnd rest from = (drop (length from - length rest) from ≡ rest) × (length rest ≤ length from)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Ends.antt#L11">source</a></div>
+<div class="item" id="d-Ends-ends"><pre><code>pub ends : {a b c : List ℕ} → IsEnd a b → IsEnd b c → IsEnd a c
+ends {a} {b} {c} (one, less) (two, fewer) =
+    let sizes : length c - length a ≡ (length c - length b) + (length b - length a) = omega in
+    (ap (λ n. drop n c) sizes ∙ sym (drop-drop (length b - length a) (length c - length b) c)
+      ∙ ap (drop (length b - length a)) two ∙ one, omega)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Ends.antt#L14">source</a></div>
+<div class="item" id="d-Ends-ends-drop"><pre><code>pub ends-drop : (count : ℕ) (from : List ℕ) → IsEnd (drop count from) from
+ends-drop count from = grind (length-drop count from, drop_of_length-le from {i = count}, drop_of_length-le from {i = length from})</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Ends.antt#L20">source</a></div>
+<div class="item" id="d-Ends-varint-end"><pre><code>pub varint-end : (left : ℕ) (from : List ℕ) (value : ℕ) (rest : List ℕ)
+    → varint_in left from ≡ Some (value, rest) → IsEnd rest from
+unfolding varint_in
+varint-end zero from value rest is = grind only is
+varint-end (suc left) from value rest is = grind (varint-end left (drop 1 from), ends-drop 1 from, ends {b = drop 1 from})</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Ends.antt#L23">source</a></div>
+<div class="item" id="d-Ends-tag-end"><pre><code>pub tag-end : (from : List ℕ) (number kind : ℕ) (rest : List ℕ) → tag_in from ≡ Some (number, kind, rest) → IsEnd rest from
+unfolding tag_in
+tag-end from number kind rest is = grind (varint-end 10 from)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Ends.antt#L29">source</a></div>
+<div class="item" id="d-Ends-value-end"><pre><code>pub value-end : (kind : ℕ) (from : List ℕ) (value : Value) (rest : List ℕ) → value_in kind from ≡ Some (value, rest) → IsEnd rest from
+unfolding value_in
+value-end kind from value rest is = grind (varint-end 10 from, ends-drop, ends)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Ends.antt#L33">source</a></div>
+<div class="item" id="d-Ends-group-end"><pre><code>pub group-end : (fuel depth number : ℕ) (from rest : List ℕ) → group_after fuel depth number from ≡ Some rest → IsEnd rest from
+unfolding group_after
+group-end zero depth number from rest is = grind only is
+group-end (suc fuel) depth number from rest is = grind (group-end fuel, tag-end from, value-end, ends)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Ends.antt#L37">source</a></div>
+<div class="item" id="d-Ends-field-whole"><pre><code>pub field-whole : (depth : ℕ) (from : List ℕ) (field : Field) (rest : List ℕ)
+    → field_in depth from ≡ Some (field, rest) → field.raw ++ rest ≡ from
+unfolding field_in
+field-whole depth from field rest is =
+    grind (tag-end from, group-end, value-end, ends, take-append-drop (length from - length rest) from)</code></pre><p>A field&#39;s own bytes and those after it are all that there were.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Ends.antt#L43">source</a></div>
+<h2>Rattle.protobuf.lemmas.Fields</h2>
+<div class="item" id="d-Fields-varint-shorter"><pre><code>pub varint-shorter : (left : ℕ) (from : List ℕ) (value : ℕ) (rest : List ℕ)
+    → varint_in left from ≡ Some (value, rest) → length rest &lt; length from
+unfolding varint_in
+varint-shorter zero from value rest is = grind only is
+varint-shorter (suc left) [] value rest is = grind only is
+varint-shorter (suc left) (first ∷ from) value rest is = grind (varint-shorter left from)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L12">source</a></div>
+<div class="item" id="d-Fields-tag-shorter"><pre><code>pub tag-shorter : (from : List ℕ) (number kind : ℕ) (rest : List ℕ)
+    → tag_in from ≡ Some (number, kind, rest) → length rest &lt; length from
+unfolding tag_in
+tag-shorter from number kind rest is = grind (varint-shorter 10 from)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L19">source</a></div>
+<div class="item" id="d-Fields-tag-none"><pre><code>pub tag-none : tag_in [] ≡ None
+unfolding tag_in varint_in
+tag-none = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L24">source</a></div>
+<div class="item" id="d-Fields-value-shorter"><pre><code>pub value-shorter : (kind : ℕ) (from : List ℕ) (value : Value) (rest : List ℕ)
+    → value_in kind from ≡ Some (value, rest) → length rest ≤ length from
+unfolding value_in
+value-shorter kind from value rest is = grind (varint-shorter 10 from, length-drop)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L28">source</a></div>
+<div class="item" id="d-Fields-value-less"><pre><code>pub value-less : (kind : ℕ) (from : List ℕ) (value : Value) (rest : List ℕ)
+    → value_in kind from ≡ Some (value, rest) → length rest &lt; length from
+unfolding value_in
+value-less kind from value rest is = grind (varint-shorter 10 from, length-drop)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L33">source</a></div>
+<div class="item" id="d-Fields-group-shorter"><pre><code>pub group-shorter : (fuel depth number : ℕ) (from rest : List ℕ)
+    → group_after fuel depth number from ≡ Some rest → length rest &lt; length from
+unfolding group_after
+group-shorter zero depth number from rest is = grind only is
+group-shorter (suc fuel) depth number from rest is =
+    grind (group-shorter fuel, tag-shorter from, value-shorter)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L38">source</a></div>
+<div class="item" id="d-Fields-group-enough"><pre><code>pub group-enough : (fuel more depth number : ℕ) (from : List ℕ)
+    → length from ≤ fuel → length from ≤ more → group_after fuel depth number from ≡ group_after more depth number from
+unfolding group_after
+group-enough zero zero depth number from a b = refl
+group-enough zero (suc more) depth number from a b = grind (tag-shorter from)
+group-enough (suc fuel) zero depth number from a b = grind (tag-shorter from)
+group-enough (suc fuel) (suc more) depth number from a b =
+    grind (group-enough fuel more, group-shorter fuel, group-shorter more, tag-shorter from, value-shorter)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L45">source</a></div>
+<div class="item" id="d-Fields-skip"><pre><code>abbrev pub skip : Skip
+skip depth number from = group_after (length from) depth number from</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L54">source</a></div>
+<div class="item" id="d-Fields-group-once"><pre><code>pub group-once : (depth number : ℕ) (from : List ℕ) → skip depth number from ≡ group_step skip depth number (tag_in from)
+group-once depth number from = once_at (length from) depth number from omega</code></pre><p>One tag, and then as before.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Fields.antt#L78">source</a></div>
+<h2>Rattle.protobuf.lemmas.Messages</h2>
+<div class="item" id="d-Messages-onward"><pre><code>abbrev pub onward : M → List ℕ → Option M
+onward message from = merged step depth (length from) message from</code></pre><p>With as much fuel as there are bytes.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Messages.antt#L19">source</a></div>
+<div class="item" id="d-Messages-merged-enough"><pre><code>pub merged-enough : (fuel more : ℕ) (message : M) (from : List ℕ)
+    → length from ≤ fuel → length from ≤ more → merged step depth fuel message from ≡ merged step depth more message from
+unfolding merged
+merged-enough zero zero message from a b = refl
+merged-enough zero (suc more) message from a b = grind
+merged-enough (suc fuel) zero message from a b = grind
+merged-enough (suc fuel) (suc more) message from a b = grind (merged-enough fuel more, field-shorter depth from)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Messages.antt#L22">source</a></div>
+<div class="item" id="d-Messages-merged-once"><pre><code>pub merged-once : (message : M) (from : List ℕ)
+    → onward message from ≡ cond (eqb (length from) 0) (Some message) (merged_on step onward message (field_in depth from))
+merged-once message from = once_at (length from) message from omega</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Messages.antt#L44">source</a></div>
+<div class="item" id="d-Messages-field-shorter"><pre><code>pub field-shorter : (depth : ℕ) (from : List ℕ) (field : Field) (rest : List ℕ)
+    → field_in depth from ≡ Some (field, rest) → length rest &lt; length from
+unfolding field_in
+field-shorter depth from field rest is = grind (tag-shorter from, group-shorter, value-shorter)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Messages.antt#L12">source</a></div>
+<h2>Rattle.protobuf.lemmas.Rounds</h2>
+<div class="item" id="d-Rounds-Goes"><pre><code>abbrev pub Goes : (old : M) → List Item → (new : M) → Type 0
+Goes old items new = AllFit items × (taken step old items ≡ Some new)</code></pre><p>Fields that take <code>old</code> to <code>new</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L22">source</a></div>
+<div class="item" id="d-Rounds-goes"><pre><code>pub goes : (items : List Item) (old new : M) (rest : List ℕ) → Goes old items new
+    → onward step depth old (records items ++ rest) ≡ onward step depth new rest
+goes [] old new rest (_, is) = grind only is
+goes ((number, value) ∷ items) old new rest ((is_number, fits, others), is) =
+    ap (onward step depth old) (append_assoc (record_of number value) (records items) rest)
+    ∙ first_field old number value (records items ++ rest) is_number fits
+    ∙ go_on (step old (written number value)) items new rest (λ it known. goes items it new rest (others, known)) is</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L39">source</a></div>
+<div class="item" id="d-Rounds-keeps_strange"><pre><code>pub keeps_strange : (known : ℕ → Bool) (with : List ℕ → M)
+    → ((kept : List ℕ) (field : Field) → known field.number ≡ false → step (with kept) field ≡ Some (with (kept ++ field.raw)))
+    → (fuel : ℕ) (kept from : List ℕ) → Strange known depth fuel from
+    → merged step depth fuel (with kept) from ≡ Some (with (kept ++ from))
+unfolding merged Strange
+keeps_strange known with keeps zero kept [] strange = grind (append-nil kept)
+keeps_strange known with keeps zero kept (first ∷ from) strange = absurd omega
+keeps_strange known with keeps (suc fuel) kept [] strange = ap (λ its. Some (with its)) (sym (append-nil kept))
+keeps_strange known with keeps (suc fuel) kept (first ∷ from) strange =
+    let some_left : eqb (length (first ∷ from)) 0 ≡ false = grind in
+    let next = strange_on known (Strange known depth fuel) (field_in depth (first ∷ from)) in
+    ap (λ b. cond b (Some (with kept)) (merged_on step (merged step depth fuel) (with kept) (field_in depth (first ∷ from)))) some_left
+    ∙ strange_step known fuel with (first ∷ from) (field_in depth (first ∷ from)) keeps (keeps_strange known with keeps fuel) kept refl
+        (subst (λ b. cond b ⊤ next) some_left strange)</code></pre><p>Unknown fields are kept byte for byte.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L59">source</a></div>
+<div class="item" id="d-Rounds-Puts"><pre><code>abbrev pub Puts : (S → Value → Reading S) → Type 0
+Puts reads = (now new : S) (value : Value) → reads now value ≡ item new → step (with now) (written number value) ≡ Some (with new)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L81">source</a></div>
+<div class="item" id="d-Rounds-goes-one"><pre><code>pub goes-one : (reads : S → Value → Reading S) → Puts reads → (now new : S) (value : Value)
+    → Fits value → reads now value ≡ item new
+    → AllFit [ (number, value) ] × (taken step (with now) [ (number, value) ] ≡ Some (with new))
+goes-one reads puts now new value fits is =
+    ((is_number, fits, tt), ap (merged_next (λ it. Some it)) (puts now new value is))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L84">source</a></div>
+<div class="item" id="d-Rounds-inside-again"><pre><code>pub inside-again : (depth : ℕ) (it : M)
+    → ((below : ℕ) → Fit below it → onward (step below) below empty (wire it) ≡ Some it) → Inside Fit wire depth it
+    → Returns (λ (it : M). bytes (wire it)) (nested step depth empty) it
+inside-again zero it again (fits, size) = absurd fits
+inside-again (suc depth) it again (fits, size) = (size, ap as_reading (again depth fits))</code></pre><p>For one message, as a proof by recursion over a message has it.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L200">source</a></div>
+<div class="item" id="d-Rounds-nested-again"><pre><code>pub nested-again : ((depth : ℕ) (it : M) → Fit depth it → onward (step depth) depth empty (wire it) ≡ Some it)
+    → (depth : ℕ) (it : M) → Inside Fit wire depth it
+    → Returns (λ (it : M). bytes (wire it)) (nested step depth empty) it
+nested-again again depth it = inside-again depth it (λ below. again below it)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L206">source</a></div>
+<div class="item" id="d-Rounds-goes-item"><pre><code>pub goes-item : {M : Type 0} (step : M → Field → Option M) (number : ℕ) (value : Value) (old new : M) → IsNumber number
+    → Fits value → step old (written number value) ≡ Some new
+    → AllFit [ (number, value) ] × (taken step old [ (number, value) ] ≡ Some new)
+goes-item step number value old new is_number fits is = ((is_number, fits, tt), ap (merged_next (λ it. Some it)) is)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L74">source</a></div>
+<div class="item" id="d-Rounds-each"><pre><code>pub each : {A : Type 0} {P Q : A → Type 0} → ((it : A) → P it → Q it) → (its : List A) → Each P its → Each Q its
+each law [] _ = tt
+each law (it ∷ rest) (first, others) = (law it first, each law rest others)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L157">source</a></div>
+<div class="item" id="d-Rounds-perhaps"><pre><code>pub perhaps : {A : Type 0} {P Q : A → Type 0} → ((it : A) → P it → Q it) → (its : Option A) → Perhaps P its → Perhaps Q its
+perhaps law None _ = tt
+perhaps law (Some it) fits = law it fits</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L161">source</a></div>
+<div class="item" id="d-Rounds-passes"><pre><code>pub passes : {A : Type 0} {b rest : Bool} {x y z : A} → cond b true rest ≡ false → (rest ≡ false → y ≡ z) → cond b x y ≡ z
+passes {b = true} is next = grind only is
+passes {b = false} is next = next is</code></pre><p>The other fields of a message are passed over, one by one.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L166">source</a></div>
+<div class="item" id="d-Rounds-nested-zero"><pre><code>pub nested-zero : {M : Type 0} (one two : ℕ → M → Field → Option M) → nested one zero ≡ nested two zero
+nested-zero one two = fun_ext λ it. fun_ext λ value. below_none one two it value</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L221">source</a></div>
+<div class="item" id="d-Rounds-nested-suc"><pre><code>pub nested-suc : {M : Type 0} (step : ℕ → M → Field → Option M) (depth : ℕ) → nested (λ _. step depth) (suc depth) ≡ nested step (suc depth)
+nested-suc step depth = fun_ext λ it. fun_ext λ value. below_one step depth it value</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L232">source</a></div>
+<div class="item" id="d-Rounds-goes-as"><pre><code>pub goes-as : {M : Type 0} {step : M → Field → Option M} {old new new_too : M} {items items_too : List Item}
+    → items_too ≡ items → new ≡ new_too → AllFit items × (taken step old items ≡ Some new)
+    → AllFit items_too × (taken step old items_too ≡ Some new_too)
+goes-as {step = step} {old = old} same same_new (fits, is) =
+    (subst AllFit (sym same) fits, ap (taken step old) same ∙ is ∙ ap (λ it. Some it) same_new)</code></pre><p>The same items and the same message, written in another way.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L236">source</a></div>
+<div class="item" id="d-Rounds-nest"><pre><code>abbrev pub nest : List (List ℕ) → List ℕ → List ℕ
+nest [] rest = rest
+nest (first ∷ others) rest = first ++ nest others rest</code></pre><p>For a message whose fields are written in several parts.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L243">source</a></div>
+<div class="item" id="d-Rounds-nest-is"><pre><code>pub nest-is : (parts : List (List ℕ)) (rest : List ℕ) → nest parts [] ++ rest ≡ nest parts rest
+nest-is [] rest = refl
+nest-is (first ∷ others) rest = append_assoc first (nest others []) rest ∙ ap (λ its. first ++ its) (nest-is others rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Rounds.antt#L247">source</a></div>
+<h2>Rattle.protobuf.lemmas.Scalars</h2>
+<div class="item" id="d-Scalars-text"><pre><code>pub text : (its : List ℕ) → IsUtf8 its → is_utf8 its ≡ true
+text its is = test_in is</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Scalars.antt#L9">source</a></div>
+<div class="item" id="d-Scalars-no-text"><pre><code>pub no-text : (its : List ℕ) → ¬ (IsUtf8 its) → is_utf8 its ≡ false
+no-text its isnt = go (is_utf8 its) refl
+  where
+    go : (found : Bool) → is_utf8 its ≡ found → is_utf8 its ≡ false
+    go false is = is
+    go true is = absurd (isnt (test_out its is))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Scalars.antt#L12">source</a></div>
+<h2>Rattle.protobuf.lemmas.Shapes</h2>
+<div class="item" id="d-Shapes-run_onward"><pre><code>abbrev pub run_onward : List A → List ℕ → Reading (List A)
+run_onward items from = read_run kind read (length from) items from</code></pre><p>With as much fuel as there are bytes.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Shapes.antt#L22">source</a></div>
+<div class="item" id="d-Shapes-run-enough"><pre><code>pub run-enough : (fuel more : ℕ) (items : List A) (from : List ℕ)
+    → length from ≤ fuel → length from ≤ more → read_run kind read fuel items from ≡ read_run kind read more items from
+unfolding read_run
+run-enough zero zero items from a b = refl
+run-enough zero (suc more) items from a b = grind
+run-enough (suc fuel) zero items from a b = grind
+run-enough (suc fuel) (suc more) items from a b = grind (run-enough fuel more, value-less kind from)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Shapes.antt#L25">source</a></div>
+<div class="item" id="d-Shapes-run-once"><pre><code>pub run-once : (items : List A) (from : List ℕ)
+    → run_onward items from ≡ cond (eqb (length from) 0) (item items) (run_on read run_onward items (value_in kind from))
+run-once items from = run_once_at (length from) items from omega</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Shapes.antt#L47">source</a></div>
+<div class="item" id="d-Shapes-kind-small"><pre><code>pub kind-small : (value : Value) → kind_of value &lt; 8
+kind-small (varint _) = omega
+kind-small (fixed64 _) = omega
+kind-small (bytes _) = omega
+kind-small group = omega
+kind-small (fixed32 _) = omega</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Shapes.antt#L13">source</a></div>
+<h2>Rattle.protobuf.lemmas.Values</h2>
+<div class="item" id="d-Values-int32-again"><pre><code>pub int32-again : (x : ℤ) → fit_int32 x → Returns of_int32 to_int32 x
+int32-again (pos n) fits = grind
+int32-again (negsuc n) fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L21">source</a></div>
+<div class="item" id="d-Values-int64-again"><pre><code>pub int64-again : (x : ℤ) → fit_int64 x → Returns of_int64 to_int64 x
+int64-again (pos n) fits = grind
+int64-again (negsuc n) fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L25">source</a></div>
+<div class="item" id="d-Values-uint32-again"><pre><code>pub uint32-again : (x : ℕ) → fit_uint32 x → Returns of_uint32 to_uint32 x
+uint32-again x fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L29">source</a></div>
+<div class="item" id="d-Values-uint64-again"><pre><code>pub uint64-again : (x : ℕ) → fit_uint64 x → Returns of_uint64 to_uint64 x
+uint64-again x fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L32">source</a></div>
+<div class="item" id="d-Values-sint32-again"><pre><code>pub sint32-again : (x : ℤ) → fit_sint32 x → Returns of_sint32 to_sint32 x
+sint32-again (pos n) fits = grind
+sint32-again (negsuc n) fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L35">source</a></div>
+<div class="item" id="d-Values-sint64-again"><pre><code>pub sint64-again : (x : ℤ) → fit_sint64 x → Returns of_sint64 to_sint64 x
+sint64-again (pos n) fits = grind
+sint64-again (negsuc n) fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L39">source</a></div>
+<div class="item" id="d-Values-bool-again"><pre><code>pub bool-again : (x : Bool) → fit_bool x → Returns of_bool to_bool x
+bool-again true _ = grind
+bool-again false _ = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L43">source</a></div>
+<div class="item" id="d-Values-fixed32-again"><pre><code>pub fixed32-again : (x : ℕ) → fit_fixed32 x → Returns of_fixed32 to_fixed32 x
+fixed32-again x fits = (fits, refl)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L47">source</a></div>
+<div class="item" id="d-Values-fixed64-again"><pre><code>pub fixed64-again : (x : ℕ) → fit_fixed64 x → Returns of_fixed64 to_fixed64 x
+fixed64-again x fits = (fits, refl)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L50">source</a></div>
+<div class="item" id="d-Values-sfixed32-again"><pre><code>pub sfixed32-again : (x : ℤ) → fit_sfixed32 x → Returns of_sfixed32 to_sfixed32 x
+sfixed32-again (pos n) fits = grind
+sfixed32-again (negsuc n) fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L53">source</a></div>
+<div class="item" id="d-Values-sfixed64-again"><pre><code>pub sfixed64-again : (x : ℤ) → fit_sfixed64 x → Returns of_sfixed64 to_sfixed64 x
+sfixed64-again (pos n) fits = grind
+sfixed64-again (negsuc n) fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L57">source</a></div>
+<div class="item" id="d-Values-float-again"><pre><code>pub float-again : (x : Float) → fit_float x → Returns of_float to_float x
+float-again x fits = grind (of_bits-to_bits binary32 x, to_bits-lt binary32 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L61">source</a></div>
+<div class="item" id="d-Values-double-again"><pre><code>pub double-again : (x : Float) → fit_double x → Returns of_double to_double x
+double-again x fits = grind (of_bits-to_bits binary64 x, to_bits-lt binary64 x)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L64">source</a></div>
+<div class="item" id="d-Values-string-again"><pre><code>pub string-again : (x : List ℕ) → fit_string x → Returns of_string to_string x
+string-again x fits = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L67">source</a></div>
+<div class="item" id="d-Values-bytes-again"><pre><code>pub bytes-again : (x : List ℕ) → fit_bytes x → Returns of_bytes to_bytes x
+bytes-again x fits = (fits, refl)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L70">source</a></div>
+<div class="item" id="d-Values-blank_int"><pre><code>pub blank_int : (x : ℤ) → is_zero x ≡ true → x ≡ pos 0
+blank_int (pos n) is = grind
+blank_int (negsuc n) is = grind only is</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L75">source</a></div>
+<div class="item" id="d-Values-blank_nat"><pre><code>pub blank_nat : (x : ℕ) → eqb x 0 ≡ true → x ≡ 0
+blank_nat x is = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L79">source</a></div>
+<div class="item" id="d-Values-blank_bool"><pre><code>pub blank_bool : (x : Bool) → not x ≡ true → x ≡ false
+blank_bool true is = grind only is
+blank_bool false is = refl</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L82">source</a></div>
+<div class="item" id="d-Values-blank_list"><pre><code>pub blank_list : (x : List ℕ) → eqb (length x) 0 ≡ true → x ≡ []
+blank_list [] is = refl
+blank_list (_ ∷ _) is = grind only is</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L86">source</a></div>
+<div class="item" id="d-Values-blank_float"><pre><code>pub blank_float : (x : Float) → fit_float x → out_float x ≡ true → x ≡ no_float
+blank_float x fits is = sym (of_bits-to_bits binary32 x fits) ∙ ap (of_bits binary32) (blank_nat (to_bits binary32 x) is)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L90">source</a></div>
+<div class="item" id="d-Values-blank_double"><pre><code>pub blank_double : (x : Float) → fit_double x → out_double x ≡ true → x ≡ no_double
+blank_double x fits is = sym (of_bits-to_bits binary64 x fits) ∙ ap (of_bits binary64) (blank_nat (to_bits binary64 x) is)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Values.antt#L93">source</a></div>
+<h2>Rattle.protobuf.lemmas.Varints</h2>
+<div class="item" id="d-Varints-varint-small"><pre><code>pub varint-small : (left : ℕ) (bytes : List ℕ) (value : ℕ) (rest : List ℕ)
+    → varint_in (suc left) bytes ≡ Some (value, rest) → value &lt; 2 ^ (7 * left + 1)
+unfolding varint_in
+varint-small zero bytes value rest is = grind only is
+varint-small (suc left) bytes value rest is =
+    grind (varint-small left (drop 1 bytes), grow left, some_room left)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L16">source</a></div>
+<div class="item" id="d-Varints-under_ten"><pre><code>pub under_ten : (left : ℕ) (bytes : List ℕ) (value : ℕ) (rest : List ℕ)
+    → left ≤ 9 → varint_in left bytes ≡ Some (value, rest) → value &lt; 2 ^ 57
+unfolding varint_in
+under_ten zero bytes value rest few is = grind only is
+under_ten (suc left) bytes value rest few is =
+    let room : 2 ^ (7 * left + 1) ≤ 2 ^ 57 = pow-le-pow_right {n = 2} omega {i = 7 * left + 1} {j = 57} omega in
+    omega (varint-small left bytes value rest is, room)</code></pre><p>With nine bytes at most.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L24">source</a></div>
+<div class="item" id="d-Varints-enough"><pre><code>pub enough : (left more value : ℕ) → value ≤ left → value ≤ more → varint_with left value ≡ varint_with more value
+unfolding varint_with
+enough zero zero value a b = refl
+enough zero (suc more) value a b = grind
+enough (suc left) zero value a b = grind
+enough (suc left) (suc more) value a b = grind (enough left more (value / 128))</code></pre><p>What is written doesn&#39;t depend on <code>left</code>, if there is enough.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L33">source</a></div>
+<div class="item" id="d-Varints-one_step"><pre><code>pub one_step : (left value : ℕ) → value ≤ left → 128 ≤ value
+    → varint_with left value ≡ (value % 128 + 128) ∷ varint_of (value / 128)
+unfolding varint_with
+one_step zero value a b = absurd omega
+one_step (suc left) value a b = grind (enough left (value / 128) (value / 128))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L40">source</a></div>
+<div class="item" id="d-Varints-last_step"><pre><code>pub last_step : (left value : ℕ) → value &lt; 128 → varint_with left value ≡ [ value ]
+unfolding varint_with
+last_step zero value a = refl
+last_step (suc left) value a = grind</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L46">source</a></div>
+<div class="item" id="d-Varints-varint-again"><pre><code>pub varint-again : (left fuel value : ℕ) (rest : List ℕ) → value ≤ fuel → value &lt; 2 ^ (7 * left + 1)
+    → varint_in (suc left) (varint_with fuel value ++ rest) ≡ Some (value, rest)
+unfolding varint_in varint_with
+varint-again left zero value rest a b = grind
+varint-again zero (suc fuel) value rest a b = grind
+varint-again (suc left) (suc fuel) value rest a b = grind (grow left, some_room left, varint-again left fuel (value / 128) rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L51">source</a></div>
+<div class="item" id="d-Varints-varint-size"><pre><code>pub varint-size : (fuel value : ℕ) → length (varint_with fuel value) ≤ value + 1
+unfolding varint_with
+varint-size zero value = grind
+varint-size (suc fuel) value = grind (varint-size fuel (value / 128))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L58">source</a></div>
+<div class="item" id="d-Varints-varint-few"><pre><code>pub varint-few : (left fuel value : ℕ) → value &lt; 2 ^ (7 * left + 1) → length (varint_with fuel value) ≤ suc left
+unfolding varint_with
+varint-few left zero value a = grind
+varint-few zero (suc fuel) value a = grind
+varint-few (suc left) (suc fuel) value a = grind (grow left, varint-few left fuel (value / 128))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L63">source</a></div>
+<div class="item" id="d-Varints-varint-short"><pre><code>pub varint-short : (left fuel value : ℕ) → value &lt; 128 ^ suc left → length (varint_with fuel value) ≤ suc left
+unfolding varint_with
+varint-short left zero value a = grind
+varint-short zero (suc fuel) value a = grind one_wide
+varint-short (suc left) (suc fuel) value a = grind (wider left, varint-short left fuel (value / 128))</code></pre><p>Seven bits to a byte.</p>
+<a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Varints.antt#L76">source</a></div>
+<h2>Rattle.protobuf.lemmas.Words</h2>
+<div class="item" id="d-Words-little-length"><pre><code>pub little-length : (size word : ℕ) → length (little size word) ≡ size
+unfolding little
+little-length zero word = refl
+little-length (suc size) word = grind (little-length size (word / 256))</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Words.antt#L9">source</a></div>
+<div class="item" id="d-Words-word-again"><pre><code>pub word-again : (size word : ℕ) (rest : List ℕ) → word &lt; 256 ^ size → word_of size (little size word ++ rest) ≡ word
+unfolding little word_of
+word-again zero word rest small = omega
+word-again (suc size) word rest small = grind (more size, word-again size (word / 256) rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/protobuf/lemmas/Words.antt#L17">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

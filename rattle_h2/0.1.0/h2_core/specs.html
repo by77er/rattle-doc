@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>Definitions of h2_core</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="connection.html">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html">hpack::table</a>
+<a href="hpack.text.html">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html">stream</a>
+<a href="streams.html">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Definitions of <code>h2_core</code></h1>
+<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>
+<h2>Rattle.h2_core.specs.Alone</h2>
+<div class="item" id="d-Alone-InOrder"><pre><code>abbrev pub InOrder : Option Pending → Frame → Type 0
+InOrder None (Headers _ _ _ _) = ⊤
+InOrder (Some it) (Continuation id _ _) = id ≡ it.stream
+InOrder _ _ = ⊥</code></pre><p>A header block starts when there is none, and only its own CONTINUATION frames come after its start (6.10).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Alone.antt#L15">source</a></div>
+<div class="item" id="d-Alone-parts_so_far"><pre><code>abbrev pub parts_so_far : Option Pending → ℕ
+parts_so_far (Some it) = it.parts
+parts_so_far None = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Alone.antt#L20">source</a></div>
+<div class="item" id="d-Alone-EndsBlock"><pre><code>abbrev pub EndsBlock : Connection → Frame → (id : ℕ) → (ends : Bool) → (bytes : List ℕ) → Type 0
+EndsBlock old frame id ends bytes =
+    InOrder old.pending frame × (completed (begun old.pending) frame ≡ Some (id, ends, bytes))
+    × (parts_so_far old.pending &lt; 64) × (length bytes ≤ 262144) × (decoded old bytes ≡ None → ⊥)
+    × (old.settled ≡ true) × (old.is_client ≡ false) × (id % 2 ≡ 1) × (old.streams.last &lt; id)</code></pre><p>This frame ends the header block of a new request, on a connection that goes on. The block isn&#39;t endless: at most 64 frames, 256 KiB, and 256 KiB of fields. What the fields are doesn&#39;t matter, and there may be more than a request can have.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Alone.antt#L26">source</a></div>
+<div class="item" id="d-Alone-Begins"><pre><code>abbrev pub Begins : (id : ℕ) → Event → Type 0
+Begins id event = (event ≡ Nothing) ⊎ ((fields : List Field) × (ends : Bool) × (event ≡ Request id fields ends))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Alone.antt#L32">source</a></div>
+<div class="item" id="d-Alone-BeginsOr"><pre><code>abbrev pub BeginsOr : (id : ℕ) → Result Event Fault → (new : Connection) → Type 0
+BeginsOr id (Ok event) new = Begins id event
+BeginsOr id (Err (OfStream its _)) new = (its ≡ id) × (at new.streams.list id ≡ None)
+BeginsOr id (Err (OfConnection _)) new = ⊥</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Alone.antt#L35">source</a></div>
+<div class="item" id="d-Alone-HarmsOne"><pre><code>abbrev pub HarmsOne : (input : List ℕ) → Event → (old new : Connection) → Type 0
+HarmsOne input event old new =
+    (frame : Frame) (id : ℕ) (ends : Bool) (bytes : List ℕ)
+    → read_frame (read_head input) (take (read_head input).length (drop 9 input)) ≡ Ok frame
+    → (read_head input).length ≤ 16384 → EndsBlock old frame id ends bytes → 0 &lt; old.patience.left
+    → (new.failed ≡ None) × Begins id event × OnlyAt id old.streams new.streams × SameWindow old new
+      × (held new.credit ≡ held old.credit)</code></pre><p>After such a frame the connection goes on, every other stream is as it was, and as much may be sent as before. The step gives the request, or nothing if the server has refused it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Alone.antt#L42">source</a></div>
+<h2>Rattle.h2_core.specs.Arrivals</h2>
+<div class="item" id="d-Arrivals-Block"><pre><code>abbrev pub Block : Type 0
+Block = ℕ × Bool × List ℕ</code></pre><p>A header block, or the part of it that has come: its stream, whether it ends the message, and its bytes.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L16">source</a></div>
+<div class="item" id="d-Arrivals-begun"><pre><code>abbrev pub begun : Option Pending → Option Block
+begun (Some it) = Some (it.stream, it.ends, it.block)
+begun None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L19">source</a></div>
+<div class="item" id="d-Arrivals-joined"><pre><code>abbrev pub joined : Option Block → List ℕ → Option Block
+joined (Some (id, ends, first)) later = Some (id, ends, first ++ later)
+joined None _ = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L23">source</a></div>
+<div class="item" id="d-Arrivals-completed"><pre><code>abbrev pub completed : Option Block → Frame → Option Block
+completed _ (Headers id ends true part) = Some (id, ends, part.now)
+completed before (Continuation _ true part) = joined before part.now
+completed _ _ = None</code></pre><p>The block that this frame completes,</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L28">source</a></div>
+<div class="item" id="d-Arrivals-unfinished"><pre><code>abbrev pub unfinished : Option Block → Frame → Option Block
+unfinished _ (Headers id ends false part) = Some (id, ends, part.now)
+unfinished before (Continuation _ false part) = joined before part.now
+unfinished _ _ = None</code></pre><p>and the one that still isn&#39;t whole after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L34">source</a></div>
+<div class="item" id="d-Arrivals-fields_of"><pre><code>abbrev pub fields_of : Outcome → Option (List Field)
+fields_of (Ok (fields, _, _)) = Some fields
+fields_of (Err _) = None</code></pre><p>The fields of a block, for a connection with this table.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L40">source</a></div>
+<div class="item" id="d-Arrivals-decoded"><pre><code>abbrev pub decoded : Connection → List ℕ → Option (List Field)
+decoded it bytes = fields_of (block (length bytes) [] it.table.fields it.table.limit 262144 bytes)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L44">source</a></div>
+<div class="item" id="d-Arrivals-IsBlock"><pre><code>abbrev pub IsBlock : Connection → Option Block → (id : ℕ) → List Field → (ends : Bool) → Type 0
+IsBlock it (Some (stream, last, bytes)) id fields ends = (id ≡ stream) × (ends ≡ last) × (decoded it bytes ≡ Some fields)
+IsBlock it None id fields ends = ⊥</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L47">source</a></div>
+<div class="item" id="d-Arrivals-Tells"><pre><code>abbrev pub Tells : Connection → Frame → Event → Type 0
+Tells old frame (Bytes id bytes ends) = frame ≡ Data id ends (record { now = bytes })
+Tells old frame (Request id fields ends) = IsBlock old (completed (begun old.pending) frame) id fields ends
+Tells old frame (Response id fields ends) = IsBlock old (completed (begun old.pending) frame) id fields ends
+Tells old frame (Interim id fields) = IsBlock old (completed (begun old.pending) frame) id fields false
+Tells old frame (Trailers id fields) = IsBlock old (completed (begun old.pending) frame) id fields true
+Tells old frame (Room id by) = frame ≡ WindowUpdate id by
+Tells old frame (Leaving last code) = frame ≡ GoAway last code
+Tells old frame (Start _ _) = (entries : RefValue (List ℕ)) × (frame ≡ Settings entries)
+Tells old frame Wait = ⊥
+Tells old frame _ = ⊤</code></pre><p>What an event may say after this frame.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L52">source</a></div>
+<div class="item" id="d-Arrivals-is_over"><pre><code>abbrev pub is_over : Event → Bool
+is_over (Over _) = true
+is_over _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L64">source</a></div>
+<div class="item" id="d-Arrivals-is_news"><pre><code>abbrev pub is_news : Event → Bool
+is_news Wait = false
+is_news Nothing = false
+is_news (Gone _ _) = false
+is_news (Over _) = false
+is_news _ = true</code></pre><p>Whether an event only says that a stream or the connection ended, or nothing.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L69">source</a></div>
+<div class="item" id="d-Arrivals-SameInput"><pre><code>abbrev pub SameInput : (old new : Connection) → Type 0
+SameInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (new.failed ≡ old.failed)</code></pre><p>What a step keeps of the input, but for the table.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L77">source</a></div>
+<div class="item" id="d-Arrivals-Failed"><pre><code>abbrev pub Failed : Connection → Type 0
+Failed it = it.failed ≡ None → ⊥</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L80">source</a></div>
+<div class="item" id="d-Arrivals-KeepsInput"><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L84">source</a></div>
+<div class="item" id="d-Arrivals-SameInputOr"><pre><code>abbrev pub SameInputOr : Event → (old new : Connection) → Type 0
+SameInputOr event old new = ((is_over event ≡ true) × Failed new) ⊎ ((is_over event ≡ false) × SameInput old new)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L87">source</a></div>
+<div class="item" id="d-Arrivals-Follows"><pre><code>abbrev pub Follows : Frame → Event → (old new : Connection) → Type 0
+Follows frame event old new =
+    Tells old frame event × (new.greeted ≡ old.greeted)
+    × (((is_over event ≡ true) × Failed new)
+      ⊎ ((is_over event ≡ false) × (new.failed ≡ old.failed)
+        × (begun new.pending ≡ unfinished (begun old.pending) frame)))</code></pre><p>What came of a frame that was understood.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L91">source</a></div>
+<div class="item" id="d-Arrivals-FollowsOr"><pre><code>abbrev pub FollowsOr : Frame → Result Event Fault → (old new : Connection) → Type 0
+FollowsOr frame (Ok event) old new = Follows frame event old new
+FollowsOr frame (Err (OfStream _ _)) old new =
+    (new.greeted ≡ old.greeted) × (new.failed ≡ old.failed) × (begun new.pending ≡ None) × (unfinished (begun old.pending) frame ≡ None)
+FollowsOr frame (Err (OfConnection _)) old new = new.greeted ≡ old.greeted</code></pre><p>The same while an error may still have to be dealt with.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L99">source</a></div>
+<div class="item" id="d-Arrivals-May"><pre><code>abbrev pub May : Event → Result Event Fault → Type 0
+May one (Ok event) = (event ≡ one) ⊎ (event ≡ Nothing)
+May one (Err _) = ⊤</code></pre><p>It may give this event, or nothing new, or an error.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L108">source</a></div>
+<div class="item" id="d-Arrivals-Has"><pre><code>abbrev pub Has : (id : ℕ) → List Field → (ends : Bool) → Event → Type 0
+Has id fields ends event =
+    (event ≡ Request id fields ends) ⊎ (event ≡ Response id fields ends) ⊎ (event ≡ Interim id fields) × (ends ≡ false)
+    ⊎ (event ≡ Trailers id fields) × (ends ≡ true) ⊎ (event ≡ Nothing)</code></pre><p>Or one that has these fields.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L113">source</a></div>
+<div class="item" id="d-Arrivals-HasOr"><pre><code>abbrev pub HasOr : (id : ℕ) → List Field → (ends : Bool) → Result Event Fault → Type 0
+HasOr id fields ends (Ok event) = Has id fields ends event
+HasOr id fields ends (Err _) = ⊤</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L118">source</a></div>
+<div class="item" id="d-Arrivals-Cuts"><pre><code>abbrev pub Cuts : Result Event Fault → (old new : Connection) → Type 0
+Cuts (Ok event) old new = SameInputOr event old new × (is_news event ≡ false) × (event ≡ Wait → ⊥)
+Cuts (Err _) old new = SameInput old new</code></pre><p>A stream ended early.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L123">source</a></div>
+<div class="item" id="d-Arrivals-Joins"><pre><code>abbrev pub Joins : (id : ℕ) → (ends : Bool) → (bytes : List ℕ) → (is_whole : Bool) → Result Event Fault → (old new : Connection) → Type 0
+Joins id ends bytes false (Ok event) old new = (event ≡ Nothing) × (begun new.pending ≡ Some (id, ends, bytes)) × (new.failed ≡ old.failed)
+Joins id ends bytes true (Ok event) old new =
+    (begun new.pending ≡ None) × (new.failed ≡ old.failed)
+    × ((event ≡ Nothing) ⊎ ((fields : List Field) × Has id fields ends event × (decoded old bytes ≡ Some fields)))
+Joins id ends bytes is_whole (Err (OfStream _ _)) old new = (begun new.pending ≡ None) × (is_whole ≡ true) × (new.failed ≡ old.failed)
+Joins id ends bytes is_whole (Err (OfConnection _)) old new = ⊤</code></pre><p>A part of a block has come behind those that had.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L128">source</a></div>
+<div class="item" id="d-Arrivals-FromFrame"><pre><code>abbrev pub FromFrame : Result Frame Fault → Result Event Fault → (old new : Connection) → Type 0
+FromFrame (Ok frame) result old new = FollowsOr frame result old new
+FromFrame (Err _) (Err _) old new = SameInput old new
+FromFrame (Err _) (Ok _) old new = ⊥</code></pre><p>What comes of a frame, before an error is dealt with.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L137">source</a></div>
+<div class="item" id="d-Arrivals-Understands"><pre><code>abbrev pub Understands : Result Frame Fault → Event → (old new : Connection) → Type 0
+Understands (Ok frame) event old new = Follows frame event old new
+Understands (Err _) event old new =
+    (is_news event ≡ false)
+    × (((is_over event ≡ true) × Failed new) ⊎ ((is_over event ≡ false) × (new.pending ≡ old.pending)))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L142">source</a></div>
+<div class="item" id="d-Arrivals-Takes"><pre><code>abbrev pub Takes : (input : List ℕ) → (used : ℕ) → Event → (old new : Connection) → Type 0
+Takes input used event old new =
+    (old.failed ≡ None) × (9 ≤ length input) × (used ≤ length input) × (new.greeted ≡ true)
+    × (((16384 &lt; (read_head input).length) × (is_over event ≡ true) × Failed new)
+      ⊎ ((used ≡ 9 + (read_head input).length)
+        × Understands (read_frame (read_head input) (take (read_head input).length (drop 9 input))) event old new))</code></pre><p>One step that took something, once the preface is there: a whole frame, unless it was too long.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Arrivals.antt#L149">source</a></div>
+<h2>Rattle.h2_core.specs.Bits</h2>
+<div class="item" id="d-Bits-low_bits"><pre><code>unfoldable pub low_bits : (count n : ℕ) → List ℕ
+low_bits zero _ = []
+low_bits (suc count) n = n / 2 ^ count % 2 ∷ low_bits count n</code></pre><p>The lowest <code>count</code> bits of a number.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Bits.antt#L7">source</a></div>
+<div class="item" id="d-Bits-bits"><pre><code>unfoldable pub bits : (bytes : List ℕ) → List ℕ
+bits [] = []
+bits (byte ∷ bytes) = low_bits 8 byte ++ bits bytes</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Bits.antt#L11">source</a></div>
+<h2>Rattle.h2_core.specs.Blocks</h2>
+<div class="item" id="d-Blocks-then_read"><pre><code>abbrev pub then_read : {A B : Type 0} → Option (A × List ℕ) → (A → List ℕ → Option (B × List ℕ)) → Option (B × List ℕ)
+then_read (Some (it, rest)) next = next it rest
+then_read None _ = None</code></pre><p>Reads something, and then something else after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L15">source</a></div>
+<div class="item" id="d-Blocks-name_of"><pre><code>abbrev pub name_of : Option Field → List ℕ → Option (List ℕ × List ℕ)
+name_of (Some field) rest = Some (field.name, rest)
+name_of None _ = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L19">source</a></div>
+<div class="item" id="d-Blocks-named"><pre><code>abbrev pub named : (table : List Field) (index : ℕ) → List ℕ → Option (List ℕ × List ℕ)
+named table index bytes = cond (eqb index 0) (string bytes) (name_of (found table index) bytes)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L23">source</a></div>
+<div class="item" id="d-Blocks-literal"><pre><code>abbrev pub literal : (table : List Field) (mask : ℕ) (is_kept : Bool) → List ℕ → Option (Piece × List ℕ)
+literal table mask is_kept bytes =
+    then_read (number mask bytes) λ index rest.
+      then_read (named table index rest) λ name rest.
+        then_read (string rest) λ value rest.
+          Some (Line (record { name = name; value = value }) is_kept, rest)</code></pre><p>6.2: with incremental indexing, or without it. A field that is never to be indexed is read like one without.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L27">source</a></div>
+<div class="item" id="d-Blocks-line_of"><pre><code>abbrev pub line_of : Option Field → List ℕ → Option (Piece × List ℕ)
+line_of (Some field) rest = Some (Line field false, rest)
+line_of None _ = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L34">source</a></div>
+<div class="item" id="d-Blocks-piece"><pre><code>abbrev pub piece : (table : List Field) → List ℕ → Option (Piece × List ℕ)
+piece table bytes =
+    let first = get_or bytes 0 0 in
+    cond (leb 128 first) (then_read (number 127 bytes) λ index rest. line_of (found table index) rest)
+      (cond (leb 64 first) (literal table 63 true bytes)
+        (cond (leb 32 first) (then_read (number 31 bytes) λ limit rest. Some (Resize limit, rest))
+          (literal table 15 false bytes)))</code></pre><p>6: what the first bits say.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L39">source</a></div>
+<div class="item" id="d-Blocks-Outcome"><pre><code>abbrev pub Outcome : Type 0
+Outcome = Result (List Field × List Field × ℕ) Fault</code></pre><p>The fields, and the dynamic table and its limit after them.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L48">source</a></div>
+<div class="item" id="d-Blocks-go_on"><pre><code>abbrev pub go_on : (again : (fields table : List Field) (limit budget : ℕ) → List ℕ → Outcome)
+    → (fields table : List Field) (limit budget : ℕ) → Option (Piece × List ℕ) → Outcome
+go_on again fields table limit budget None = Err (OfConnection 9)
+go_on again fields table limit budget (Some (Line field is_kept, rest)) =
+    cond (leb (size_of field) budget)
+      (again (fields ++ [ field ]) (cond is_kept (added limit field table) table) limit (budget - size_of field) rest)
+      (Err (OfConnection 11))
+go_on again fields table limit budget (Some (Resize size, rest)) =
+    cond (leb size 4096 &amp;&amp; eqb (length fields) 0) (again fields (evicted size table) size budget rest)
+      (Err (OfConnection 9))</code></pre><p><code>left</code> is only there for the recursion to end: a block has at most as many pieces as bytes.</p>
+<p>Sizes of the table may only be at the start (4.2) and not be more than 4096, the default of SETTINGS_HEADER_TABLE_SIZE. The sizes of all fields may add up to <code>budget</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L55">source</a></div>
+<div class="item" id="d-Blocks-block"><pre><code>unfoldable pub block : (left : ℕ) (fields table : List Field) (limit budget : ℕ) → List ℕ → Outcome
+block zero fields table limit budget bytes =
+    cond (eqb (length bytes) 0) (Ok (fields, table, limit)) (Err (OfConnection 9))
+block (suc left) fields table limit budget bytes =
+    cond (eqb (length bytes) 0) (Ok (fields, table, limit))
+      (go_on (block left) fields table limit budget (piece table bytes))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L66">source</a></div>
+<div class="item" id="d-Blocks-lines_of"><pre><code>unfoldable pub lines_of : List Field → List ℕ
+lines_of [] = []
+lines_of (field ∷ later) = (0 ∷ string_of field.name ++ string_of field.value) ++ lines_of later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L75">source</a></div>
+<div class="item" id="d-Blocks-block_of"><pre><code>abbrev pub block_of : List Field → List ℕ
+block_of fields = 32 ∷ lines_of fields</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L79">source</a></div>
+<div class="item" id="d-Blocks-AreShort"><pre><code>unfoldable pub AreShort : List Field → Type 0
+AreShort [] = ⊤
+AreShort (field ∷ later) = (length field.name &lt; 268435456) × (length field.value &lt; 268435456) × AreShort later</code></pre><p>Names and values that aren&#39;t too long to be read again.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Blocks.antt#L83">source</a></div>
+<h2>Rattle.h2_core.specs.BothEnds</h2>
+<div class="item" id="d-BothEnds-Written"><pre><code>unfoldable pub Written : List Item → List ℕ → Type 0
+Written [] bytes = bytes ≡ []
+Written (item ∷ later) bytes =
+    (first rest : List ℕ) × (bytes ≡ first ++ rest) × WrittenAs item first × Written later rest</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L14">source</a></div>
+<div class="item" id="d-BothEnds-Run"><pre><code>unfoldable pub Run : List Event → (bytes : List ℕ) → (old new : Connection) → Type 0
+Run [] bytes old new = new ≡ old
+Run (event ∷ later) bytes old new =
+    (come rest : List ℕ) × (used : ℕ) × (next again : Connection) × (bytes ≡ come ++ rest) × (0 &lt; used)
+    × Takes come used event old next × KeepsInput next again × Run later (drop used bytes) again new</code></pre><p>Steps that each took something from what had come so far. The program may do anything in between.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L22">source</a></div>
+<div class="item" id="d-BothEnds-is_message"><pre><code>abbrev pub is_message : Event → Bool
+is_message (Request _ _ _) = true
+is_message (Response _ _ _) = true
+is_message (Interim _ _) = true
+is_message (Trailers _ _) = true
+is_message (Bytes _ _ _) = true
+is_message _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L28">source</a></div>
+<div class="item" id="d-BothEnds-messages"><pre><code>unfoldable pub messages : List Event → List Event
+messages [] = []
+messages (event ∷ later) = cond (is_message event) [ event ] [] ++ messages later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L36">source</a></div>
+<div class="item" id="d-BothEnds-Matches"><pre><code>abbrev pub Matches : Item → Event → Type 0
+Matches (fields_item id fields ends) event =
+    (event ≡ Request id fields ends) ⊎ (event ≡ Response id fields ends) ⊎ (event ≡ Interim id fields) × (ends ≡ false)
+    ⊎ (event ≡ Trailers id fields) × (ends ≡ true)
+Matches (body_item id part ends) event = event ≡ Bytes id part ends
+Matches _ _ = ⊥</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L40">source</a></div>
+<div class="item" id="d-BothEnds-Within"><pre><code>unfoldable pub Within : List Item → List Event → Type 0
+Within _ [] = ⊤
+Within [] (_ ∷ _) = ⊥
+Within (item ∷ items) (event ∷ events) = Matches item event × Within items events ⊎ Within items (event ∷ events)</code></pre><p>Each of these events is one of the items, in the same order. Some items may be missing: those that came after an error, or on a stream that has ended.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L49">source</a></div>
+<div class="item" id="d-BothEnds-IsReady"><pre><code>abbrev pub IsReady : Connection → Type 0
+IsReady it = (it.greeted ≡ true) × (begun it.pending ≡ None)</code></pre><p>An end that has read whole items so far, as a new client has, and a server once the preface has come.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L57">source</a></div>
+<div class="item" id="d-BothEnds-GivesWhatWasSent"><pre><code>abbrev pub GivesWhatWasSent : Type 0
+GivesWhatWasSent = (items : List Item) (bytes : List ℕ) (events : List Event) (old new : Connection)
+    → Written items bytes → IsReady old → Run events bytes old new → Within items (messages events)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L60">source</a></div>
+<div class="item" id="d-BothEnds-Did"><pre><code>pub data Did : Type 0 where
+  -- `open`, `send_fields` or `send_data` has sent this,
+  sent : Item → Did
+  -- any other method has done its work,
+  worked : Did
+  -- and `take_output` has given these bytes, which go to the other end.
+  gave : List ℕ → Did</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L66">source</a></div>
+<div class="item" id="d-BothEnds-Does"><pre><code>abbrev pub Does : Did → (old new : Connection) → Type 0
+Does (sent item) old new = Adds item old new
+Does worked old new = Works old new
+Does (gave bytes) old new = (bytes ≡ old.out) × (new.out ≡ []) × (new.said ≡ old.said)</code></pre><p>What the contracts say of the output.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L75">source</a></div>
+<div class="item" id="d-BothEnds-Life"><pre><code>unfoldable pub Life : List Did → (old new : Connection) → Type 0
+Life [] old new = new ≡ old
+Life (did ∷ later) old new = (next : Connection) × Does did old next × Life later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L80">source</a></div>
+<div class="item" id="d-BothEnds-sends"><pre><code>unfoldable pub sends : List Did → List Item
+sends [] = []
+sends (sent item ∷ later) = item ∷ sends later
+sends (_ ∷ later) = sends later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L84">source</a></div>
+<div class="item" id="d-BothEnds-wire"><pre><code>unfoldable pub wire : List Did → List ℕ
+wire [] = []
+wire (gave bytes ∷ later) = bytes ++ wire later
+wire (_ ∷ later) = wire later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L89">source</a></div>
+<div class="item" id="d-BothEnds-ArrivesAsSent"><pre><code>abbrev pub ArrivesAsSent : Type 0
+ArrivesAsSent = (life : List Did) (events : List Event) (front first bytes : List ℕ) (from_ to old new : Connection)
+    → from_.out ≡ front ++ first → Carries from_.said [] first → Life life from_ to → wire life ≡ front ++ bytes
+    → IsReady old → Run events bytes old new → Within (sends life) (messages events)</code></pre><p>Whatever two ends of a connection do, and however the bytes between them are split: the messages that one end gives to its program are those that the other end&#39;s program has sent, in the same order. A client sends its preface in front, and a server is ready once it has read that.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L97">source</a></div>
+<div class="item" id="d-BothEnds-GoodbyesNeverRise"><pre><code>abbrev pub GoodbyesNeverRise : Type 0
+GoodbyesNeverRise = (life : List Did) (front first : List ℕ) (old new : Connection)
+    → old.out ≡ front ++ first → Carries old.said [] first → Life life old new
+    → Carries new.said (sends life) (drop (length front) (wire life ++ new.out))</code></pre><p>All that an end has given out in its life, but for its preface, and what still waits, is whole frames, and no GOAWAY frame among them has a higher number than the one before it (6.8).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/BothEnds.antt#L104">source</a></div>
+<h2>Rattle.h2_core.specs.Connections</h2>
+<div class="item" id="d-Connections-Quiet"><pre><code>abbrev pub Quiet : (old new : Streams) → Type 0
+Quiet old new = (old.last ≤ new.last) × ((id : ℕ) → at new.list id ≡ at old.list id)</code></pre><p>The highest stream may have gone up, which closes those that it skipped. Nothing else has changed.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L24">source</a></div>
+<div class="item" id="d-Connections-StaysLeaving"><pre><code>abbrev pub StaysLeaving : (old new : Connection) → Type 0
+StaysLeaving old new = old.leaving ≡ true → new.leaving ≡ true</code></pre><p>Once a connection is ending, it stays so.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L28">source</a></div>
+<div class="item" id="d-Connections-SameSide"><pre><code>abbrev pub SameSide : (old new : Connection) → Type 0
+SameSide old new = (new.is_client ≡ old.is_client) × (new.limit ≡ old.limit) × StaysLeaving old new</code></pre><p>A connection stays a client&#39;s or a server&#39;s, and only settings change how many streams a client may have.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L32">source</a></div>
+<div class="item" id="d-Connections-SameWindow"><pre><code>abbrev pub SameWindow : (old new : Connection) → Type 0
+SameWindow old new = (new.window ≡ old.window) × (new.start ≡ old.start) × SameSide old new</code></pre><p>What may be sent hasn&#39;t changed, and nor has the side.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L36">source</a></div>
+<div class="item" id="d-Connections-Received"><pre><code>abbrev pub Received : (id : ℕ) → Act → (old new : Connection) → Type 0
+Received id act old new =
+    Receives (phase_in old.streams id) act (phase_in new.streams id)
+    × OnlyAt id old.streams new.streams × (old.streams.last ≤ new.streams.last) × SameWindow old new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L39">source</a></div>
+<div class="item" id="d-Connections-IsOpen"><pre><code>abbrev pub IsOpen : (id : ℕ) → Connection → Type 0
+IsOpen id it = (one : Stream) × (at it.streams.list id ≡ Some one)</code></pre><p>One stream&#39;s window has gone up by this much, or the stream is gone.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L45">source</a></div>
+<div class="item" id="d-Connections-Waited"><pre><code>abbrev pub Waited : (id : ℕ) → (before after : Bool) → (old new : Connection) → Type 0
+Waited id before after old new = (waits_in old.streams id ≡ before) × (waits_in new.streams id ≡ after)</code></pre><p>Whether a client waits for a response on this stream goes from one to the other.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L49">source</a></div>
+<div class="item" id="d-Connections-KeepsWait"><pre><code>abbrev pub KeepsWait : (id : ℕ) → (old new : Connection) → Type 0
+KeepsWait id old new =
+    ((waits_in new.streams id ≡ waits_in old.streams id) × (missing_in new.streams id ≡ missing_in old.streams id))
+    ⊎ (at new.streams.list id ≡ None)</code></pre><p>It still waits if it did, and for as many bytes, or it is gone.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L53">source</a></div>
+<div class="item" id="d-Connections-KeepsOwing"><pre><code>abbrev pub KeepsOwing : (id : ℕ) → (old new : Connection) → Type 0
+KeepsOwing id old new = (owes_in new.streams id ≡ owes_in old.streams id) ⊎ (at new.streams.list id ≡ None)</code></pre><p>A server still owes a response here if it did, or it is gone.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L59">source</a></div>
+<div class="item" id="d-Connections-CountsDown"><pre><code>abbrev pub CountsDown : (id count : ℕ) → (ends : Bool) → (due : Option ℕ) → (new : Connection) → Type 0
+CountsDown id count ends None new = missing_in new.streams id ≡ None
+CountsDown id count ends (Some left) new =
+    (count ≤ left) × (ends ≡ true → left ≡ count)
+    × ((missing_in new.streams id ≡ Some (left - count)) ⊎ (at new.streams.list id ≡ None))</code></pre><p>So many bytes of a body have come on this stream, and if they <code>end</code> it, it is gone or none are missing.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L63">source</a></div>
+<div class="item" id="d-Connections-Granted"><pre><code>abbrev pub Granted : (by : ℕ) → (old new : Option Stream) → Type 0
+Granted by None new = new ≡ None
+Granted by (Some old) new =
+    (one : Stream) × (new ≡ Some one) × (one.phase ≡ old.phase) × (one.id ≡ old.id) × (one.part ≡ old.part) × (one.owes ≡ old.owes) × (one.missing ≡ old.missing) × Moves (granted by) old.window one.window</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L69">source</a></div>
+<div class="item" id="d-Connections-Says"><pre><code>abbrev pub Says : Event → (old new : Connection) → Type 0
+Says Wait old new = Quiet old.streams new.streams × SameWindow old new
+Says Nothing old new = Quiet old.streams new.streams × SameWindow old new
+Says (Request id fields ends) old new = (old.is_client ≡ false) × Received id (Fields ends) old new × (waits_in new.streams id ≡ false)
+    × ((shape : Shape) × (request_of fields ≡ Some shape) × CountsDown id 0 ends shape.length new) × (old.streams.last &lt; id) × (owes_in new.streams id ≡ true)
+    × (new.streams.last ≡ id)
+Says (Response id fields ends) old new =
+    (old.is_client ≡ true) × Received id (Fields ends) old new × IsOpen id old × Waited id true false old new
+    × ((status : Status) × (response_of fields ≡ Some status) × (status.is_interim ≡ false)
+      × CountsDown id 0 ends (length_due_at (at old.streams.list id) status) new)
+    × KeepsOwing id old new
+Says (Interim id fields) old new =
+    (old.is_client ≡ true) × Received id (Fields false) old new × IsOpen id old × Waited id true true old new
+    × ((status : Status) × (response_of fields ≡ Some status) × (status.is_interim ≡ true))
+    × KeepsWait id old new × KeepsOwing id old new
+Says (Leaving last code) old new =
+    (old.is_client ≡ true) × (new.leaving ≡ true) × (new.streams.last ≡ old.streams.last) × SameWindow old new
+    × ((id : ℕ) → at new.streams.list id ≡ cond (leb id last) (at old.streams.list id) None)
+Says (Bytes id bytes ends) old new =
+    Received id (Content ends) old new × IsOpen id old × Waited id false false old new
+    × CountsDown id (length bytes) ends (missing_in old.streams id) new × KeepsOwing id old new
+Says (Trailers id fields) old new =
+    Received id (Fields true) old new × IsOpen id old × Waited id false false old new × (all_plain fields ≡ true)
+    × CountsDown id 0 true (missing_in old.streams id) new × KeepsOwing id old new
+Says (Gone id code) old new = IsOpen id old × Received id Abort old new × (at new.streams.list id ≡ None)
+Says (Room id by) old new =
+    (new.start ≡ old.start) × SameSide old new × (new.streams.last ≡ old.streams.last) × OnlyAt id old.streams new.streams
+    × (((id ≡ 0) × (at new.streams.list id ≡ at old.streams.list id) × Moves (granted by) old.window new.window)
+      ⊎ ((id ≡ 0 → ⊥) × (new.window ≡ old.window) × Granted by (at old.streams.list id) (at new.streams.list id)))
+Says (Start size limit) old new =
+    Quiet old.streams new.streams × (new.window ≡ old.window) × (new.start ≡ size) × (new.is_client ≡ old.is_client)
+    × (new.limit ≡ limit) × StaysLeaving old new
+Says (Over code) old new = (new.streams.list ≡ []) × (old.streams.last ≤ new.streams.last) × SameWindow old new</code></pre><p>What has happened to the streams and windows if the connection gives this event.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L75">source</a></div>
+<div class="item" id="d-Connections-setting"><pre><code>unfoldable pub setting : (name was : ℕ) → (entries : List ℕ) → ℕ
+setting name was (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ later) = setting name (cond (eqb (a * 256 + b) name) (word c d e f) was) later
+setting name was _ = was</code></pre><p>The value that these settings give to this name: that of the last entry with it, and otherwise what it was (6.5.3).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L110">source</a></div>
+<div class="item" id="d-Connections-held"><pre><code>abbrev pub held : Credit → ℕ
+held credit = credit.most - (credit.left + credit.owed)</code></pre><p>How much of the bodies the program holds, or hasn&#39;t said that it has consumed.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L117">source</a></div>
+<div class="item" id="d-Connections-carried"><pre><code>abbrev pub carried : Event → ℕ
+carried (Bytes _ bytes _) = length bytes
+carried _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L120">source</a></div>
+<div class="item" id="d-Connections-energy"><pre><code>abbrev pub energy : Connection → ℕ
+energy it = it.patience.left + length it.streams.list</code></pre><p>Every request gives the client one, and every one that ends early takes two. So there are never more of those than the patience at the start, plus the requests that didn&#39;t end early.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L126">source</a></div>
+<div class="item" id="d-Connections-Fresh"><pre><code>abbrev pub Fresh : Connection → Type 0
+Fresh it =
+    (it.patience.left ≡ it.patience.most) × (it.patience.since ≡ 0) × (it.tired ≡ false) × (it.said ≡ 2147483647)</code></pre><p>How a connection begins: with all its patience, and with no GOAWAY frame sent, so that the first may say any number.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L130">source</a></div>
+<div class="item" id="d-Connections-Rests"><pre><code>abbrev pub Rests : (old new : Connection) → Type 0
+Rests old new = (energy new ≤ energy old) × Calm old new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L134">source</a></div>
+<div class="item" id="d-Connections-gives"><pre><code>abbrev pub gives : Event → ℕ
+gives (Request _ _ _) = 1
+gives _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L137">source</a></div>
+<div class="item" id="d-Connections-takes"><pre><code>abbrev pub takes : Event → ℕ
+takes (Gone _ _) = 2
+takes _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L141">source</a></div>
+<div class="item" id="d-Connections-Ending"><pre><code>abbrev pub Ending : Event → Type 0
+Ending event = elim event [ | Nothing ↦ ⊤ | Gone _ _ ↦ ⊤ | Over _ ↦ ⊤ | _ ↦ ⊥ ]</code></pre><p>What may come of an error.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L146">source</a></div>
+<div class="item" id="d-Connections-Costs"><pre><code>abbrev pub Costs : Event → (old new : Connection) → Type 0
+Costs (Gone _ _) old new = Charged old new
+Costs (Over _) old new = Charged old new
+Costs _ old new =
+    Charged old new
+    × ((id code : ℕ) × (before after : List ℕ) × (length old.out ≤ length before)
+      × (new.out ≡ before ++ framed 3 0 id (word_bytes code) ++ after))</code></pre><p>What costs a point: the peer has reset a stream, or this side has sent it a RST_STREAM frame for an error. If there was none left, the connection is over.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L151">source</a></div>
+<div class="item" id="d-Connections-Took"><pre><code>abbrev pub Took : (most : ℕ) → Event → (old new : Connection) → Type 0
+Took most event old new =
+    Says event old new × (length new.out ≤ length old.out + most) × (held new.credit ≡ held old.credit + carried event)
+    × (energy new + takes event ≤ energy old + gives event)
+    × (Calm old new ⊎ Costs event old new)</code></pre><p>What every step keeps to.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L160">source</a></div>
+<div class="item" id="d-Connections-Dropped"><pre><code>abbrev pub Dropped : (id : ℕ) → Event → (old new : Connection) → Type 0
+Dropped id event old new =
+    Says event old new × (length new.out ≤ length old.out + 17) × (held new.credit ≡ held old.credit + carried event)
+    × (energy new + takes event ≤ energy old + gives event) × Charged old new
+    × (event ≡ Nothing → (new.out ≡ old.out) × (at old.streams.list id ≡ None))</code></pre><p>A stream that was perhaps there has ended early, and the point for it is taken. If it wasn&#39;t there, nothing more happens.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L167">source</a></div>
+<div class="item" id="d-Connections-TookOr"><pre><code>abbrev pub TookOr : (most : ℕ) → Result Event Fault → (old new : Connection) → Type 0
+TookOr most (Ok event) old new = Took most event old new
+TookOr most (Err _) old new = Took most Nothing old new × Calm old new</code></pre><p>The same for a frame that turned out to be wrong, before anything is done about it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L174">source</a></div>
+<div class="item" id="d-Connections-ends_flag"><pre><code>abbrev pub ends_flag : Bool → ℕ
+ends_flag ends = cond ends 1 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L180">source</a></div>
+<div class="item" id="d-Connections-Sent"><pre><code>abbrev pub Sent : (id : ℕ) → Act → (old new : Connection) → Type 0
+Sent id act old new =
+    Sends (phase_in old.streams id) act (phase_in new.streams id) × OnlyAt id old.streams new.streams
+    × KeepsWait id old new
+    × (new.streams.last ≡ old.streams.last) × (new.start ≡ old.start) × SameSide old new × (new.credit ≡ old.credit) × Rests old new
+    × (at old.streams.list id ≡ None → ⊥)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L183">source</a></div>
+<div class="item" id="d-Connections-Opened"><pre><code>abbrev pub Opened : (id : ℕ) → (ends : Bool) → (old new : Connection) → Type 0
+Opened id ends old new =
+    (old.is_client ≡ true) × (old.leaving ≡ false) × (id % 2 ≡ 1) × (old.streams.last &lt; id) × (id &lt; 2147483648) × (new.streams.last ≡ id)
+    × (waits_in new.streams id ≡ true)
+    × (phase_in old.streams id ≡ Idle) × Sends (phase_in old.streams id) (Fields ends) (phase_in new.streams id)
+    × OnlyAt id old.streams new.streams × SameWindow old new × (new.credit ≡ old.credit)
+    × (length old.streams.list &lt; old.limit) × (energy new ≤ energy old + 2) × Calm old new</code></pre><p>A client&#39;s request on a stream of its own (5.1.1): the number is odd, and higher than any before.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L191">source</a></div>
+<div class="item" id="d-Connections-Split"><pre><code>pub data Split : (id kind flags : ℕ) → (block bytes : List ℕ) → Type 0 where
+  whole : {id kind flags : ℕ} {block : List ℕ} → length block ≤ 16384
+      → Split id kind flags block
+        (head_bytes (record { length = length block; kind = kind; flags = flags + 4; stream = id }) ++ block)
+  part : {id kind flags : ℕ} {first rest bytes : List ℕ} → length first ≡ 16384 → Split id 9 0 rest bytes
+      → Split id kind flags (first ++ rest)
+        (head_bytes (record { length = 16384; kind = kind; flags = flags; stream = id }) ++ first ++ bytes)</code></pre><p>A header block as a HEADERS frame and the CONTINUATION frames that it needs.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L200">source</a></div>
+<div class="item" id="d-Connections-SaysWellIf"><pre><code>abbrev pub SaysWellIf : (owes : Bool) → (id : ℕ) → List Field → (ends : Bool) → (new : Connection) → Type 0
+SaysWellIf true id fields ends new =
+    (status : Status) × (response_of fields ≡ Some status) × (owes_in new.streams id ≡ status.is_interim)
+    × (status.is_interim ≡ true → ends ≡ false)
+SaysWellIf false id fields ends new = (all_plain fields ≡ true) × (ends ≡ true) × (owes_in new.streams id ≡ false)</code></pre><p>The fields that go out here are those of a response while one is due, and trailers after it. One that isn&#39;t the final response (from 100 to 199) can&#39;t be the end.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L210">source</a></div>
+<div class="item" id="d-Connections-SaysWell"><pre><code>abbrev pub SaysWell : (id : ℕ) → List Field → (ends : Bool) → (old new : Connection) → Type 0
+SaysWell id fields ends old new = SaysWellIf (owes_in old.streams id) id fields ends new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L216">source</a></div>
+<div class="item" id="d-Connections-SentData"><pre><code>abbrev pub SentData : (id count : ℕ) → (bytes : List ℕ) → (ends : Bool) → (old new : Connection) → Type 0
+SentData id count bytes ends old new =
+    Sent id (Content ends) old new × (owes_in old.streams id ≡ false) × (owes_in new.streams id ≡ false)
+    × (count ≤ 16384) × (count ≤ length bytes)
+    × (count ≤ room 65535 old.window) × Moves (spent count) old.window new.window
+    × ((one : Stream) × (at old.streams.list id ≡ Some one) × (count ≤ room old.start one.window)
+      × ((now : Stream) → at new.streams.list id ≡ Some now → Moves (spent count) one.window now.window))
+    × (new.out ≡ old.out ++ head_bytes (record { length = count; kind = 0; flags = ends_flag ends; stream = id }) ++ take count bytes)</code></pre><p>One DATA frame with the first of these bytes, as many as fit both windows.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Connections.antt#L220">source</a></div>
+<h2>Rattle.h2_core.specs.Examples</h2>
+<div class="item" id="d-Examples-C3-1-fields"><pre><code>abbrev pub C3-1-fields : List Field
+C3-1-fields = [
+    record { name = [ 58, 109, 101, 116, 104, 111, 100 ]; value = [ 71, 69, 84 ] },
+    record { name = [ 58, 115, 99, 104, 101, 109, 101 ]; value = [ 104, 116, 116, 112 ] },
+    record { name = [ 58, 112, 97, 116, 104 ]; value = [ 47 ] },
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L10">source</a></div>
+<div class="item" id="d-Examples-C3-1-table"><pre><code>abbrev pub C3-1-table : List Field
+C3-1-table = [
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L18">source</a></div>
+<div class="item" id="d-Examples-C3-1"><pre><code>abbrev pub C3-1 : Type 0
+C3-1 = block 20 [] [] 4096 4096 [
+    130, 134, 132, 65, 15, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109
+  ] ≡ Ok (C3-1-fields, C3-1-table, 4096)</code></pre><p>C.3.1</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L24">source</a></div>
+<div class="item" id="d-Examples-C3-2-fields"><pre><code>abbrev pub C3-2-fields : List Field
+C3-2-fields = [
+    record { name = [ 58, 109, 101, 116, 104, 111, 100 ]; value = [ 71, 69, 84 ] },
+    record { name = [ 58, 115, 99, 104, 101, 109, 101 ]; value = [ 104, 116, 116, 112 ] },
+    record { name = [ 58, 112, 97, 116, 104 ]; value = [ 47 ] },
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 110, 111, 45, 99, 97, 99, 104, 101 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L29">source</a></div>
+<div class="item" id="d-Examples-C3-2-table"><pre><code>abbrev pub C3-2-table : List Field
+C3-2-table = [
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 110, 111, 45, 99, 97, 99, 104, 101 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L38">source</a></div>
+<div class="item" id="d-Examples-C3-2"><pre><code>abbrev pub C3-2 : Type 0
+C3-2 = block 14 [] C3-1-table 4096 4096 [
+    130, 134, 132, 190, 88, 8, 110, 111, 45, 99, 97, 99, 104, 101
+  ] ≡ Ok (C3-2-fields, C3-2-table, 4096)</code></pre><p>C.3.2</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L45">source</a></div>
+<div class="item" id="d-Examples-C3-3-fields"><pre><code>abbrev pub C3-3-fields : List Field
+C3-3-fields = [
+    record { name = [ 58, 109, 101, 116, 104, 111, 100 ]; value = [ 71, 69, 84 ] },
+    record { name = [ 58, 115, 99, 104, 101, 109, 101 ]; value = [ 104, 116, 116, 112, 115 ] },
+    record { name = [ 58, 112, 97, 116, 104 ]; value = [ 47, 105, 110, 100, 101, 120, 46, 104, 116, 109, 108 ] },
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 117, 115, 116, 111, 109, 45, 107, 101, 121 ]; value = [ 99, 117, 115, 116, 111, 109, 45, 118, 97, 108, 117, 101 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L50">source</a></div>
+<div class="item" id="d-Examples-C3-3-table"><pre><code>abbrev pub C3-3-table : List Field
+C3-3-table = [
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 110, 111, 45, 99, 97, 99, 104, 101 ] },
+    record { name = [ 99, 117, 115, 116, 111, 109, 45, 107, 101, 121 ]; value = [ 99, 117, 115, 116, 111, 109, 45, 118, 97, 108, 117, 101 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L59">source</a></div>
+<div class="item" id="d-Examples-C3-3"><pre><code>abbrev pub C3-3 : Type 0
+C3-3 = block 29 [] C3-2-table 4096 4096 [
+    130, 135, 133, 191, 64, 10, 99, 117, 115, 116, 111, 109, 45, 107, 101, 121, 12, 99, 117, 115,
+    116, 111, 109, 45, 118, 97, 108, 117, 101
+  ] ≡ Ok (C3-3-fields, C3-3-table, 4096)</code></pre><p>C.3.3</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L67">source</a></div>
+<div class="item" id="d-Examples-C4-1-fields"><pre><code>abbrev pub C4-1-fields : List Field
+C4-1-fields = [
+    record { name = [ 58, 109, 101, 116, 104, 111, 100 ]; value = [ 71, 69, 84 ] },
+    record { name = [ 58, 115, 99, 104, 101, 109, 101 ]; value = [ 104, 116, 116, 112 ] },
+    record { name = [ 58, 112, 97, 116, 104 ]; value = [ 47 ] },
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L73">source</a></div>
+<div class="item" id="d-Examples-C4-1-table"><pre><code>abbrev pub C4-1-table : List Field
+C4-1-table = [
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L81">source</a></div>
+<div class="item" id="d-Examples-C4-1"><pre><code>abbrev pub C4-1 : Type 0
+C4-1 = block 17 [] [] 4096 4096 [
+    130, 134, 132, 65, 140, 241, 227, 194, 229, 242, 58, 107, 160, 171, 144, 244, 255
+  ] ≡ Ok (C4-1-fields, C4-1-table, 4096)</code></pre><p>C.4.1</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L87">source</a></div>
+<div class="item" id="d-Examples-C4-2-fields"><pre><code>abbrev pub C4-2-fields : List Field
+C4-2-fields = [
+    record { name = [ 58, 109, 101, 116, 104, 111, 100 ]; value = [ 71, 69, 84 ] },
+    record { name = [ 58, 115, 99, 104, 101, 109, 101 ]; value = [ 104, 116, 116, 112 ] },
+    record { name = [ 58, 112, 97, 116, 104 ]; value = [ 47 ] },
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 110, 111, 45, 99, 97, 99, 104, 101 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L92">source</a></div>
+<div class="item" id="d-Examples-C4-2-table"><pre><code>abbrev pub C4-2-table : List Field
+C4-2-table = [
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 110, 111, 45, 99, 97, 99, 104, 101 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L101">source</a></div>
+<div class="item" id="d-Examples-C4-2"><pre><code>abbrev pub C4-2 : Type 0
+C4-2 = block 12 [] C4-1-table 4096 4096 [
+    130, 134, 132, 190, 88, 134, 168, 235, 16, 100, 156, 191
+  ] ≡ Ok (C4-2-fields, C4-2-table, 4096)</code></pre><p>C.4.2</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L108">source</a></div>
+<div class="item" id="d-Examples-C4-3-fields"><pre><code>abbrev pub C4-3-fields : List Field
+C4-3-fields = [
+    record { name = [ 58, 109, 101, 116, 104, 111, 100 ]; value = [ 71, 69, 84 ] },
+    record { name = [ 58, 115, 99, 104, 101, 109, 101 ]; value = [ 104, 116, 116, 112, 115 ] },
+    record { name = [ 58, 112, 97, 116, 104 ]; value = [ 47, 105, 110, 100, 101, 120, 46, 104, 116, 109, 108 ] },
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 117, 115, 116, 111, 109, 45, 107, 101, 121 ]; value = [ 99, 117, 115, 116, 111, 109, 45, 118, 97, 108, 117, 101 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L113">source</a></div>
+<div class="item" id="d-Examples-C4-3-table"><pre><code>abbrev pub C4-3-table : List Field
+C4-3-table = [
+    record { name = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ]; value = [ 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 110, 111, 45, 99, 97, 99, 104, 101 ] },
+    record { name = [ 99, 117, 115, 116, 111, 109, 45, 107, 101, 121 ]; value = [ 99, 117, 115, 116, 111, 109, 45, 118, 97, 108, 117, 101 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L122">source</a></div>
+<div class="item" id="d-Examples-C4-3"><pre><code>abbrev pub C4-3 : Type 0
+C4-3 = block 24 [] C4-2-table 4096 4096 [
+    130, 135, 133, 191, 64, 136, 37, 168, 73, 233, 91, 169, 125, 127, 137, 37, 168, 73, 233, 91,
+    184, 232, 180, 191
+  ] ≡ Ok (C4-3-fields, C4-3-table, 4096)</code></pre><p>C.4.3</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L130">source</a></div>
+<div class="item" id="d-Examples-C5-1-fields"><pre><code>abbrev pub C5-1-fields : List Field
+C5-1-fields = [
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 51, 48, 50 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L136">source</a></div>
+<div class="item" id="d-Examples-C5-1-table"><pre><code>abbrev pub C5-1-table : List Field
+C5-1-table = [
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 51, 48, 50 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L144">source</a></div>
+<div class="item" id="d-Examples-C5-1"><pre><code>abbrev pub C5-1 : Type 0
+C5-1 = block 70 [] [] 256 4096 [
+    72, 3, 51, 48, 50, 88, 7, 112, 114, 105, 118, 97, 116, 101, 97, 29, 77, 111, 110, 44, 32, 50,
+    49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84,
+    110, 23, 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108,
+    101, 46, 99, 111, 109
+  ] ≡ Ok (C5-1-fields, C5-1-table, 256)</code></pre><p>C.5.1</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L153">source</a></div>
+<div class="item" id="d-Examples-C5-2-fields"><pre><code>abbrev pub C5-2-fields : List Field
+C5-2-fields = [
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 51, 48, 55 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L161">source</a></div>
+<div class="item" id="d-Examples-C5-2-table"><pre><code>abbrev pub C5-2-table : List Field
+C5-2-table = [
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 51, 48, 55 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L169">source</a></div>
+<div class="item" id="d-Examples-C5-2"><pre><code>abbrev pub C5-2 : Type 0
+C5-2 = block 8 [] C5-1-table 256 4096 [
+    72, 3, 51, 48, 55, 193, 192, 191
+  ] ≡ Ok (C5-2-fields, C5-2-table, 256)</code></pre><p>C.5.2</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L178">source</a></div>
+<div class="item" id="d-Examples-C5-3-fields"><pre><code>abbrev pub C5-3-fields : List Field
+C5-3-fields = [
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 50, 48, 48 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 50, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 111, 110, 116, 101, 110, 116, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]; value = [ 103, 122, 105, 112 ] },
+    record { name = [ 115, 101, 116, 45, 99, 111, 111, 107, 105, 101 ]; value = [ 102, 111, 111, 61, 65, 83, 68, 74, 75, 72, 81, 75, 66, 90, 88, 79, 81, 87, 69, 79, 80, 73, 85, 65, 88, 81, 87, 69, 79, 73, 85, 59, 32, 109, 97, 120, 45, 97, 103, 101, 61, 51, 54, 48, 48, 59, 32, 118, 101, 114, 115, 105, 111, 110, 61, 49 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L183">source</a></div>
+<div class="item" id="d-Examples-C5-3-table"><pre><code>abbrev pub C5-3-table : List Field
+C5-3-table = [
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 50, 32, 71, 77, 84 ] },
+    record { name = [ 99, 111, 110, 116, 101, 110, 116, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]; value = [ 103, 122, 105, 112 ] },
+    record { name = [ 115, 101, 116, 45, 99, 111, 111, 107, 105, 101 ]; value = [ 102, 111, 111, 61, 65, 83, 68, 74, 75, 72, 81, 75, 66, 90, 88, 79, 81, 87, 69, 79, 80, 73, 85, 65, 88, 81, 87, 69, 79, 73, 85, 59, 32, 109, 97, 120, 45, 97, 103, 101, 61, 51, 54, 48, 48, 59, 32, 118, 101, 114, 115, 105, 111, 110, 61, 49 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L193">source</a></div>
+<div class="item" id="d-Examples-C5-3"><pre><code>abbrev pub C5-3 : Type 0
+C5-3 = block 98 [] C5-2-table 256 4096 [
+    136, 193, 97, 29, 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48,
+    58, 49, 51, 58, 50, 50, 32, 71, 77, 84, 192, 90, 4, 103, 122, 105, 112, 119, 56, 102, 111, 111,
+    61, 65, 83, 68, 74, 75, 72, 81, 75, 66, 90, 88, 79, 81, 87, 69, 79, 80, 73, 85, 65, 88, 81, 87,
+    69, 79, 73, 85, 59, 32, 109, 97, 120, 45, 97, 103, 101, 61, 51, 54, 48, 48, 59, 32, 118, 101,
+    114, 115, 105, 111, 110, 61, 49
+  ] ≡ Ok (C5-3-fields, C5-3-table, 256)</code></pre><p>C.5.3</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L201">source</a></div>
+<div class="item" id="d-Examples-C6-1-fields"><pre><code>abbrev pub C6-1-fields : List Field
+C6-1-fields = [
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 51, 48, 50 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L210">source</a></div>
+<div class="item" id="d-Examples-C6-1-table"><pre><code>abbrev pub C6-1-table : List Field
+C6-1-table = [
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 51, 48, 50 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L218">source</a></div>
+<div class="item" id="d-Examples-C6-1"><pre><code>abbrev pub C6-1 : Type 0
+C6-1 = block 54 [] [] 256 4096 [
+    72, 130, 100, 2, 88, 133, 174, 195, 119, 26, 75, 97, 150, 208, 122, 190, 148, 16, 84, 212, 68,
+    168, 32, 5, 149, 4, 11, 129, 102, 224, 130, 166, 45, 27, 255, 110, 145, 157, 41, 173, 23, 24,
+    99, 199, 143, 11, 151, 200, 233, 174, 130, 174, 67, 211
+  ] ≡ Ok (C6-1-fields, C6-1-table, 256)</code></pre><p>C.6.1</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L227">source</a></div>
+<div class="item" id="d-Examples-C6-2-fields"><pre><code>abbrev pub C6-2-fields : List Field
+C6-2-fields = [
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 51, 48, 55 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L234">source</a></div>
+<div class="item" id="d-Examples-C6-2-table"><pre><code>abbrev pub C6-2-table : List Field
+C6-2-table = [
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 49, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 51, 48, 55 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L242">source</a></div>
+<div class="item" id="d-Examples-C6-2"><pre><code>abbrev pub C6-2 : Type 0
+C6-2 = block 8 [] C6-1-table 256 4096 [
+    72, 131, 100, 14, 255, 193, 192, 191
+  ] ≡ Ok (C6-2-fields, C6-2-table, 256)</code></pre><p>C.6.2</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L251">source</a></div>
+<div class="item" id="d-Examples-C6-3-fields"><pre><code>abbrev pub C6-3-fields : List Field
+C6-3-fields = [
+    record { name = [ 58, 115, 116, 97, 116, 117, 115 ]; value = [ 50, 48, 48 ] },
+    record { name = [ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ]; value = [ 112, 114, 105, 118, 97, 116, 101 ] },
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 50, 32, 71, 77, 84 ] },
+    record { name = [ 108, 111, 99, 97, 116, 105, 111, 110 ]; value = [ 104, 116, 116, 112, 115, 58, 47, 47, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109 ] },
+    record { name = [ 99, 111, 110, 116, 101, 110, 116, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]; value = [ 103, 122, 105, 112 ] },
+    record { name = [ 115, 101, 116, 45, 99, 111, 111, 107, 105, 101 ]; value = [ 102, 111, 111, 61, 65, 83, 68, 74, 75, 72, 81, 75, 66, 90, 88, 79, 81, 87, 69, 79, 80, 73, 85, 65, 88, 81, 87, 69, 79, 73, 85, 59, 32, 109, 97, 120, 45, 97, 103, 101, 61, 51, 54, 48, 48, 59, 32, 118, 101, 114, 115, 105, 111, 110, 61, 49 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L256">source</a></div>
+<div class="item" id="d-Examples-C6-3-table"><pre><code>abbrev pub C6-3-table : List Field
+C6-3-table = [
+    record { name = [ 100, 97, 116, 101 ]; value = [ 77, 111, 110, 44, 32, 50, 49, 32, 79, 99, 116, 32, 50, 48, 49, 51, 32, 50, 48, 58, 49, 51, 58, 50, 50, 32, 71, 77, 84 ] },
+    record { name = [ 99, 111, 110, 116, 101, 110, 116, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]; value = [ 103, 122, 105, 112 ] },
+    record { name = [ 115, 101, 116, 45, 99, 111, 111, 107, 105, 101 ]; value = [ 102, 111, 111, 61, 65, 83, 68, 74, 75, 72, 81, 75, 66, 90, 88, 79, 81, 87, 69, 79, 80, 73, 85, 65, 88, 81, 87, 69, 79, 73, 85, 59, 32, 109, 97, 120, 45, 97, 103, 101, 61, 51, 54, 48, 48, 59, 32, 118, 101, 114, 115, 105, 111, 110, 61, 49 ] }
+  ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L266">source</a></div>
+<div class="item" id="d-Examples-C6-3"><pre><code>abbrev pub C6-3 : Type 0
+C6-3 = block 79 [] C6-2-table 256 4096 [
+    136, 193, 97, 150, 208, 122, 190, 148, 16, 84, 212, 68, 168, 32, 5, 149, 4, 11, 129, 102, 224,
+    132, 166, 45, 27, 255, 192, 90, 131, 155, 217, 171, 119, 173, 148, 231, 130, 29, 215, 242, 230,
+    199, 179, 53, 223, 223, 205, 91, 57, 96, 213, 175, 39, 8, 127, 54, 114, 193, 171, 39, 15, 181,
+    41, 31, 149, 135, 49, 96, 101, 192, 3, 237, 78, 229, 177, 6, 61, 80, 7
+  ] ≡ Ok (C6-3-fields, C6-3-table, 256)</code></pre><p>C.6.3</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Examples.antt#L274">source</a></div>
+<h2>Rattle.h2_core.specs.Flow</h2>
+<div class="item" id="d-Flow-room"><pre><code>abbrev pub room : (start : ℕ) → Window → ℕ
+room start window = start + window.above - window.below</code></pre><p>What may be sent, if windows start with this size. It is 0 if the window is below zero.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Flow.antt#L7">source</a></div>
+<div class="item" id="d-Flow-Event"><pre><code>pub data Event : Type 0 where
+  -- A WINDOW_UPDATE frame from the peer.
+  granted : ℕ → Event
+  -- Bytes that were sent.
+  spent : ℕ → Event</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Flow.antt#L10">source</a></div>
+<div class="item" id="d-Flow-Moves"><pre><code>abbrev pub Moves : Event → (old new : Window) → Type 0
+Moves (granted by) old new = new.above + old.below ≡ old.above + new.below + by
+Moves (spent count) old new = new.above + old.below + count ≡ old.above + new.below</code></pre><p><code>above - below</code> goes up by what is granted, and down by what is spent.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Flow.antt#L17">source</a></div>
+<div class="item" id="d-Flow-History"><pre><code>unfoldable pub History : List Event → (old new : Window) → Type 0
+History [] old new = new ≡ old
+History (event ∷ later) old new = (next : Window) × Moves event old next × History later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Flow.antt#L21">source</a></div>
+<div class="item" id="d-Flow-grants"><pre><code>unfoldable pub grants : List Event → ℕ
+grants [] = 0
+grants (granted by ∷ later) = by + grants later
+grants (spent _ ∷ later) = grants later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Flow.antt#L25">source</a></div>
+<div class="item" id="d-Flow-spends"><pre><code>unfoldable pub spends : List Event → ℕ
+spends [] = 0
+spends (granted _ ∷ later) = spends later
+spends (spent count ∷ later) = count + spends later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Flow.antt#L30">source</a></div>
+<div class="item" id="d-Flow-IsBalanced"><pre><code>abbrev pub IsBalanced : Type 0
+IsBalanced = (old new : Window) (events : List Event) → History events old new
+    → new.above + old.below + spends events ≡ old.above + new.below + grants events</code></pre><p>A window that began empty knows exactly what was granted and what was sent.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Flow.antt#L36">source</a></div>
+<h2>Rattle.h2_core.specs.Frames</h2>
+<div class="item" id="d-Frames-word"><pre><code>abbrev pub word : (a b c d : ℕ) → ℕ
+word a b c d = a * 16777216 + b * 65536 + c * 256 + d</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L14">source</a></div>
+<div class="item" id="d-Frames-word_bytes"><pre><code>abbrev pub word_bytes : ℕ → List ℕ
+word_bytes n = [ n / 16777216, n / 65536 % 256, n / 256 % 256, n % 256 ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L17">source</a></div>
+<div class="item" id="d-Frames-first_word"><pre><code>abbrev pub first_word : List ℕ → ℕ
+first_word bytes = word (get_or bytes 0 0) (get_or bytes 1 0) (get_or bytes 2 0) (get_or bytes 3 0)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L20">source</a></div>
+<div class="item" id="d-Frames-head_bytes"><pre><code>abbrev pub head_bytes : Head → List ℕ
+head_bytes head =
+    [ head.length / 65536, head.length / 256 % 256, head.length % 256, head.kind, head.flags ]
+    ++ word_bytes head.stream</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L25">source</a></div>
+<div class="item" id="d-Frames-read_head"><pre><code>abbrev pub read_head : List ℕ → Head
+read_head bytes = record {
+  length = get_or bytes 0 0 * 65536 + get_or bytes 1 0 * 256 + get_or bytes 2 0;
+  kind = get_or bytes 3 0;
+  flags = get_or bytes 4 0;
+  stream = word (get_or bytes 5 0) (get_or bytes 6 0) (get_or bytes 7 0) (get_or bytes 8 0) % 2147483648;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L30">source</a></div>
+<div class="item" id="d-Frames-has"><pre><code>abbrev pub has : (flag flags : ℕ) → Bool
+has flag flags = eqb (flags / flag % 2) 1</code></pre><p>The flags. 0x1 is END_STREAM or ACK.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L41">source</a></div>
+<div class="item" id="d-Frames-frame_size"><pre><code>abbrev pub frame_size : Fault
+frame_size = OfConnection 6</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L44">source</a></div>
+<div class="item" id="d-Frames-protocol"><pre><code>abbrev pub protocol : Fault
+protocol = OfConnection 1</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L47">source</a></div>
+<div class="item" id="d-Frames-now_of"><pre><code>abbrev pub now_of : Result (RefValue (List ℕ)) Fault → Result (List ℕ) Fault
+now_of (Ok it) = Ok it.now
+now_of (Err fault) = Err fault</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L50">source</a></div>
+<div class="item" id="d-Frames-unpadded"><pre><code>abbrev pub unpadded : Head → List ℕ → Result (List ℕ) Fault
+unpadded head payload =
+    cond (has 8 head.flags)
+      (cond (eqb (length payload) 0) (Err frame_size)
+        (cond (leb (length payload) (get_or payload 0 0)) (Err protocol)
+          (Ok (take (length payload - get_or payload 0 0 - 1) (drop 1 payload)))))
+      (Ok payload)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L54">source</a></div>
+<div class="item" id="d-Frames-then_ok"><pre><code>abbrev pub then_ok : {A B : Type 0} → Result A Fault → (A → Result B Fault) → Result B Fault
+then_ok (Ok it) next = next it
+then_ok (Err fault) _ = Err fault</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L62">source</a></div>
+<div class="item" id="d-Frames-on_a_stream"><pre><code>abbrev pub on_a_stream : Head → {A : Type 0} → Result A Fault → Result A Fault
+on_a_stream head next = cond (eqb head.stream 0) (Err protocol) next</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L66">source</a></div>
+<div class="item" id="d-Frames-on_no_stream"><pre><code>abbrev pub on_no_stream : Head → {A : Type 0} → Result A Fault → Result A Fault
+on_no_stream head next = cond (eqb head.stream 0) next (Err protocol)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L69">source</a></div>
+<div class="item" id="d-Frames-data_frame"><pre><code>abbrev pub data_frame : Head → List ℕ → Result Frame Fault
+data_frame head payload =
+    on_a_stream head (then_ok (unpadded head payload) λ content. Ok (Data head.stream (has 1 head.flags) (record { now = content })))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L72">source</a></div>
+<div class="item" id="d-Frames-without_priority"><pre><code>abbrev pub without_priority : Head → List ℕ → Result (List ℕ) Fault
+without_priority head block =
+    cond (has 32 head.flags) (cond (ltb (length block) 5) (Err frame_size) (Ok (drop 5 block))) (Ok block)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L76">source</a></div>
+<div class="item" id="d-Frames-headers_frame"><pre><code>abbrev pub headers_frame : Head → List ℕ → Result Frame Fault
+headers_frame head payload =
+    on_a_stream head (then_ok (unpadded head payload) λ padded. then_ok (without_priority head padded) λ block.
+      Ok (Headers head.stream (has 1 head.flags) (has 4 head.flags) (record { now = block })))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L80">source</a></div>
+<div class="item" id="d-Frames-priority_frame"><pre><code>abbrev pub priority_frame : Head → List ℕ → Result Frame Fault
+priority_frame head payload =
+    on_a_stream head (cond (eqb (length payload) 5) (Ok (Priority head.stream)) (Err (OfStream head.stream 6)))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L85">source</a></div>
+<div class="item" id="d-Frames-reset_frame"><pre><code>abbrev pub reset_frame : Head → List ℕ → Result Frame Fault
+reset_frame head payload =
+    on_a_stream head
+      (cond (eqb (length payload) 4) (Ok (Reset head.stream (first_word payload))) (Err frame_size))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L89">source</a></div>
+<div class="item" id="d-Frames-settings_frame"><pre><code>abbrev pub settings_frame : Head → List ℕ → Result Frame Fault
+settings_frame head payload =
+    on_no_stream head
+      (cond (has 1 head.flags) (cond (eqb (length payload) 0) (Ok SettingsAck) (Err frame_size))
+        (cond (eqb (length payload % 6) 0) (Ok (Settings (record { now = payload }))) (Err frame_size)))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L94">source</a></div>
+<div class="item" id="d-Frames-ping_frame"><pre><code>abbrev pub ping_frame : Head → List ℕ → Result Frame Fault
+ping_frame head payload =
+    on_no_stream head
+      (cond (eqb (length payload) 8) (Ok (cond (has 1 head.flags) PingAck (Ping (record { now = payload })))) (Err frame_size))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L100">source</a></div>
+<div class="item" id="d-Frames-goaway_frame"><pre><code>abbrev pub goaway_frame : Head → List ℕ → Result Frame Fault
+goaway_frame head payload = on_no_stream head (cond (ltb (length payload) 8) (Err frame_size)
+    (Ok (GoAway (first_word payload % 2147483648) (word (get_or payload 4 0) (get_or payload 5 0) (get_or payload 6 0) (get_or payload 7 0)))))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L105">source</a></div>
+<div class="item" id="d-Frames-window_frame"><pre><code>abbrev pub window_frame : Head → List ℕ → Result Frame Fault
+window_frame head payload =
+    let by = first_word payload % 2147483648 in
+    cond (eqb (length payload) 4)
+      (cond (eqb by 0) (Err (cond (eqb head.stream 0) protocol (OfStream head.stream 1)))
+        (Ok (WindowUpdate head.stream by)))
+      (Err frame_size)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L109">source</a></div>
+<div class="item" id="d-Frames-continuation_frame"><pre><code>abbrev pub continuation_frame : Head → List ℕ → Result Frame Fault
+continuation_frame head payload =
+    on_a_stream head (Ok (Continuation head.stream (has 4 head.flags) (record { now = payload })))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L117">source</a></div>
+<div class="item" id="d-Frames-read_frame"><pre><code>abbrev pub read_frame : Head → List ℕ → Result Frame Fault
+read_frame head payload =
+    cond (eqb head.kind 0) (data_frame head payload)
+      (cond (eqb head.kind 1) (headers_frame head payload)
+        (cond (eqb head.kind 2) (priority_frame head payload)
+          (cond (eqb head.kind 3) (reset_frame head payload)
+            (cond (eqb head.kind 4) (settings_frame head payload)
+              (cond (eqb head.kind 5) (Err protocol)
+                (cond (eqb head.kind 6) (ping_frame head payload)
+                  (cond (eqb head.kind 7) (goaway_frame head payload)
+                    (cond (eqb head.kind 8) (window_frame head payload)
+                      (cond (eqb head.kind 9) (continuation_frame head payload) (Ok Unknown))))))))))</code></pre><p>What the bytes of a payload are, by the frame&#39;s type.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L122">source</a></div>
+<div class="item" id="d-Frames-FitsHead"><pre><code>abbrev pub FitsHead : Head → Type 0
+FitsHead head = (head.length &lt; 16777216) × (head.kind &lt; 256) × (head.flags &lt; 256) × (head.stream &lt; 2147483648)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L137">source</a></div>
+<div class="item" id="d-Frames-HeadsComeBack"><pre><code>abbrev pub HeadsComeBack : Type 0
+HeadsComeBack = (head : Head) (later : List ℕ) → FitsHead head → read_head (head_bytes head ++ later) ≡ head</code></pre><p>What is written as the start of a frame is read again, whatever follows it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L141">source</a></div>
+<div class="item" id="d-Frames-head_of"><pre><code>abbrev pub head_of : (kind flags stream : ℕ) → (payload : List ℕ) → Head
+head_of kind flags stream payload = record { length = length payload; kind = kind; flags = flags; stream = stream }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L144">source</a></div>
+<div class="item" id="d-Frames-FramesComeBack"><pre><code>abbrev pub FramesComeBack : Type 0
+FramesComeBack = (id : ℕ) (ends : Bool) (payload : List ℕ) → (id ≡ 0 → ⊥)
+    → (read_frame (head_of 0 (cond ends 1 0) id payload) payload ≡ Ok (Data id ends (record { now = payload })))
+    × (read_frame (head_of 1 (cond ends 1 0) id payload) payload ≡ Ok (Headers id ends false (record { now = payload })))
+    × (read_frame (head_of 1 (cond ends 1 0 + 4) id payload) payload ≡ Ok (Headers id ends true (record { now = payload })))
+    × (read_frame (head_of 9 0 id payload) payload ≡ Ok (Continuation id false (record { now = payload })))
+    × (read_frame (head_of 9 4 id payload) payload ≡ Ok (Continuation id true (record { now = payload })))</code></pre><p>Each frame that this side sends, read by the rules above, is the one that was meant.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L148">source</a></div>
+<div class="item" id="d-Frames-WordsComeBack"><pre><code>abbrev pub WordsComeBack : Type 0
+WordsComeBack = (n : ℕ) → n &lt; 4294967296 → first_word (word_bytes n) ≡ n</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L156">source</a></div>
+<div class="item" id="d-Frames-framed"><pre><code>abbrev pub framed : (kind flags id : ℕ) → List ℕ → List ℕ
+framed kind flags id payload = head_bytes (head_of kind flags id payload) ++ payload</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Frames.antt#L159">source</a></div>
+<h2>Rattle.h2_core.specs.Histories</h2>
+<div class="item" id="d-Histories-Done"><pre><code>pub data Done : Type 0 where
+  -- `step`, which gave this event.
+  took : Event → Done
+  -- `send_data`, which sent this many of these bytes in one frame.
+  sent_data : (id count : ℕ) → (bytes : List ℕ) → (ends : Bool) → Done
+  -- `open`, by which a client sends a request.
+  opened : (id : ℕ) → (ends : Bool) → Done
+  -- `send_fields` and `reset`.
+  sent_fields : (id : ℕ) → List Field → (ends : Bool) → Done
+  sent_reset : (id : ℕ) → Done
+  -- `pass`, at this time.
+  passed : ℕ → Done
+  -- `consumed`, `take_output` and `leave`, and a call that did nothing.
+  other : Done</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L16">source</a></div>
+<div class="item" id="d-Histories-Does"><pre><code>abbrev pub Does : Done → (old new : Connection) → Type 0
+Does (took event) old new = Took 64 event old new
+Does (sent_data id count bytes ends) old new = SentData id count bytes ends old new
+Does (sent_fields id fields ends) old new =
+    Sent id (Fields ends) old new × (new.window ≡ old.window) × SaysWell id fields ends old new
+Does (sent_reset id) old new = Sent id Abort old new × (new.window ≡ old.window) × (at new.streams.list id ≡ None)
+Does (opened id ends) old new = Opened id ends old new
+Does (passed now) old new =
+    (new.streams ≡ old.streams) × SameSide old new × (new.window ≡ old.window) × Passed now old.patience new.patience
+Does other old new =
+    ((id : ℕ) → phase_in new.streams id ≡ phase_in old.streams id) × (new.streams.last ≡ old.streams.last)
+    × ((id : ℕ) → waits_in new.streams id ≡ waits_in old.streams id)
+    × ((id : ℕ) → missing_in new.streams id ≡ missing_in old.streams id) × SameSide old new
+    × ((id : ℕ) → at old.streams.list id ≡ None → at new.streams.list id ≡ None)
+    × ((id : ℕ) → owes_in new.streams id ≡ owes_in old.streams id) × (new.window ≡ old.window) × Rests old new</code></pre><p>What the contracts say of each.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L32">source</a></div>
+<div class="item" id="d-Histories-Sound"><pre><code>abbrev pub Sound : Connection → Type 0
+Sound it = Between 0 it.streams.list it.streams.last × AllLive it.streams.list</code></pre><p>What holds of every connection between two calls.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L49">source</a></div>
+<div class="item" id="d-Histories-Life"><pre><code>unfoldable pub Life : List Done → (old new : Connection) → Type 0
+Life [] old new = new ≡ old
+Life (done ∷ later) old new = (next : Connection) × Does done old next × Sound next × Life later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L52">source</a></div>
+<div class="item" id="d-Histories-Begins"><pre><code>abbrev pub Begins : Connection → Type 0
+Begins it =
+    (it.streams.list ≡ []) × (it.streams.last ≡ 0) × (it.window.above ≡ 0) × (it.window.below ≡ 0) × Fresh it</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L56">source</a></div>
+<div class="item" id="d-Histories-all"><pre><code>unfoldable pub all : (Done → ℕ) → List Done → ℕ
+all count [] = 0
+all count (done ∷ later) = count done + all count later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L62">source</a></div>
+<div class="item" id="d-Histories-bytes_sent"><pre><code>abbrev pub bytes_sent : Done → ℕ
+bytes_sent (sent_data _ count _ _) = count
+bytes_sent _ = 0</code></pre><p>Bytes of bodies that were sent, and what the client has added to the connection&#39;s window.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L67">source</a></div>
+<div class="item" id="d-Histories-bytes_granted"><pre><code>abbrev pub bytes_granted : Done → ℕ
+bytes_granted (took (Room id by)) = cond (eqb id 0) by 0
+bytes_granted _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L71">source</a></div>
+<div class="item" id="d-Histories-requests"><pre><code>abbrev pub requests : Done → ℕ
+requests (took (Request _ _ _)) = 1
+requests _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L75">source</a></div>
+<div class="item" id="d-Histories-early_ends"><pre><code>abbrev pub early_ends : Done → ℕ
+early_ends (took (Gone _ _)) = 1
+early_ends _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L79">source</a></div>
+<div class="item" id="d-Histories-openings"><pre><code>abbrev pub openings : Done → ℕ
+openings (opened _ _) = 1
+openings _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L83">source</a></div>
+<div class="item" id="d-Histories-answers"><pre><code>abbrev pub answers : (id : ℕ) → Done → ℕ
+answers id (took (Response its _ _)) = cond (eqb id its) 1 0
+answers _ _ = 0</code></pre><p>Final responses on this stream, and what may only come after one.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L88">source</a></div>
+<div class="item" id="d-Histories-bodies"><pre><code>abbrev pub bodies : (id : ℕ) → Done → ℕ
+bodies id (took (Bytes its _ _)) = cond (eqb id its) 1 0
+bodies id (took (Trailers its _)) = cond (eqb id its) 1 0
+bodies _ _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L92">source</a></div>
+<div class="item" id="d-Histories-body_bytes"><pre><code>abbrev pub body_bytes : (id : ℕ) → Done → ℕ
+body_bytes id (took (Bytes its bytes _)) = cond (eqb id its) (length bytes) 0
+body_bytes _ _ = 0</code></pre><p>The bytes of a body that came on this stream, and whether it has ended.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L98">source</a></div>
+<div class="item" id="d-Histories-endings"><pre><code>abbrev pub endings : (id : ℕ) → Done → ℕ
+endings id (took (Bytes its _ ends)) = cond (eqb id its) (cond ends 1 0) 0
+endings id (took (Trailers its _)) = cond (eqb id its) 1 0
+endings _ _ = 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L102">source</a></div>
+<div class="item" id="d-Histories-Rising"><pre><code>unfoldable pub Rising : (above : ℕ) → List Done → Type 0
+Rising above [] = Unit {0}
+Rising above (opened id _ ∷ later) = (above &lt; id) × (id % 2 ≡ 1) × Rising id later
+Rising above (took _ ∷ later) = Rising above later
+Rising above (sent_data _ _ _ _ ∷ later) = Rising above later
+Rising above (sent_fields _ _ _ ∷ later) = Rising above later
+Rising above (sent_reset _ ∷ later) = Rising above later
+Rising above (passed _ ∷ later) = Rising above later
+Rising above (other ∷ later) = Rising above later</code></pre><p>The numbers of the streams that were opened are odd, and go up from above this one.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L108">source</a></div>
+<div class="item" id="d-Histories-Edge"><pre><code>pub data Edge : (is_client : Bool) → (old new : Phase) → Type 0 where
+  received : {is_client : Bool} {old new : Phase} (act : Act) → Receives old act new → (old ≡ Idle → is_client ≡ false)
+      → Edge is_client old new
+  sent : {is_client : Bool} {old new : Phase} (act : Act) → Sends old act new → (old ≡ Idle → is_client ≡ true)
+      → Edge is_client old new
+  skipped : {is_client : Bool} → Edge is_client Idle Closed</code></pre><p>One step along the RFC&#39;s diagram. A client that begins a stream closes the idle ones below it (5.1.1). Only a client opens a stream by sending. Only a server has one opened by what it receives.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L120">source</a></div>
+<div class="item" id="d-Histories-Path"><pre><code>pub data Path : (is_client : Bool) → (old new : Phase) → Type 0 where
+  stay : {is_client : Bool} {phase : Phase} → Path is_client phase phase
+  go : {is_client : Bool} {old next new : Phase} → Edge is_client old next → Path is_client next new
+      → Path is_client old new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L127">source</a></div>
+<div class="item" id="d-Histories-NeverSendsTooMuch"><pre><code>abbrev pub NeverSendsTooMuch : Type 0
+NeverSendsTooMuch = (old new : Connection) (life : List Done) → Begins old → Life life old new
+    → all bytes_sent life ≤ 65535 + all bytes_granted life</code></pre><p>In its whole life a connection never sends more than the client&#39;s window allows: 65535 bytes and what it has added.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L135">source</a></div>
+<div class="item" id="d-Histories-latest"><pre><code>unfoldable pub latest : (start : ℕ) → List Done → ℕ
+latest start [] = start
+latest start (passed now ∷ after) = latest (newer start now) after
+latest start (_ ∷ after) = latest start after</code></pre><p>The latest time that the connection has heard of.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L140">source</a></div>
+<div class="item" id="d-Histories-EndsEarlyBounded"><pre><code>abbrev pub EndsEarlyBounded : Type 0
+EndsEarlyBounded = (old new : Connection) (life : List Done) → Begins old → old.is_client ≡ false → Life life old new
+    → old.patience.every * (2 * all early_ends life)
+      ≤ old.patience.every * (old.patience.most + all requests life) + latest 0 life</code></pre><p>Of a server: a client that opens streams and resets them can do it as often as there are points at the start (2000 unless the program changes it), once more for each request that it lets finish, and once more in each <code>every</code> (10) milliseconds.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L148">source</a></div>
+<div class="item" id="d-Histories-Allows"><pre><code>abbrev pub Allows : (due : Bool) → List Field → (ends : Bool) → (still_due : Bool) → Type 0
+Allows true fields ends still_due =
+    (status : Status) × (response_of fields ≡ Some status) × (still_due ≡ status.is_interim)
+    × (status.is_interim ≡ true → ends ≡ false)
+Allows false fields ends still_due = (all_plain fields ≡ true) × (ends ≡ true) × (still_due ≡ false)</code></pre><p>First any number of interim responses, then one response, then parts of its body, and at last perhaps trailers. All of them are what the RFC allows, and <code>due</code> is whether the response is still to come.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L157">source</a></div>
+<div class="item" id="d-Histories-Speaks"><pre><code>unfoldable pub Speaks : (id : ℕ) → (due : Bool) → List Done → Type 0
+Speaks id due [] = ⊤
+Speaks id due (sent_fields its fields ends ∷ after) =
+    cond (eqb id its) ((still_due : Bool) × Allows due fields ends still_due × Speaks id still_due after) (Speaks id due after)
+Speaks id due (sent_data its _ _ _ ∷ after) = (its ≡ id → due ≡ false) × Speaks id due after
+Speaks id due (_ ∷ after) = Speaks id due after</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L163">source</a></div>
+<div class="item" id="d-Histories-SpeaksWell"><pre><code>abbrev pub SpeaksWell : Type 0
+SpeaksWell = (old next new : Connection) (id : ℕ) (fields : List Field) (ends : Bool) (life : List Done)
+    → Does (took (Request id fields ends)) old next → Life life next new → Speaks id true life</code></pre><p>Whatever the program asks for, that is all that goes out. What else it asks for is refused.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L171">source</a></div>
+<div class="item" id="d-Histories-FollowsTheDiagram"><pre><code>abbrev pub FollowsTheDiagram : Type 0
+FollowsTheDiagram = (old new : Connection) (life : List Done) → Sound old → Life life old new
+    → (id : ℕ) → Path old.is_client (phase_in old.streams id) (phase_in new.streams id)</code></pre><p>Every stream that there could be only goes along the RFC&#39;s diagram.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L176">source</a></div>
+<div class="item" id="d-Histories-NumbersRise"><pre><code>abbrev pub NumbersRise : Type 0
+NumbersRise = (old new : Connection) (life : List Done) → Life life old new → Rising old.streams.last life</code></pre><p>Of a client: no request ever has the number of an earlier one, not even after a GOAWAY or a reset (5.1.1).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L181">source</a></div>
+<div class="item" id="d-Histories-NoneAfterLeaving"><pre><code>abbrev pub NoneAfterLeaving : Type 0
+NoneAfterLeaving = (old new : Connection) (life : List Done) → old.leaving ≡ true → Life life old new
+    → all openings life ≡ 0</code></pre><p>Of a client: after a GOAWAY, or once it has said that it leaves, it sends no request any more (6.8).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L185">source</a></div>
+<div class="item" id="d-Histories-AnsweredOnce"><pre><code>abbrev pub AnsweredOnce : Type 0
+AnsweredOnce = (next new : Connection) (id : ℕ) (life : List Done)
+    → waits_in next.streams id ≡ false → id ≤ next.streams.last → Life life next new
+    → all (answers id) life ≡ 0</code></pre><p>Of a client: once a request has had its response, no second one is ever given for it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L190">source</a></div>
+<div class="item" id="d-Histories-AnswerComesFirst"><pre><code>abbrev pub AnswerComesFirst : Type 0
+AnswerComesFirst = (old next new : Connection) (id : ℕ) (ends : Bool) (life : List Done)
+    → Opened id ends old next → Life life next new → all (answers id) life ≡ 0 → all (bodies id) life ≡ 0</code></pre><p>Of a client: until a request has had its response, no body and no trailers are given for it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L196">source</a></div>
+<div class="item" id="d-Histories-WholeBody"><pre><code>abbrev pub WholeBody : Type 0
+WholeBody = (next new : Connection) (id size : ℕ) (life : List Done)
+    → waits_in next.streams id ≡ false → missing_in next.streams id ≡ Some size → id ≤ next.streams.last → Life life next new
+    → (all (body_bytes id) life ≤ size) × (1 ≤ all (endings id) life → all (body_bytes id) life ≡ size)</code></pre><p>Once a message has said how long its body is (see <code>CountsDown</code> in <code>Says</code>), no more bytes than that are given, and if its end is given, then exactly as many.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Histories.antt#L202">source</a></div>
+<h2>Rattle.h2_core.specs.Hpack</h2>
+<div class="item" id="d-Hpack-NumbersComeBack"><pre><code>abbrev pub NumbersComeBack : Type 0
+NumbersComeBack = (high mask value : ℕ) (rest : List ℕ) → IsMask mask → high % (mask + 1) ≡ 0 → value &lt; 268435456
+    → number mask (number_of high mask value ++ rest) ≡ Some (value, rest)</code></pre><p>Whatever comes after it, a number that was written is read again, and what is left is what came after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Hpack.antt#L13">source</a></div>
+<div class="item" id="d-Hpack-StringsComeBack"><pre><code>abbrev pub StringsComeBack : Type 0
+StringsComeBack = (text rest : List ℕ) → length text &lt; 268435456 → string (string_of text ++ rest) ≡ Some (text, rest)</code></pre><p>So is a string without the Huffman code,</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Hpack.antt#L18">source</a></div>
+<div class="item" id="d-Hpack-CodedStringsComeBack"><pre><code>abbrev pub CodedStringsComeBack : Type 0
+CodedStringsComeBack = (text code rest : List ℕ) → length code &lt; 268435456 → IsCodeOf text code
+    → string (number_of 128 127 (length code) ++ code ++ rest) ≡ Some (text, rest)</code></pre><p>and one with it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Hpack.antt#L22">source</a></div>
+<div class="item" id="d-Hpack-BlocksComeBack"><pre><code>abbrev pub BlocksComeBack : Type 0
+BlocksComeBack = (fields table : List Field) (limit budget : ℕ) → AreShort fields → all_sizes fields ≤ budget
+    → block (length (block_of fields)) [] table limit budget (block_of fields) ≡ Ok (fields, [], 0)</code></pre><p>A block that this side writes is read as its fields by any peer that follows the RFC, whatever is in the peer&#39;s dynamic table, if its limits allow the fields.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Hpack.antt#L28">source</a></div>
+<div class="item" id="d-Hpack-StaysInBudget"><pre><code>abbrev pub StaysInBudget : Type 0
+StaysInBudget = (left : ℕ) (table : List Field) (limit budget : ℕ) (bytes : List ℕ)
+    (fields its_table : List Field) (its_limit : ℕ)
+    → block left [] table limit budget bytes ≡ Ok (fields, its_table, its_limit) → all_sizes fields ≤ budget</code></pre><p>No block gives more than the budget, however small the block itself is.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Hpack.antt#L33">source</a></div>
+<h2>Rattle.h2_core.specs.Huffman</h2>
+<div class="item" id="d-Huffman-Walk"><pre><code>abbrev pub Walk : Type 0
+Walk = Option (ℕ × List ℕ)</code></pre><p>The node of the tree, and the text so far. It is none after a mistake.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L13">source</a></div>
+<div class="item" id="d-Huffman-start"><pre><code>abbrev pub start : Walk
+start = Some (0, [])</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L16">source</a></div>
+<div class="item" id="d-Huffman-enter"><pre><code>abbrev pub enter : (child : ℕ) → List ℕ → Walk
+enter child out =
+    cond (ltb child 256) (Some (child, out)) (cond (ltb child 512) (Some (0, out ++ [ child - 256 ])) None)</code></pre><p>Where a child leads.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L20">source</a></div>
+<div class="item" id="d-Huffman-fed"><pre><code>abbrev pub fed : Walk → (bit : ℕ) → Walk
+fed (Some (node, out)) bit = enter (get_or huffman-tables-TREE (node * 2 + bit) 512) out
+fed None _ = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L24">source</a></div>
+<div class="item" id="d-Huffman-feeds"><pre><code>unfoldable pub feeds : Walk → List ℕ → Walk
+feeds walk [] = walk
+feeds walk (bit ∷ later) = feeds (fed walk bit) later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L28">source</a></div>
+<div class="item" id="d-Huffman-byte_fed"><pre><code>abbrev pub byte_fed : Walk → (byte : ℕ) → Walk
+byte_fed walk byte =
+    fed (fed (fed (fed (fed (fed (fed (fed walk (byte / 128 % 2)) (byte / 64 % 2)) (byte / 32 % 2)) (byte / 16 % 2))
+      (byte / 8 % 2)) (byte / 4 % 2)) (byte / 2 % 2)) (byte % 2)</code></pre><p>The same for the eight bits of a byte, written out.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L33">source</a></div>
+<div class="item" id="d-Huffman-bytes_fed"><pre><code>unfoldable pub bytes_fed : Walk → List ℕ → Walk
+bytes_fed walk [] = walk
+bytes_fed walk (byte ∷ later) = bytes_fed (byte_fed walk byte) later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L38">source</a></div>
+<div class="item" id="d-Huffman-ended"><pre><code>abbrev pub ended : Walk → Option (List ℕ)
+ended (Some (node, out)) = cond (ltb node 8) (Some out) None
+ended None = None</code></pre><p>The padding is fewer than eight 1s.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L43">source</a></div>
+<div class="item" id="d-Huffman-decoded"><pre><code>abbrev pub decoded : (bytes : List ℕ) → Option (List ℕ)
+decoded bytes = ended (bytes_fed start bytes)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L47">source</a></div>
+<div class="item" id="d-Huffman-code_of"><pre><code>abbrev pub code_of : (symbol : ℕ) → List ℕ
+code_of symbol = let code = get_or codes symbol (0, 0) in low_bits code.1 code.0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L52">source</a></div>
+<div class="item" id="d-Huffman-coded"><pre><code>unfoldable pub coded : (text : List ℕ) → List ℕ
+coded [] = []
+coded (symbol ∷ text) = code_of symbol ++ coded text</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L55">source</a></div>
+<div class="item" id="d-Huffman-ones"><pre><code>unfoldable pub ones : (count : ℕ) → List ℕ
+ones zero = []
+ones (suc count) = 1 ∷ ones count</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L59">source</a></div>
+<div class="item" id="d-Huffman-AreBytes"><pre><code>unfoldable pub AreBytes : List ℕ → Type 0
+AreBytes [] = ⊤
+AreBytes (byte ∷ later) = (byte &lt; 256) × AreBytes later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L63">source</a></div>
+<div class="item" id="d-Huffman-IsCodeOf"><pre><code>abbrev pub IsCodeOf : (text bytes : List ℕ) → Type 0
+IsCodeOf text bytes = AreBytes text × (count : ℕ) × (count &lt; 8) × bits bytes ≡ coded text ++ ones count</code></pre><p>The bits of a string&#39;s code are the codes of its text, and then fewer than eight 1s.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L68">source</a></div>
+<div class="item" id="d-Huffman-DecodesTheCode"><pre><code>abbrev pub DecodesTheCode : Type 0
+DecodesTheCode = (text bytes : List ℕ) →
+    (decoded bytes ≡ Some text → IsCodeOf text bytes) × (IsCodeOf text bytes → decoded bytes ≡ Some text)</code></pre><p><code>decoded</code> gives a text for exactly the strings that are the code of one, and it&#39;s that text. So everything else is an error, such as EOS, eight 1s at the end, or an end that isn&#39;t 1s.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Huffman.antt#L73">source</a></div>
+<h2>Rattle.h2_core.specs.HuffmanCode</h2>
+<div class="item" id="d-HuffmanCode-codes"><pre><code>abbrev pub codes : List (ℕ × ℕ)
+codes = [
+    (8184, 13), (8388568, 23), (268435426, 28), (268435427, 28), (268435428, 28), (268435429, 28),
+    (268435430, 28), (268435431, 28), (268435432, 28), (16777194, 24), (1073741820, 30),
+    (268435433, 28), (268435434, 28), (1073741821, 30), (268435435, 28), (268435436, 28),
+    (268435437, 28), (268435438, 28), (268435439, 28), (268435440, 28), (268435441, 28),
+    (268435442, 28), (1073741822, 30), (268435443, 28), (268435444, 28), (268435445, 28),
+    (268435446, 28), (268435447, 28), (268435448, 28), (268435449, 28), (268435450, 28),
+    (268435451, 28), (20, 6), (1016, 10), (1017, 10), (4090, 12), (8185, 13), (21, 6), (248, 8),
+    (2042, 11), (1018, 10), (1019, 10), (249, 8), (2043, 11), (250, 8), (22, 6), (23, 6), (24, 6),
+    (0, 5), (1, 5), (2, 5), (25, 6), (26, 6), (27, 6), (28, 6), (29, 6), (30, 6), (31, 6), (92, 7),
+    (251, 8), (32764, 15), (32, 6), (4091, 12), (1020, 10), (8186, 13), (33, 6), (93, 7), (94, 7),
+    (95, 7), (96, 7), (97, 7), (98, 7), (99, 7), (100, 7), (101, 7), (102, 7), (103, 7), (104, 7),
+    (105, 7), (106, 7), (107, 7), (108, 7), (109, 7), (110, 7), (111, 7), (112, 7), (113, 7),
+    (114, 7), (252, 8), (115, 7), (253, 8), (8187, 13), (524272, 19), (8188, 13), (16380, 14),
+    (34, 6), (32765, 15), (3, 5), (35, 6), (4, 5), (36, 6), (5, 5), (37, 6), (38, 6), (39, 6),
+    (6, 5), (116, 7), (117, 7), (40, 6), (41, 6), (42, 6), (7, 5), (43, 6), (118, 7), (44, 6),
+    (8, 5), (9, 5), (45, 6), (119, 7), (120, 7), (121, 7), (122, 7), (123, 7), (32766, 15),
+    (2044, 11), (16381, 14), (8189, 13), (268435452, 28), (1048550, 20), (4194258, 22),
+    (1048551, 20), (1048552, 20), (4194259, 22), (4194260, 22), (4194261, 22), (8388569, 23),
+    (4194262, 22), (8388570, 23), (8388571, 23), (8388572, 23), (8388573, 23), (8388574, 23),
+    (16777195, 24), (8388575, 23), (16777196, 24), (16777197, 24), (4194263, 22), (8388576, 23),
+    (16777198, 24), (8388577, 23), (8388578, 23), (8388579, 23), (8388580, 23), (2097116, 21),
+    (4194264, 22), (8388581, 23), (4194265, 22), (8388582, 23), (8388583, 23), (16777199, 24),
+    (4194266, 22), (2097117, 21), (1048553, 20), (4194267, 22), (4194268, 22), (8388584, 23),
+    (8388585, 23), (2097118, 21), (8388586, 23), (4194269, 22), (4194270, 22), (16777200, 24),
+    (2097119, 21), (4194271, 22), (8388587, 23), (8388588, 23), (2097120, 21), (2097121, 21),
+    (4194272, 22), (2097122, 21), (8388589, 23), (4194273, 22), (8388590, 23), (8388591, 23),
+    (1048554, 20), (4194274, 22), (4194275, 22), (4194276, 22), (8388592, 23), (4194277, 22),
+    (4194278, 22), (8388593, 23), (67108832, 26), (67108833, 26), (1048555, 20), (524273, 19),
+    (4194279, 22), (8388594, 23), (4194280, 22), (33554412, 25), (67108834, 26), (67108835, 26),
+    (67108836, 26), (134217694, 27), (134217695, 27), (67108837, 26), (16777201, 24),
+    (33554413, 25), (524274, 19), (2097123, 21), (67108838, 26), (134217696, 27), (134217697, 27),
+    (67108839, 26), (134217698, 27), (16777202, 24), (2097124, 21), (2097125, 21), (67108840, 26),
+    (67108841, 26), (268435453, 28), (134217699, 27), (134217700, 27), (134217701, 27),
+    (1048556, 20), (16777203, 24), (1048557, 20), (2097126, 21), (4194281, 22), (2097127, 21),
+    (2097128, 21), (8388595, 23), (4194282, 22), (4194283, 22), (33554414, 25), (33554415, 25),
+    (16777204, 24), (16777205, 24), (67108842, 26), (8388596, 23), (67108843, 26), (134217702, 27),
+    (67108844, 26), (67108845, 26), (134217703, 27), (134217704, 27), (134217705, 27),
+    (134217706, 27), (134217707, 27), (268435454, 28), (134217708, 27), (134217709, 27),
+    (134217710, 27), (134217711, 27), (134217712, 27), (67108846, 26), (1073741823, 30)
+  ]</code></pre><p>Appendix B: the code of each symbol, as a number and how many bits it has. The last is EOS.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/HuffmanCode.antt#L6">source</a></div>
+<h2>Rattle.h2_core.specs.Items</h2>
+<div class="item" id="d-Items-Item"><pre><code>pub data Item : Type 0 where
+  -- The fields of a request or a response, or trailers.
+  fields_item : (id : ℕ) → List Field → (ends : Bool) → Item
+  body_item : (id : ℕ) → List ℕ → (ends : Bool) → Item
+  -- Any frame but those for fields and bodies: settings, windows, resets, pings and so on.
+  other_item : (kind flags id : ℕ) → (payload : List ℕ) → Item</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L13">source</a></div>
+<div class="item" id="d-Items-IsStream"><pre><code>abbrev pub IsStream : ℕ → Type 0
+IsStream id = (0 &lt; id) × (id &lt; 2147483648)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L20">source</a></div>
+<div class="item" id="d-Items-WrittenAs"><pre><code>abbrev pub WrittenAs : Item → List ℕ → Type 0
+WrittenAs (fields_item id fields ends) bytes =
+    IsStream id × AreShort fields × Split id 1 (ends_flag ends) (block_of fields) bytes
+WrittenAs (body_item id part ends) bytes =
+    IsStream id × (length part ≤ 16384) × (bytes ≡ framed 0 (ends_flag ends) id part)
+WrittenAs (other_item kind flags id payload) bytes =
+    (kind ≡ 0 → ⊥) × (kind ≡ 1 → ⊥) × (kind ≡ 9 → ⊥) × (kind &lt; 256) × (flags &lt; 256) × (id &lt; 4294967296)
+    × (length payload ≤ 16384)
+    × (bytes ≡ framed kind flags id payload)</code></pre><p>The bytes of an item. The highest bit of a stream&#39;s number is reserved, and isn&#39;t read (4.1).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L24">source</a></div>
+<div class="item" id="d-Items-IsOwn"><pre><code>abbrev pub IsOwn : Item → Type 0
+IsOwn (other_item _ _ _ _) = ⊥
+IsOwn _ = ⊤</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L36">source</a></div>
+<div class="item" id="d-Items-Carries"><pre><code>pub data Carries : (said : ℕ) → List Item → List ℕ → Type 0 where
+  empty : {said : ℕ} → Carries said [] []
+  other_too : {said : ℕ} {items : List Item} {bytes more payload : List ℕ} {kind flags id : ℕ} → Carries said items bytes
+      → (kind ≡ 7 → ⊥) → WrittenAs (other_item kind flags id payload) more → Carries said items (bytes ++ more)
+  goodbye_too : {said last code : ℕ} {items : List Item} {bytes : List ℕ} → Carries said items bytes → last ≤ said
+      → Carries last items (bytes ++ framed 7 0 0 (word_bytes last ++ word_bytes code))
+  own_too : {said : ℕ} {items : List Item} {bytes more : List ℕ} {one : Item} → Carries said items bytes → IsOwn one → WrittenAs one more
+      → Carries said (items ++ [ one ]) (bytes ++ more)</code></pre><p>These bytes are whole items, one after the other, and those that aren&#39;t other frames are these. <code>said</code> is the last number in a GOAWAY frame, and none is higher than the one before it (6.8).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L42">source</a></div>
+<div class="item" id="d-Items-Goes"><pre><code>abbrev pub Goes : (was is : ℕ) → (then_ : List Item → List Item) → (old new : List ℕ) → Type 0
+Goes was is then_ old new =
+    (length old ≤ length new)
+    × ((items : List Item) (before : List ℕ) (skip : ℕ) → skip ≤ length (before ++ old)
+      → Carries was items (drop skip (before ++ old)) → Carries is (then_ items) (drop skip (before ++ new)))</code></pre><p>Something was added to the output. If what there was before carries some items, what there is now carries these. That holds for what is left of it if some was skipped at the start, such as a client&#39;s preface, and with what was given out before it.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L54">source</a></div>
+<div class="item" id="d-Items-Grows"><pre><code>abbrev pub Grows : (old new : List ℕ) → Type 0
+Grows old new =
+    (length old ≤ length new)
+    × ((said : ℕ) (items : List Item) (before : List ℕ) (skip : ℕ) → skip ≤ length (before ++ old)
+      → Carries said items (drop skip (before ++ old)) → Carries said items (drop skip (before ++ new)))</code></pre><p>Only other frames, and no GOAWAY, or this item.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L61">source</a></div>
+<div class="item" id="d-Items-GrowsBy"><pre><code>abbrev pub GrowsBy : Item → (old new : List ℕ) → Type 0
+GrowsBy one old new =
+    (length old ≤ length new)
+    × ((said : ℕ) (items : List Item) (before : List ℕ) (skip : ℕ) → skip ≤ length (before ++ old)
+      → Carries said items (drop skip (before ++ old)) → Carries said (items ++ [ one ]) (drop skip (before ++ new)))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L67">source</a></div>
+<div class="item" id="d-Items-Works"><pre><code>abbrev pub Works : (old new : Connection) → Type 0
+Works old new = Goes old.said new.said (λ items. items) old.out new.out</code></pre><p>The same of a connection, which may have said goodbye.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L74">source</a></div>
+<div class="item" id="d-Items-Adds"><pre><code>abbrev pub Adds : Item → (old new : Connection) → Type 0
+Adds one old new = Goes old.said new.said (λ items. items ++ [ one ]) old.out new.out</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Items.antt#L77">source</a></div>
+<h2>Rattle.h2_core.specs.Messages</h2>
+<div class="item" id="d-Messages-of_status"><pre><code>abbrev pub of_status : List ℕ
+of_status = [ 58, 115, 116, 97, 116, 117, 115 ] -- :status</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L11">source</a></div>
+<div class="item" id="d-Messages-of_method"><pre><code>abbrev pub of_method : List ℕ
+of_method = [ 58, 109, 101, 116, 104, 111, 100 ] -- :method</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L13">source</a></div>
+<div class="item" id="d-Messages-of_scheme"><pre><code>abbrev pub of_scheme : List ℕ
+of_scheme = [ 58, 115, 99, 104, 101, 109, 101 ] -- :scheme</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L15">source</a></div>
+<div class="item" id="d-Messages-of_path"><pre><code>abbrev pub of_path : List ℕ
+of_path = [ 58, 112, 97, 116, 104 ] -- :path</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L17">source</a></div>
+<div class="item" id="d-Messages-of_authority"><pre><code>abbrev pub of_authority : List ℕ
+of_authority = [ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ] -- :authority</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L19">source</a></div>
+<div class="item" id="d-Messages-content_length"><pre><code>abbrev pub content_length : List ℕ
+content_length = [ 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104 ] -- content-length</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L21">source</a></div>
+<div class="item" id="d-Messages-connection"><pre><code>abbrev pub connection : List ℕ
+connection = [ 99, 111, 110, 110, 101, 99, 116, 105, 111, 110 ] -- connection</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L23">source</a></div>
+<div class="item" id="d-Messages-proxy_connection"><pre><code>abbrev pub proxy_connection : List ℕ
+proxy_connection = [ 112, 114, 111, 120, 121, 45, 99, 111, 110, 110, 101, 99, 116, 105, 111, 110 ] -- proxy-connection</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L25">source</a></div>
+<div class="item" id="d-Messages-keep_alive"><pre><code>abbrev pub keep_alive : List ℕ
+keep_alive = [ 107, 101, 101, 112, 45, 97, 108, 105, 118, 101 ] -- keep-alive</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L27">source</a></div>
+<div class="item" id="d-Messages-transfer_encoding"><pre><code>abbrev pub transfer_encoding : List ℕ
+transfer_encoding = [ 116, 114, 97, 110, 115, 102, 101, 114, 45, 101, 110, 99, 111, 100, 105, 110, 103 ] -- transfer-encoding</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L29">source</a></div>
+<div class="item" id="d-Messages-upgrade"><pre><code>abbrev pub upgrade : List ℕ
+upgrade = [ 117, 112, 103, 114, 97, 100, 101 ] -- upgrade</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L31">source</a></div>
+<div class="item" id="d-Messages-te"><pre><code>abbrev pub te : List ℕ
+te = [ 116, 101 ] -- te</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L33">source</a></div>
+<div class="item" id="d-Messages-trailers"><pre><code>abbrev pub trailers : List ℕ
+trailers = [ 116, 114, 97, 105, 108, 101, 114, 115 ] -- trailers</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L35">source</a></div>
+<div class="item" id="d-Messages-connect"><pre><code>abbrev pub connect : List ℕ
+connect = [ 67, 79, 78, 78, 69, 67, 84 ] -- CONNECT</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L37">source</a></div>
+<div class="item" id="d-Messages-head"><pre><code>abbrev pub head : List ℕ
+head = [ 72, 69, 65, 68 ] -- HEAD</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L39">source</a></div>
+<div class="item" id="d-Messages-same"><pre><code>unfoldable pub same : (one other : List ℕ) → Bool
+same [] [] = true
+same (a ∷ one) (b ∷ other) = eqb a b &amp;&amp; same one other
+same _ _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L42">source</a></div>
+<div class="item" id="d-Messages-all"><pre><code>unfoldable pub all : (ℕ → Bool) → List ℕ → Bool
+all test [] = true
+all test (octet ∷ later) = test octet &amp;&amp; all test later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L49">source</a></div>
+<div class="item" id="d-Messages-between"><pre><code>abbrev pub between : (low high octet : ℕ) → Bool
+between low high octet = leb low octet &amp;&amp; leb octet high</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L53">source</a></div>
+<div class="item" id="d-Messages-name_octet"><pre><code>abbrev pub name_octet : ℕ → Bool
+name_octet octet =
+    between 48 57 octet || between 97 122 octet || eqb octet 33 || eqb octet 35 || eqb octet 36 || eqb octet 37
+    || eqb octet 38 || eqb octet 39 || eqb octet 42 || eqb octet 43 || eqb octet 45 || eqb octet 46 || eqb octet 94
+    || eqb octet 95 || eqb octet 96 || eqb octet 124 || eqb octet 126</code></pre><p>A name is a token (RFC 9110, 5.6.2) without upper case: digits, letters and ! # $ % &amp; &#39; * + - . ^ _ ` | ~</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L57">source</a></div>
+<div class="item" id="d-Messages-is_name"><pre><code>abbrev pub is_name : List ℕ → Bool
+is_name name = ltb 0 (length name) &amp;&amp; all name_octet name</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L63">source</a></div>
+<div class="item" id="d-Messages-value_octet"><pre><code>abbrev pub value_octet : ℕ → Bool
+value_octet octet = not (eqb octet 0 || eqb octet 10 || eqb octet 13)</code></pre><p>8.2.1: no NUL, LF or CR, and no space or tab at either end.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L67">source</a></div>
+<div class="item" id="d-Messages-is_space"><pre><code>abbrev pub is_space : ℕ → Bool
+is_space octet = eqb octet 32 || eqb octet 9</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L70">source</a></div>
+<div class="item" id="d-Messages-is_value"><pre><code>abbrev pub is_value : List ℕ → Bool
+is_value value =
+    all value_octet value &amp;&amp; not (is_space (get_or value 0 0)) &amp;&amp; not (is_space (get_or value (length value - 1) 0))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L73">source</a></div>
+<div class="item" id="d-Messages-is_of_connection"><pre><code>abbrev pub is_of_connection : Field → Bool
+is_of_connection field =
+    same field.name connection || same field.name proxy_connection || same field.name keep_alive
+    || same field.name transfer_encoding || same field.name upgrade
+    || (same field.name te &amp;&amp; not (same field.value trailers))</code></pre><p>8.2.2: fields that are about one connection of HTTP/1 are malformed here, and <code>te</code> may only say <code>trailers</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L78">source</a></div>
+<div class="item" id="d-Messages-is_plain"><pre><code>abbrev pub is_plain : Field → Bool
+is_plain field = is_name field.name &amp;&amp; is_value field.value &amp;&amp; not (is_of_connection field)</code></pre><p>A field that isn&#39;t a pseudo-header field. Its name can&#39;t begin with a colon, since that isn&#39;t in a token.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L85">source</a></div>
+<div class="item" id="d-Messages-all_plain"><pre><code>unfoldable pub all_plain : List Field → Bool
+all_plain [] = true
+all_plain (field ∷ later) = is_plain field &amp;&amp; all_plain later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L90">source</a></div>
+<div class="item" id="d-Messages-decimal"><pre><code>unfoldable pub decimal : (so_far : ℕ) → List ℕ → Option ℕ
+decimal so_far [] = Some so_far
+decimal so_far (octet ∷ later) = cond (between 48 57 octet) (decimal (so_far * 10 + (octet - 48)) later) None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L94">source</a></div>
+<div class="item" id="d-Messages-small"><pre><code>abbrev pub small : Option ℕ → Option ℕ
+small (Some number) = cond (ltb number 18446744073709551616) (Some number) None
+small None = None</code></pre><p>One digit or more, for a number below 2^64.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L99">source</a></div>
+<div class="item" id="d-Messages-length_of"><pre><code>abbrev pub length_of : List ℕ → Option ℕ
+length_of value = cond (ltb 0 (length value)) (small (decimal 0 value)) None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L103">source</a></div>
+<div class="item" id="d-Messages-agree"><pre><code>abbrev pub agree : (one other : Option ℕ) → Option (Option ℕ)
+agree None other = Some other
+agree one None = Some one
+agree (Some one) (Some other) = cond (eqb one other) (Some (Some one)) None</code></pre><p>Two lengths that a message gives have to be the same (RFC 9110, 8.6).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L107">source</a></div>
+<div class="item" id="d-Messages-agree_later"><pre><code>abbrev pub agree_later : Option ℕ → Option (Option ℕ) → Option (Option ℕ)
+agree_later one None = None
+agree_later one (Some other) = agree one other</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L112">source</a></div>
+<div class="item" id="d-Messages-with_number"><pre><code>abbrev pub with_number : Option ℕ → Option (Option ℕ) → Option (Option ℕ)
+with_number None _ = None
+with_number (Some number) others = agree_later (Some number) others</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L116">source</a></div>
+<div class="item" id="d-Messages-length_in"><pre><code>unfoldable pub length_in : List Field → Option (Option ℕ)
+length_in [] = Some None
+length_in (field ∷ later) =
+    cond (same field.name content_length) (with_number (length_of field.value) (length_in later)) (length_in later)</code></pre><p>The length that the fields give, if any does. It is none at all if one isn&#39;t a number, or two differ.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L121">source</a></div>
+<div class="item" id="d-Messages-rest_of"><pre><code>abbrev pub rest_of : List Field → Option (Option ℕ)
+rest_of fields = cond (all_plain fields) (length_in fields) None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L126">source</a></div>
+<div class="item" id="d-Messages-code_of"><pre><code>abbrev pub code_of : List ℕ → Option ℕ
+code_of (a ∷ b ∷ c ∷ []) =
+    cond (between 49 57 a &amp;&amp; between 48 57 b &amp;&amp; between 48 57 c &amp;&amp; not (eqb a 49 &amp;&amp; eqb b 48 &amp;&amp; eqb c 49))
+      (Some ((a - 48) * 100 + (b - 48) * 10 + (c - 48))) None
+code_of _ = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L131">source</a></div>
+<div class="item" id="d-Messages-status_with"><pre><code>abbrev pub status_with : (code : Option ℕ) → (length : Option (Option ℕ)) → Option Status
+status_with (Some code) (Some length) =
+    Some (record { is_interim = ltb code 200; is_empty = eqb code 204 || eqb code 304; length = length })
+status_with _ _ = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L137">source</a></div>
+<div class="item" id="d-Messages-response_of"><pre><code>abbrev pub response_of : List Field → Option Status
+response_of (first ∷ rest) = cond (same first.name of_status) (status_with (code_of first.value) (rest_of rest)) None
+response_of [] = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L142">source</a></div>
+<div class="item" id="d-Messages-is_pseudo"><pre><code>abbrev pub is_pseudo : Field → Bool
+is_pseudo field = eqb (get_or field.name 0 0) 58</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L148">source</a></div>
+<div class="item" id="d-Messages-pseudos"><pre><code>unfoldable pub pseudos : List Field → ℕ
+pseudos [] = 0
+pseudos (field ∷ later) = cond (is_pseudo field) (pseudos later + 1) 0</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L151">source</a></div>
+<div class="item" id="d-Messages-all_known"><pre><code>unfoldable pub all_known : List Field → Bool
+all_known [] = true
+all_known (field ∷ later) =
+    (same field.name of_method || same field.name of_scheme || same field.name of_path || same field.name of_authority)
+    &amp;&amp; is_value field.value &amp;&amp; all_known later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L155">source</a></div>
+<div class="item" id="d-Messages-values"><pre><code>unfoldable pub values : (name : List ℕ) → List Field → List (List ℕ)
+values name [] = []
+values name (field ∷ later) = cond (same field.name name) (field.value ∷ values name later) (values name later)</code></pre><p>Every value that is given for this name.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L162">source</a></div>
+<div class="item" id="d-Messages-shape_of"><pre><code>abbrev pub shape_of : (methods schemes paths authorities : List (List ℕ)) → (length : Option ℕ) → Option Shape
+shape_of (method ∷ []) [] [] (_ ∷ []) length =
+    cond (same method connect) (Some (record { length = length; is_head = false; is_connect = true })) None
+shape_of (method ∷ []) (_ ∷ []) (path ∷ []) authorities given =
+    cond (not (same method connect) &amp;&amp; ltb 0 (length method) &amp;&amp; ltb 0 (length path) &amp;&amp; leb (length authorities) 1)
+      (Some (record { length = given; is_head = same method head; is_connect = false })) None
+shape_of _ _ _ _ _ = None</code></pre><p>8.3.1, and 8.5 for CONNECT.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L167">source</a></div>
+<div class="item" id="d-Messages-shape_with"><pre><code>abbrev pub shape_with : Option (Option ℕ) → List Field → Option Shape
+shape_with None _ = None
+shape_with (Some length) first =
+    shape_of (values of_method first) (values of_scheme first) (values of_path first) (values of_authority first) length</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L175">source</a></div>
+<div class="item" id="d-Messages-request_of"><pre><code>abbrev pub request_of : List Field → Option Shape
+request_of fields =
+    let first = take (pseudos fields) fields in
+    cond (all_known first) (shape_with (rest_of (drop (pseudos fields) fields)) first) None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Messages.antt#L180">source</a></div>
+<h2>Rattle.h2_core.specs.Numbers</h2>
+<div class="item" id="d-Numbers-IsMask"><pre><code>abbrev pub IsMask : ℕ → Type 0
+IsMask mask = (mask ≡ 15) ⊎ (mask ≡ 31) ⊎ (mask ≡ 63) ⊎ (mask ≡ 127)</code></pre><p>2^N - 1, for a prefix of N bits. HPACK&#39;s prefixes have 4 to 7 bits.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Numbers.antt#L11">source</a></div>
+<div class="item" id="d-Numbers-same_rest"><pre><code>abbrev pub same_rest : {A : Type 0} → Option (A × RefValue (List ℕ)) → Option (A × List ℕ) → Type 0
+same_rest (Some (value, rest)) (Some (its_value, its_rest)) = (value ≡ its_value) × (rest.now ≡ its_rest)
+same_rest None None = ⊤
+same_rest _ _ = ⊥</code></pre><p>What code found is what a spec found, where the bytes after it are a part of the same slice.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Numbers.antt#L15">source</a></div>
+<div class="item" id="d-Numbers-with_first"><pre><code>abbrev pub with_first : (first : ℕ) → Option (ℕ × List ℕ) → Option (ℕ × List ℕ)
+with_first first (Some (more, rest)) = Some (first % 128 + more * 128, rest)
+with_first _ None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Numbers.antt#L20">source</a></div>
+<div class="item" id="d-Numbers-later_octets"><pre><code>unfoldable pub later_octets : (left : ℕ) → List ℕ → Option (ℕ × List ℕ)
+later_octets zero _ = None
+later_octets (suc left) bytes =
+    let first = get_or bytes 0 0 in
+    cond (eqb (length bytes) 0) None
+      (cond (ltb first 128) (Some (first, drop 1 bytes)) (with_first first (later_octets left (drop 1 bytes))))</code></pre><p>At most <code>left</code> octets, of which each but the last has its highest bit set. The lowest bits come first.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Numbers.antt#L25">source</a></div>
+<div class="item" id="d-Numbers-on_top_of"><pre><code>abbrev pub on_top_of : (start : ℕ) → Option (ℕ × List ℕ) → Option (ℕ × List ℕ)
+on_top_of start (Some (more, rest)) = Some (start + more, rest)
+on_top_of _ None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Numbers.antt#L32">source</a></div>
+<div class="item" id="d-Numbers-number"><pre><code>abbrev pub number : (mask : ℕ) → List ℕ → Option (ℕ × List ℕ)
+number mask bytes =
+    let start = get_or bytes 0 0 % (mask + 1) in
+    cond (eqb (length bytes) 0) None
+      (cond (ltb start mask) (Some (start, drop 1 bytes)) (on_top_of start (later_octets 4 (drop 1 bytes))))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Numbers.antt#L36">source</a></div>
+<div class="item" id="d-Numbers-later_of"><pre><code>unfoldable pub later_of : (left value : ℕ) → List ℕ
+later_of zero value = [ value ]
+later_of (suc left) value = cond (ltb value 128) [ value ] ((value % 128 + 128) ∷ later_of left (value / 128))</code></pre><p><code>left</code> is only there for the recursion to end, and no value needs more than itself.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Numbers.antt#L45">source</a></div>
+<div class="item" id="d-Numbers-number_of"><pre><code>abbrev pub number_of : (high mask value : ℕ) → List ℕ
+number_of high mask value =
+    cond (ltb value mask) [ high + value ] ((high + mask) ∷ later_of value (value - mask))</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Numbers.antt#L49">source</a></div>
+<h2>Rattle.h2_core.specs.Patience</h2>
+<div class="item" id="d-Patience-SameRate"><pre><code>abbrev pub SameRate : (old new : Patience) → Type 0
+SameRate old new = (new.most ≡ old.most) × (new.every ≡ old.every) × (new.since ≡ old.since)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L7">source</a></div>
+<div class="item" id="d-Patience-newer"><pre><code>abbrev pub newer : ℕ → ℕ → ℕ
+newer a b = a + (b - a)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L10">source</a></div>
+<div class="item" id="d-Patience-Passed"><pre><code>abbrev pub Passed : (now : ℕ) → (old new : Patience) → Type 0
+Passed now old new =
+    (new.most ≡ old.most) × (new.every ≡ old.every) × (old.since ≤ new.since) × (new.since ≤ newer old.since now)
+    × (now &lt; new.since + new.every) × (old.left ≤ new.left)
+    × (new.every * new.left + old.since ≤ new.every * old.left + new.since)
+    × ((new.left ≡ new.most) ⊎ (new.every * new.left + old.since ≡ new.every * old.left + new.since))</code></pre><p>One point has come back for every so many milliseconds up to <code>new.since</code>, which isn&#39;t after now, and less than one point before it. Only if there were as many as there can be, some haven&#39;t.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L15">source</a></div>
+<div class="item" id="d-Patience-Calm"><pre><code>abbrev pub Calm : (old new : Connection) → Type 0
+Calm old new = SameRate old.patience new.patience × (old.patience.left ≤ new.patience.left) × (new.tired ≡ old.tired)</code></pre><p>Nothing was taken.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L23">source</a></div>
+<div class="item" id="d-Patience-Charged"><pre><code>abbrev pub Charged : (old new : Connection) → Type 0
+Charged old new =
+    SameRate old.patience new.patience × (old.patience.left ≤ new.patience.left + 1)
+    × ((new.tired ≡ old.tired) ⊎ (old.patience.left ≡ 0))</code></pre><p>One point was taken, or there was none, and then the connection has ended.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L27">source</a></div>
+<div class="item" id="d-Patience-Moment"><pre><code>pub data Moment : Type 0 where
+  -- A step that took a point: a stream ended early. See `Costs`.
+  charge : Moment
+  -- `pass`, at this time.
+  time : ℕ → Moment
+  -- Anything else.
+  calm : Moment</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L34">source</a></div>
+<div class="item" id="d-Patience-Does"><pre><code>abbrev pub Does : Moment → (old new : Connection) → Type 0
+Does charge old new = Charged old new
+Does (time now) old new = Passed now old.patience new.patience × (new.tired ≡ old.tired)
+Does calm old new = Calm old new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L42">source</a></div>
+<div class="item" id="d-Patience-Life"><pre><code>unfoldable pub Life : List Moment → (old new : Connection) → Type 0
+Life [] old new = new ≡ old
+Life (moment ∷ after) old new = (next : Connection) × Does moment old next × Life after next new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L47">source</a></div>
+<div class="item" id="d-Patience-charges"><pre><code>unfoldable pub charges : List Moment → ℕ
+charges [] = 0
+charges (charge ∷ after) = 1 + charges after
+charges (_ ∷ after) = charges after</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L51">source</a></div>
+<div class="item" id="d-Patience-clock"><pre><code>unfoldable pub clock : (start : ℕ) → List Moment → ℕ
+clock start [] = start
+clock start (time now ∷ after) = clock (newer start now) after
+clock start (_ ∷ after) = clock start after</code></pre><p>The latest time so far.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L57">source</a></div>
+<div class="item" id="d-Patience-SlowIsFree"><pre><code>abbrev pub SlowIsFree : Type 0
+SlowIsFree = (old new : Connection) (life : List Moment)
+    → 0 &lt; old.patience.every → old.patience.left ≡ old.patience.most → old.patience.since ≡ 0 → old.tired ≡ false → Life life old new
+    → ((before during after : List Moment) → life ≡ before ++ during ++ after
+      → old.patience.every * charges during + clock 0 before
+        ≤ old.patience.every * old.patience.most + clock (clock 0 before) during)
+    → new.tired ≡ false</code></pre><p>A connection never ends for streams that ended early, however many there are in all, if between any two moments of its life there aren&#39;t more of them than the points at the start and those that come back in that time.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Patience.antt#L64">source</a></div>
+<h2>Rattle.h2_core.specs.Phases</h2>
+<div class="item" id="d-Phases-after_receiving"><pre><code>abbrev pub after_receiving : Phase → Act → (stream : ℕ) → Result Phase Fault
+after_receiving phase Rank _ = Ok phase
+after_receiving Idle (Fields ends) _ = Ok (cond ends HalfClosedRemote Open)
+after_receiving Idle _ _ = Err (OfConnection 1)
+after_receiving Open (Fields ends) _ = Ok (cond ends HalfClosedRemote Open)
+after_receiving Open (Content ends) _ = Ok (cond ends HalfClosedRemote Open)
+after_receiving HalfClosedLocal (Fields ends) _ = Ok (cond ends Closed HalfClosedLocal)
+after_receiving HalfClosedLocal (Content ends) _ = Ok (cond ends Closed HalfClosedLocal)
+after_receiving HalfClosedRemote (Fields _) stream = Err (OfStream stream 5)
+after_receiving HalfClosedRemote (Content _) stream = Err (OfStream stream 5)
+after_receiving Closed (Fields _) _ = Err (OfConnection 5)
+after_receiving Closed (Content _) stream = Err (OfStream stream 5)
+after_receiving _ Abort _ = Ok Closed
+after_receiving phase Credit _ = Ok phase</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Phases.antt#L10">source</a></div>
+<div class="item" id="d-Phases-after_sending"><pre><code>abbrev pub after_sending : Phase → Act → Option Phase
+after_sending phase Rank = Some phase
+after_sending Idle (Fields ends) = Some (cond ends HalfClosedLocal Open)
+after_sending Idle _ = None
+after_sending Closed _ = None
+after_sending _ Abort = Some Closed
+after_sending phase Credit = Some phase
+after_sending Open (Fields ends) = Some (cond ends HalfClosedLocal Open)
+after_sending Open (Content ends) = Some (cond ends HalfClosedLocal Open)
+after_sending HalfClosedRemote (Fields ends) = Some (cond ends Closed HalfClosedRemote)
+after_sending HalfClosedRemote (Content ends) = Some (cond ends Closed HalfClosedRemote)
+after_sending HalfClosedLocal _ = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Phases.antt#L25">source</a></div>
+<div class="item" id="d-Phases-Carries"><pre><code>pub data Carries : Act → (ends : Bool) → Type 0 where
+  fields : (ends : Bool) → Carries (Fields ends) ends
+  content : (ends : Bool) → Carries (Content ends) ends</code></pre><p>A frame that carries END_STREAM, and one that doesn&#39;t but may be sent on a stream that its sender hasn&#39;t ended.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Phases.antt#L41">source</a></div>
+<div class="item" id="d-Phases-Receives"><pre><code>pub data Receives : Phase → Act → Phase → Type 0 where
+  opens : Receives Idle (Fields false) Open
+  opens_and_ends : Receives Idle (Fields true) HalfClosedRemote
+  goes_on : {act : Act} → Carries act false → Receives Open act Open
+  ends_its_part : {act : Act} → Carries act true → Receives Open act HalfClosedRemote
+  goes_on_alone : {act : Act} → Carries act false → Receives HalfClosedLocal act HalfClosedLocal
+  ends_last : {act : Act} → Carries act true → Receives HalfClosedLocal act Closed
+  resets : {phase : Phase} → (phase ≡ Idle → ⊥) → Receives phase Abort Closed
+  credits : {phase : Phase} → (phase ≡ Idle → ⊥) → Receives phase Credit phase
+  ranks : {phase : Phase} → Receives phase Rank phase</code></pre><p>What a frame from the peer does.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Phases.antt#L46">source</a></div>
+<div class="item" id="d-Phases-Sends"><pre><code>pub data Sends : Phase → Act → Phase → Type 0 where
+  opens : Sends Idle (Fields false) Open
+  opens_and_ends : Sends Idle (Fields true) HalfClosedLocal
+  goes_on : {act : Act} → Carries act false → Sends Open act Open
+  ends_its_part : {act : Act} → Carries act true → Sends Open act HalfClosedLocal
+  goes_on_alone : {act : Act} → Carries act false → Sends HalfClosedRemote act HalfClosedRemote
+  ends_last : {act : Act} → Carries act true → Sends HalfClosedRemote act Closed
+  resets : {phase : Phase} → (phase ≡ Idle → ⊥) → (phase ≡ Closed → ⊥) → Sends phase Abort Closed
+  credits : {phase : Phase} → (phase ≡ Idle → ⊥) → (phase ≡ Closed → ⊥) → Sends phase Credit phase
+  ranks : {phase : Phase} → Sends phase Rank phase</code></pre><p>What a frame from this side does.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Phases.antt#L58">source</a></div>
+<div class="item" id="d-Phases-FollowsReceived"><pre><code>abbrev pub FollowsReceived : Type 0
+FollowsReceived = (old new : Phase) (act : Act) (stream : ℕ) →
+    (after_receiving old act stream ≡ Ok new → Receives old act new)
+    × (Receives old act new → after_receiving old act stream ≡ Ok new)</code></pre><p>The functions take exactly the RFC&#39;s edges, so everything else is an error.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Phases.antt#L70">source</a></div>
+<div class="item" id="d-Phases-FollowsSent"><pre><code>abbrev pub FollowsSent : Type 0
+FollowsSent = (old new : Phase) (act : Act) →
+    (after_sending old act ≡ Some new → Sends old act new) × (Sends old act new → after_sending old act ≡ Some new)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Phases.antt#L75">source</a></div>
+<h2>Rattle.h2_core.specs.StaticTable</h2>
+<div class="item" id="d-StaticTable-static_table"><pre><code>unfoldable pub static_table : List (List ℕ × List ℕ)
+static_table = [
+    -- :authority
+    ([ 58, 97, 117, 116, 104, 111, 114, 105, 116, 121 ], []),
+    -- :method: GET
+    ([ 58, 109, 101, 116, 104, 111, 100 ], [ 71, 69, 84 ]),
+    -- :method: POST
+    ([ 58, 109, 101, 116, 104, 111, 100 ], [ 80, 79, 83, 84 ]),
+    -- :path: /
+    ([ 58, 112, 97, 116, 104 ], [ 47 ]),
+    -- :path: /index.html
+    ([ 58, 112, 97, 116, 104 ], [ 47, 105, 110, 100, 101, 120, 46, 104, 116, 109, 108 ]),
+    -- :scheme: http
+    ([ 58, 115, 99, 104, 101, 109, 101 ], [ 104, 116, 116, 112 ]),
+    -- :scheme: https
+    ([ 58, 115, 99, 104, 101, 109, 101 ], [ 104, 116, 116, 112, 115 ]),
+    -- :status: 200
+    ([ 58, 115, 116, 97, 116, 117, 115 ], [ 50, 48, 48 ]),
+    -- :status: 204
+    ([ 58, 115, 116, 97, 116, 117, 115 ], [ 50, 48, 52 ]),
+    -- :status: 206
+    ([ 58, 115, 116, 97, 116, 117, 115 ], [ 50, 48, 54 ]),
+    -- :status: 304
+    ([ 58, 115, 116, 97, 116, 117, 115 ], [ 51, 48, 52 ]),
+    -- :status: 400
+    ([ 58, 115, 116, 97, 116, 117, 115 ], [ 52, 48, 48 ]),
+    -- :status: 404
+    ([ 58, 115, 116, 97, 116, 117, 115 ], [ 52, 48, 52 ]),
+    -- :status: 500
+    ([ 58, 115, 116, 97, 116, 117, 115 ], [ 53, 48, 48 ]),
+    -- accept-charset
+    ([ 97, 99, 99, 101, 112, 116, 45, 99, 104, 97, 114, 115, 101, 116 ], []),
+    -- accept-encoding: gzip, deflate
+    ([ 97, 99, 99, 101, 112, 116, 45, 101, 110, 99, 111, 100, 105, 110, 103 ], [ 103, 122, 105, 112, 44, 32, 100, 101, 102, 108, 97, 116, 101 ]),
+    -- accept-language
+    ([ 97, 99, 99, 101, 112, 116, 45, 108, 97, 110, 103, 117, 97, 103, 101 ], []),
+    -- accept-ranges
+    ([ 97, 99, 99, 101, 112, 116, 45, 114, 97, 110, 103, 101, 115 ], []),
+    -- accept
+    ([ 97, 99, 99, 101, 112, 116 ], []),
+    -- access-control-allow-origin
+    ([ 97, 99, 99, 101, 115, 115, 45, 99, 111, 110, 116, 114, 111, 108, 45, 97, 108, 108, 111, 119, 45, 111, 114, 105, 103, 105, 110 ], []),
+    -- age
+    ([ 97, 103, 101 ], []),
+    -- allow
+    ([ 97, 108, 108, 111, 119 ], []),
+    -- authorization
+    ([ 97, 117, 116, 104, 111, 114, 105, 122, 97, 116, 105, 111, 110 ], []),
+    -- cache-control
+    ([ 99, 97, 99, 104, 101, 45, 99, 111, 110, 116, 114, 111, 108 ], []),
+    -- content-disposition
+    ([ 99, 111, 110, 116, 101, 110, 116, 45, 100, 105, 115, 112, 111, 115, 105, 116, 105, 111, 110 ], []),
+    -- content-encoding
+    ([ 99, 111, 110, 116, 101, 110, 116, 45, 101, 110, 99, 111, 100, 105, 110, 103 ], []),
+    -- content-language
+    ([ 99, 111, 110, 116, 101, 110, 116, 45, 108, 97, 110, 103, 117, 97, 103, 101 ], []),
+    -- content-length
+    ([ 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104 ], []),
+    -- content-location
+    ([ 99, 111, 110, 116, 101, 110, 116, 45, 108, 111, 99, 97, 116, 105, 111, 110 ], []),
+    -- content-range
+    ([ 99, 111, 110, 116, 101, 110, 116, 45, 114, 97, 110, 103, 101 ], []),
+    -- content-type
+    ([ 99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101 ], []),
+    -- cookie
+    ([ 99, 111, 111, 107, 105, 101 ], []),
+    -- date
+    ([ 100, 97, 116, 101 ], []),
+    -- etag
+    ([ 101, 116, 97, 103 ], []),
+    -- expect
+    ([ 101, 120, 112, 101, 99, 116 ], []),
+    -- expires
+    ([ 101, 120, 112, 105, 114, 101, 115 ], []),
+    -- from
+    ([ 102, 114, 111, 109 ], []),
+    -- host
+    ([ 104, 111, 115, 116 ], []),
+    -- if-match
+    ([ 105, 102, 45, 109, 97, 116, 99, 104 ], []),
+    -- if-modified-since
+    ([ 105, 102, 45, 109, 111, 100, 105, 102, 105, 101, 100, 45, 115, 105, 110, 99, 101 ], []),
+    -- if-none-match
+    ([ 105, 102, 45, 110, 111, 110, 101, 45, 109, 97, 116, 99, 104 ], []),
+    -- if-range
+    ([ 105, 102, 45, 114, 97, 110, 103, 101 ], []),
+    -- if-unmodified-since
+    ([ 105, 102, 45, 117, 110, 109, 111, 100, 105, 102, 105, 101, 100, 45, 115, 105, 110, 99, 101 ], []),
+    -- last-modified
+    ([ 108, 97, 115, 116, 45, 109, 111, 100, 105, 102, 105, 101, 100 ], []),
+    -- link
+    ([ 108, 105, 110, 107 ], []),
+    -- location
+    ([ 108, 111, 99, 97, 116, 105, 111, 110 ], []),
+    -- max-forwards
+    ([ 109, 97, 120, 45, 102, 111, 114, 119, 97, 114, 100, 115 ], []),
+    -- proxy-authenticate
+    ([ 112, 114, 111, 120, 121, 45, 97, 117, 116, 104, 101, 110, 116, 105, 99, 97, 116, 101 ], []),
+    -- proxy-authorization
+    ([ 112, 114, 111, 120, 121, 45, 97, 117, 116, 104, 111, 114, 105, 122, 97, 116, 105, 111, 110 ], []),
+    -- range
+    ([ 114, 97, 110, 103, 101 ], []),
+    -- referer
+    ([ 114, 101, 102, 101, 114, 101, 114 ], []),
+    -- refresh
+    ([ 114, 101, 102, 114, 101, 115, 104 ], []),
+    -- retry-after
+    ([ 114, 101, 116, 114, 121, 45, 97, 102, 116, 101, 114 ], []),
+    -- server
+    ([ 115, 101, 114, 118, 101, 114 ], []),
+    -- set-cookie
+    ([ 115, 101, 116, 45, 99, 111, 111, 107, 105, 101 ], []),
+    -- strict-transport-security
+    ([ 115, 116, 114, 105, 99, 116, 45, 116, 114, 97, 110, 115, 112, 111, 114, 116, 45, 115, 101, 99, 117, 114, 105, 116, 121 ], []),
+    -- transfer-encoding
+    ([ 116, 114, 97, 110, 115, 102, 101, 114, 45, 101, 110, 99, 111, 100, 105, 110, 103 ], []),
+    -- user-agent
+    ([ 117, 115, 101, 114, 45, 97, 103, 101, 110, 116 ], []),
+    -- vary
+    ([ 118, 97, 114, 121 ], []),
+    -- via
+    ([ 118, 105, 97 ], []),
+    -- www-authenticate
+    ([ 119, 119, 119, 45, 97, 117, 116, 104, 101, 110, 116, 105, 99, 97, 116, 101 ], [])
+  ]</code></pre><p>Appendix A: the names and values of the static table, as bytes. The first has the index 1.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/StaticTable.antt#L6">source</a></div>
+<h2>Rattle.h2_core.specs.Streams</h2>
+<div class="item" id="d-Streams-at"><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L10">source</a></div>
+<div class="item" id="d-Streams-Between"><pre><code>unfoldable pub Between : (above : ℕ) → List Stream → (last : ℕ) → Type 0
+Between above [] last = above ≤ last
+Between above (one ∷ later) last = (above &lt; one.id) × Between one.id later last</code></pre><p>The numbers go up, from above one number to at most another.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L15">source</a></div>
+<div class="item" id="d-Streams-IsLive"><pre><code>abbrev pub IsLive : Stream → Type 0
+IsLive one = (one.phase ≡ Idle → ⊥) × (one.phase ≡ Closed → ⊥)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L19">source</a></div>
+<div class="item" id="d-Streams-AllLive"><pre><code>unfoldable pub AllLive : List Stream → Type 0
+AllLive [] = ⊤
+AllLive (one ∷ later) = IsLive one × AllLive later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L22">source</a></div>
+<div class="item" id="d-Streams-AllFit"><pre><code>unfoldable pub AllFit : (start : ℕ) → List Stream → Type 0
+AllFit start [] = ⊤
+AllFit start (one ∷ later) = (room start one.window ≤ 2147483647) × AllFit start later</code></pre><p>No stream&#39;s window is above the most that it may be, if windows start with this size.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L27">source</a></div>
+<div class="item" id="d-Streams-kept"><pre><code>abbrev pub kept : Stream → Option Stream
+kept one = elim one.phase [ | Closed ↦ None | Idle ↦ Some one | Open ↦ Some one | HalfClosedLocal ↦ Some one
+  | HalfClosedRemote ↦ Some one ]</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L31">source</a></div>
+<div class="item" id="d-Streams-phase_or"><pre><code>abbrev pub phase_or : Option Stream → (last id : ℕ) → Phase
+phase_or (Some one) last id = one.phase
+phase_or None last id = cond (leb id last) Closed Idle</code></pre><p>5.1.1: a stream that isn&#39;t open is idle if it has a higher number than any that the client has begun, and otherwise it&#39;s closed.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L39">source</a></div>
+<div class="item" id="d-Streams-phase_in"><pre><code>abbrev pub phase_in : Streams → (id : ℕ) → Phase
+phase_in streams id = phase_or (at streams.list id) streams.last id</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L43">source</a></div>
+<div class="item" id="d-Streams-is_head"><pre><code>abbrev pub is_head : Part → Bool
+is_head Head = true
+is_head HeadOnly = true
+is_head Body = false</code></pre><p>Whether a client still waits for the response to its request here.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L47">source</a></div>
+<div class="item" id="d-Streams-waits"><pre><code>abbrev pub waits : Option Stream → Bool
+waits (Some one) = is_head one.part
+waits None = false</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L52">source</a></div>
+<div class="item" id="d-Streams-waits_in"><pre><code>abbrev pub waits_in : Streams → (id : ℕ) → Bool
+waits_in streams id = waits (at streams.list id)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L56">source</a></div>
+<div class="item" id="d-Streams-owes"><pre><code>abbrev pub owes : Option Stream → Bool
+owes (Some one) = one.owes
+owes None = false</code></pre><p>Whether a server still has to send the response to the request here.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L60">source</a></div>
+<div class="item" id="d-Streams-owes_in"><pre><code>abbrev pub owes_in : Streams → (id : ℕ) → Bool
+owes_in streams id = owes (at streams.list id)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L64">source</a></div>
+<div class="item" id="d-Streams-missing_of"><pre><code>abbrev pub missing_of : Option Stream → Option ℕ
+missing_of (Some one) = one.missing
+missing_of None = None</code></pre><p>What is still to come of the body, if the message has said how long it is.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L70">source</a></div>
+<div class="item" id="d-Streams-missing_in"><pre><code>abbrev pub missing_in : Streams → (id : ℕ) → Option ℕ
+missing_in streams id = missing_of (at streams.list id)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L74">source</a></div>
+<div class="item" id="d-Streams-Counted"><pre><code>abbrev pub Counted : (count : ℕ) → (ends : Bool) → (before after : Option ℕ) → Type 0
+Counted count ends None after = after ≡ None
+Counted count ends (Some left) after = (count ≤ left) × (after ≡ Some (left - count)) × (ends ≡ true → left ≡ count)</code></pre><p>So many bytes more have come. No more than were missing, and all of them if it <code>ends</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L78">source</a></div>
+<div class="item" id="d-Streams-length_due"><pre><code>abbrev pub length_due : Part → Status → Option ℕ
+length_due HeadOnly status = Some 0
+length_due Head status = cond status.is_empty (Some 0) status.length
+length_due Body status = cond status.is_empty (Some 0) status.length</code></pre><p>The length of a response&#39;s body. The answer to a HEAD request has none, and nor has a 204 or 304 (RFC 9110, 6.4.1).</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L83">source</a></div>
+<div class="item" id="d-Streams-length_due_at"><pre><code>abbrev pub length_due_at : Option Stream → Status → Option ℕ
+length_due_at (Some one) status = length_due one.part status
+length_due_at None status = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L88">source</a></div>
+<div class="item" id="d-Streams-Edge"><pre><code>pub data Edge : Phase → Phase → Type 0 where
+  received : {old new : Phase} (act : Act) → Receives old act new → Edge old new
+  sent : {old new : Phase} (act : Act) → Sends old act new → Edge old new
+  skipped : Edge Idle Closed</code></pre><p>One step along the RFC&#39;s diagram. A stream that the client skipped goes from idle to closed at once.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L93">source</a></div>
+<div class="item" id="d-Streams-Path"><pre><code>pub data Path : Phase → Phase → Type 0 where
+  stay : {phase : Phase} → Path phase phase
+  then_go : {old middle new : Phase} → Path old middle → Edge middle new → Path old new</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L98">source</a></div>
+<div class="item" id="d-Streams-Evolves"><pre><code>abbrev pub Evolves : (old new : Streams) → Type 0
+Evolves old new = (old.last ≤ new.last) × ((id : ℕ) → Path (phase_in old id) (phase_in new id))</code></pre><p>Every stream that there could be has only gone along the RFC&#39;s diagram, and the client&#39;s highest never goes down.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L103">source</a></div>
+<div class="item" id="d-Streams-OnlyAt"><pre><code>abbrev pub OnlyAt : (id : ℕ) → (old new : Streams) → Type 0
+OnlyAt id old new = (other : ℕ) → (other ≡ id → ⊥) → at new.list other ≡ at old.list other</code></pre><p>Nothing about any other stream has changed.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L107">source</a></div>
+<div class="item" id="d-Streams-TookFrame"><pre><code>abbrev pub TookFrame : Act → Result ⊤ Fault → (old new : Stream) → Type 0
+TookFrame act result old new =
+    (new.id ≡ old.id) × (new.window ≡ old.window)
+    × elim (after_receiving old.phase act old.id) [
+        | Err fault ↦ result ≡ Err fault
+        | Ok phase ↦ result ≡ Ok tt → new.phase ≡ phase
+      ]</code></pre><p>A stream after a frame from the client: the error is the RFC&#39;s if the state doesn&#39;t allow the frame.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Streams.antt#L111">source</a></div>
+<h2>Rattle.h2_core.specs.Strings</h2>
+<div class="item" id="d-Strings-before"><pre><code>abbrev pub before : Option (List ℕ) → List ℕ → Option (List ℕ × List ℕ)
+before (Some text) rest = Some (text, rest)
+before None _ = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Strings.antt#L10">source</a></div>
+<div class="item" id="d-Strings-cut"><pre><code>abbrev pub cut : (first : ℕ) → Option (ℕ × List ℕ) → Option (List ℕ × List ℕ)
+cut first (Some (count, rest)) =
+    cond (leb count (length rest))
+      (before (cond (ltb first 128) (Some (take count rest)) (decoded (take count rest))) (drop count rest))
+      None
+cut _ None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Strings.antt#L14">source</a></div>
+<div class="item" id="d-Strings-string"><pre><code>abbrev pub string : List ℕ → Option (List ℕ × List ℕ)
+string bytes = cut (get_or bytes 0 0) (number 127 bytes)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Strings.antt#L21">source</a></div>
+<div class="item" id="d-Strings-string_of"><pre><code>abbrev pub string_of : (text : List ℕ) → List ℕ
+string_of text = number_of 0 127 (length text) ++ text</code></pre><p>A string with no Huffman code.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Strings.antt#L25">source</a></div>
+<h2>Rattle.h2_core.specs.Tables</h2>
+<div class="item" id="d-Tables-size_of"><pre><code>abbrev pub size_of : Field → ℕ
+size_of field = length field.name + length field.value + 32</code></pre><p>4.1</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Tables.antt#L11">source</a></div>
+<div class="item" id="d-Tables-all_sizes"><pre><code>unfoldable pub all_sizes : List Field → ℕ
+all_sizes [] = 0
+all_sizes (field ∷ later) = size_of field + all_sizes later</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Tables.antt#L14">source</a></div>
+<div class="item" id="d-Tables-evicted"><pre><code>unfoldable pub evicted : (room : ℕ) → List Field → List Field
+evicted room [] = []
+evicted room (field ∷ later) = cond (leb (all_sizes (field ∷ later)) room) (field ∷ later) (evicted room later)</code></pre><p>4.3: what is left when the oldest fields are evicted until the size is at most <code>room</code>. The oldest field is first.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Tables.antt#L19">source</a></div>
+<div class="item" id="d-Tables-added"><pre><code>abbrev pub added : (limit : ℕ) → Field → List Field → List Field
+added limit field fields =
+    cond (leb (size_of field) limit) (evicted (limit - size_of field) fields ++ [ field ]) []</code></pre><p>4.4</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Tables.antt#L24">source</a></div>
+<div class="item" id="d-Tables-entry"><pre><code>abbrev pub entry : Option (List ℕ × List ℕ) → Option Field
+entry (Some (name, value)) = Some (record { name = name; value = value })
+entry None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Tables.antt#L28">source</a></div>
+<div class="item" id="d-Tables-found"><pre><code>abbrev pub found : (fields : List Field) (index : ℕ) → Option Field
+found fields index =
+    cond (eqb index 0) None
+      (cond (leb index 61) (entry (get_elem? static_table (index - 1)))
+        (cond (leb (index - 61) (length fields)) (get_elem? fields (length fields - (index - 61))) None))</code></pre><p>2.3.3: the static table has the indexes 1 to 61, and after them come the dynamic fields, the newest first.</p>
+<a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/specs/Tables.antt#L33">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

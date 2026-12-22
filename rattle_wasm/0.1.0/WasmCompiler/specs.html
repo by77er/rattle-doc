@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>Definitions of WasmCompiler</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>WasmCompiler</b></a>
+<span class="small">rattle_wasm 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Definitions of <code>WasmCompiler</code></h1>
+<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>
+<h2>WasmCompiler.Blocks</h2>
+<div class="item" id="d-Blocks-Holds"><pre><code>pub record Holds (blocks : Memory) (memory : WM.Memory) : Type 0 where
+  pub few : memory.pages ≤ 65536
+  pub inside : (id : ℕ) (block : Block) (at : ℕ)
+      → get_elem? blocks id ≡ some block
+      → has_address block at ≡ true
+      → at &lt; memory.pages * page_size
+  pub same : (id : ℕ) (block : Block) (at n : ℕ) (provenance : Provenance)
+      → get_elem? blocks id ≡ some block
+      → has_address block at ≡ true
+      → block.contents at ≡ byte n provenance
+      → (memory.bytes at ≡ n) × n &lt; 256
+  pub apart : (id other : ℕ) (block another : Block) (at : ℕ)
+      → get_elem? blocks id ≡ some block
+      → get_elem? blocks other ≡ some another
+      → has_address block at ≡ true
+      → has_address another at ≡ true
+      → id ≡ other</code></pre><p>Every byte of a live block is at its own address in the linear memory.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Blocks.antt#L28">source</a></div>
+<div class="item" id="d-Blocks-set_same"><pre><code>pub set_same : {A : Type 0} (l : List A) (x : ℕ) (a : A) → x &lt; length l → get_elem? (set l x a) x ≡ some a
+set_same [] _ _ bad = absurd (omega (bad))
+set_same (_ ∷ _) zero _ _ = refl
+set_same (_ ∷ l) (suc x) a small = set_same l x a omega</code></pre><p>A list&#39;s new element.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Blocks.antt#L47">source</a></div>
+<div class="item" id="d-Blocks-set_other"><pre><code>pub set_other : {A : Type 0} (l : List A) (x y : ℕ) (a : A)
+    → ¬ (y ≡ x)
+    → get_elem? (set l x a) y ≡ get_elem? l y
+set_other [] _ _ _ _ = refl
+set_other (_ ∷ _) zero zero _ other = absurd (other refl)
+set_other (_ ∷ _) zero (suc _) _ _ = refl
+set_other (_ ∷ _) (suc _) zero _ _ = refl
+set_other (_ ∷ l) (suc x) (suc y) a other = set_other l x y a λ same. other (ap suc same)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Blocks.antt#L52">source</a></div>
+<div class="item" id="d-Blocks-in_list"><pre><code>pub in_list : {A : Type 0} (l : List A) (x : ℕ) {a : A} → get_elem? l x ≡ some a → x &lt; length l
+in_list l x is = by_order (ltb x (length l)) refl
+  where
+    by_order : (b : Bool) → ltb x (length l) ≡ b → x &lt; length l
+    by_order true b = (ltb-eq-true_iff x (length l)).0 b
+    by_order false b =
+        absurd (none-ne-some _ (sym (get_elem?-eq-none l ((ltb-eq-false_iff x (length l)).0 b)) ∙ is))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Blocks.antt#L62">source</a></div>
+<div class="item" id="d-Blocks-Accessed"><pre><code>pub record Accessed (blocks : Memory) (pointer : Pointer) (size : ℕ) : Type 0 where
+  pub id : ℕ
+  pub block : Block
+  pub found : get_elem? blocks id ≡ some block
+  pub is : access blocks pointer size ≡ done (id, block)
+  pub has : (i : ℕ) → i &lt; size → has_address block (pointer.address + i) ≡ true</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Blocks.antt#L108">source</a></div>
+<div class="item" id="d-Blocks-loads"><pre><code>pub loads : (blocks : Memory) (memory : WM.Memory) (pointer : Pointer)
+    → Holds blocks memory
+    → (perform_memory wasm (load pointer 8 8) tt blocks ≡ undefined)
+      ⊎ ((bytes : Bytes)
+        × (perform_memory wasm (load pointer 8 8) tt blocks ≡ done (bytes, blocks))
+        × (pointer.address + 8 ≤ memory.pages * page_size)
+        × ((n : ℕ)
+          → read_digits 8 bytes ≡ some n
+          → (read_number memory.bytes pointer.address 8 ≡ n) × n &lt; 2 ^ 64))
+loads blocks memory pointer holds =
+    by_align (eqb (pointer.address % 8) 0) refl (accessed blocks pointer 8)
+  where
+    by_align : (b : Bool)
+        → eqb (pointer.address % 8) 0 ≡ b
+        → (access blocks pointer 8 ≡ undefined) ⊎ Accessed blocks pointer 8
+        → (perform_memory wasm (load pointer 8 8) tt blocks ≡ undefined)
+          ⊎ ((bytes : Bytes)
+            × (perform_memory wasm (load pointer 8 8) tt blocks ≡ done (bytes, blocks))
+            × (pointer.address + 8 ≤ memory.pages * page_size)
+            × ((n : ℕ)
+              → read_digits 8 bytes ≡ some n
+              → (read_number memory.bytes pointer.address 8 ≡ n) × n &lt; 2 ^ 64))
+    by_align false is _ = inl (ap (λ b. loading blocks pointer b (access blocks pointer 8)) is)
+    by_align true is (inl bad) = inl (λ i. loading blocks pointer (is i) (bad i))
+    by_align true is (inr it) =
+        let bytes = overwrite (range 0 8) (from_offset pointer.address it.block.contents) λ _. uninit in
+        inr (
+          bytes, (λ i. loading blocks pointer (is i) (it.is i)), fits_inside pointer holds it,
+          λ n reads. digits_agree 8 bytes memory.bytes pointer.address n
+            (λ i k provenance small same.
+              let within : in_range (range 0 8) i ≡ true =
+                λ j. (leb-eq-true_iff 0 i).1 omega j &amp;&amp; (ltb-eq-true_iff i 8).1 small j in
+              holds.same it.id it.block (pointer.address + i) k provenance it.found (it.has i small)
+                (ap it.block.contents (ap (λ k. pointer.address + k) (nothing_less i))
+                ∙ sym (ap (λ b. elim b [
+                    | true ↦ it.block.contents (pointer.address + (i - 0))
+                    | false ↦ uninit
+                  ]) within)
+                ∙ same))
+            reads)</code></pre><p>A load of a <code>u64</code> that MIR allows.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Blocks.antt#L248">source</a></div>
+<div class="item" id="d-Blocks-stored"><pre><code>abbrev pub stored : WM.Memory → (address n : ℕ) → WM.Memory
+stored memory address n = record memory { bytes = write_number memory.bytes address 8 n }</code></pre><p>The linear memory after WebAssembly&#39;s own store.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Blocks.antt#L312">source</a></div>
+<div class="item" id="d-Blocks-stores"><pre><code>pub stores : (blocks : Memory) (memory : WM.Memory) (pointer : Pointer) (n : ℕ)
+    → n &lt; 2 ^ 64
+    → Holds blocks memory
+    → let o = store pointer 8 8 (number_bytes little_endian 8 (n % 2 ^ 64) no_provenance) in
+      (perform_memory wasm o tt blocks ≡ undefined)
+      ⊎ ((after : Memory)
+        × (perform_memory wasm o tt blocks ≡ done (tt, after))
+        × (pointer.address + 8 ≤ memory.pages * page_size)
+        × Holds after (stored memory pointer.address n))
+stores blocks memory pointer n small holds =
+    by_align (eqb (pointer.address % 8) 0) refl (accessed blocks pointer 8)
+  where
+    by_align : (b : Bool)
+        → eqb (pointer.address % 8) 0 ≡ b
+        → (access blocks pointer 8 ≡ undefined) ⊎ Accessed blocks pointer 8
+        → (perform_memory wasm (store pointer 8 8 (number_bytes little_endian 8 (n % 2 ^ 64) no_provenance)) tt blocks
+            ≡ undefined)
+          ⊎ ((after : Memory)
+            × (perform_memory wasm (store pointer 8 8 (number_bytes little_endian 8 (n % 2 ^ 64) no_provenance)) tt blocks
+              ≡ done (tt, after))
+            × (pointer.address + 8 ≤ memory.pages * page_size)
+            × Holds after (stored memory pointer.address n))
+    by_align false is _ =
+        inl (ap (λ b. storing blocks pointer (stored_bytes n) b (access blocks pointer 8)) is)
+    by_align true is (inl bad) = inl (λ i. storing blocks pointer (stored_bytes n) (is i) (bad i))
+    by_align true is (inr it) = by_writable it.block.writable refl
+      where
+        here : perform_memory wasm (store pointer 8 8 (stored_bytes n)) tt blocks
+            ≡ storing blocks pointer (stored_bytes n) true (done (it.id, it.block))
+        here i = storing blocks pointer (stored_bytes n) (is i) (it.is i)
+
+        by_writable : (b : Bool)
+            → it.block.writable ≡ b
+            → (perform_memory wasm (store pointer 8 8 (stored_bytes n)) tt blocks ≡ undefined)
+              ⊎ ((after : Memory)
+                × (perform_memory wasm (store pointer 8 8 (stored_bytes n)) tt blocks ≡ done (tt, after))
+                × (pointer.address + 8 ≤ memory.pages * page_size)
+                × Holds after (stored memory pointer.address n))
+        by_writable false w = inl (here ∙ ap (λ b. to_writable blocks pointer n it.id it.block b) w)
+        by_writable true w =
+            inr (
+              set blocks it.id (written pointer (stored_bytes n) it.block),
+              here ∙ ap (λ b. to_writable blocks pointer n it.id it.block b) w,
+              fits_inside pointer holds it, still_holds blocks memory pointer n small holds it)</code></pre><p>A store of a <code>u64</code> that MIR allows.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Blocks.antt#L417">source</a></div>
+<h2>WasmCompiler.Compile</h2>
+<div class="item" id="d-Compile-wasm"><pre><code>abbrev pub wasm : Target
+wasm = record x86_64 {
+  page_size = 65536;
+  has_system_calls = false;
+  has_mapping = false;
+  has_threads = false;
+  has_thread_locals = false;</code></pre><p>What WebAssembly offers a program that is alone in its module.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Compile.antt#L24">source</a></div>
+<div class="item" id="d-Compile-operand_code"><pre><code>abbrev pub operand_code : Operand → Option Instr
+operand_code (copy local) = some (local_get local)
+operand_code (constant (int u64) bits) = only_if (ltb bits (2 ^ 64)) (const (i64_of bits))
+operand_code (constant Mir.bool bits) = only_if (ltb bits 2) (const (i64_of bits))
+operand_code _ = none</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Compile.antt#L33">source</a></div>
+<div class="item" id="d-Compile-operator_code"><pre><code>abbrev pub operator_code : Mir.BinaryOp → Option Code
+operator_code (Mir.add wrapping) = some (binary i64 add ⨾ done)
+operator_code (Mir.sub wrapping) = some (binary i64 sub ⨾ done)
+operator_code (Mir.mul wrapping) = some (binary i64 mul ⨾ done)
+operator_code Mir.eq = some (compare i64 eq ⨾ change (extend_i32 unsigned) ⨾ done)
+operator_code Mir.lt =
+    some (compare i64 (lt unsigned) ⨾ change (extend_i32 unsigned) ⨾ done)
+operator_code _ = none</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Compile.antt#L39">source</a></div>
+<div class="item" id="d-Compile-rvalue_code"><pre><code>abbrev pub rvalue_code : Rvalue → Option Code
+rvalue_code (Rvalue.operand source) = bind (operand_code source) λ i. some (i ⨾ done)
+rvalue_code (Rvalue.binary op (int u64) left right) = bind (operand_code left) λ a.
+    bind (operand_code right) λ b. bind (operator_code op) λ code. some (a ⨾ b ⨾ code)
+rvalue_code (Rvalue.load (deref pointer (int u64))) = bind (operand_code pointer) λ p.
+    some (p ⨾ change wrap_i64 ⨾ W.load i64 bits64 unsigned 0 ⨾ done)
+rvalue_code _ = none</code></pre><p>Leaves the value on the stack.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Compile.antt#L49">source</a></div>
+<div class="item" id="d-Compile-under"><pre><code>abbrev pub under : (labels : ℕ → ℕ) → ℕ → ℕ
+under labels zero = 0
+under labels (suc depth) = suc (labels depth)</code></pre><p><code>labels</code> says which WebAssembly label each of MIR&#39;s exits is.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Compile.antt#L58">source</a></div>
+<h2>WasmCompiler.Correct</h2>
+<div class="item" id="d-Correct-context"><pre><code>abbrev pub context : Context
+context = record { declarations = record base { target = wasm }; environment = environment }</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L85">source</a></div>
+<div class="item" id="d-Correct-Fits"><pre><code>abbrev pub Fits : Memory → Locals → State → Type 0
+Fits = Agrees (length types)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L88">source</a></div>
+<div class="item" id="d-Correct-After"><pre><code>pub data After (labels : ℕ → ℕ) (before : Memory) (t : Tree (Op ⊕ Call) Flow) (vs : Stack)
+    (rest : Code) (o : Outcome) : Type 0 where
+  spent : Spent o → After labels before t vs rest o
+  may_fault : {after : Memory} → Reaches wasm before t after faulted → After labels before t vs rest o
+  stops : {after : Memory} {kind : AbortKind}
+      → Reaches wasm before t after (aborted kind)
+      → Trapped o
+      → After labels before t vs rest o
+  goes_on : {after : Memory} {locals : Locals} {s : State} {fuel : ℕ}
+      → Reaches wasm before t after (returned (normally locals))
+      → Fits after locals s
+      → o ≡ run h m fuel s vs rest
+      → After labels before t vs rest o
+  leaves : {after : Memory} {depth : ℕ} {locals : Locals} {s : State} {inner : Stack}
+      → Reaches wasm before t after (returned (exiting depth locals))
+      → Fits after locals s
+      → o ≡ branching (labels depth) s inner
+      → After labels before t vs rest o
+  hands_back : {after : Memory} {v : Value} {n : ℕ} {s : State} {inner : Stack}
+      → Reaches wasm before t after (returned (Flow.returning v))
+      → Shows v n
+      → Holds after s.store.memory
+      → o ≡ Outcome.returning s (i64_of n ∷ inner)
+      → After labels before t vs rest o</code></pre><p>How the outcome of compiled code follows its MIR&#39;s tree <code>t</code>. <code>rest</code> is the code after it.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L92">source</a></div>
+<div class="item" id="d-Correct-body_follows"><pre><code>pub body_follows : (labels : ℕ → ℕ) (body : Body) (code : Code)
+    → body_code labels body ≡ some code
+    → (fuel : ℕ) (memory : Memory) (locals : Locals) (s : State)
+    → Fits memory locals s
+    → After labels memory (run_body context types body locals) [] done (run h m fuel s [] code)
+body_follows labels body code is fuel memory locals s fits =
+    only_then code (run_body context types body locals) labels memory fuel s
+      (subst (λ o. IfSome o (Follows labels (run_body context types body))) is (body_ok labels body)
+        done fuel memory locals s [] fits)</code></pre><p>The theorem. However much fuel the interpreter gets, a compiled body&#39;s outcome is one that its MIR can reach from the same start with Rattle&#39;s own memory, or the fuel ends, or the MIR can fault. So it is never <code>stuck</code>, and it traps only where the MIR aborts.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L1131">source</a></div>
+<div class="item" id="d-Correct-Shows"><pre><code>pub data Shows : Value → ℕ → Type 0 where
+  number : (n : ℕ) → n &lt; 2 ^ 64 → Shows (int u64 (pos n)) n
+  truth : (b : Bool) → Shows (bool b) (cond b 1 0)
+  address : (p : Pointer) → p.address &lt; 2 ^ 64 → Shows (ptr p) p.address</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L49">source</a></div>
+<div class="item" id="d-Correct-Agrees"><pre><code>pub record Agrees (count : ℕ) (blocks : Memory) (locals : Locals) (s : State) : Type 0 where
+  pub shown : (x : Local) (v : Value)
+      → locals x ≡ some v
+      → (n : ℕ) × Shows v n × (get_elem? s.locals x ≡ some (i64_of n))
+  pub room : length s.locals ≡ count
+  pub holds : Holds blocks s.store.memory</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L54">source</a></div>
+<div class="item" id="d-Correct-IfSome"><pre><code>abbrev pub IfSome : {A : Type 0} → Option A → (A → Type 0) → Type 0
+IfSome (some a) P = P a
+IfSome none _ = Unit</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L63">source</a></div>
+<div class="item" id="d-Correct-both"><pre><code>pub both : {A B : Type 0} {Q : A → Type 0} {P : B → Type 0} (o : Option A) {f : A → Option B}
+    → IfSome o Q
+    → ((a : A) → Q a → IfSome (f a) P)
+    → IfSome (bind o f) P
+both (some a) q next = next a q
+both none _ _ = tt</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L67">source</a></div>
+<div class="item" id="d-Correct-then-then"><pre><code>pub then-then : (a b c : Code) → ((a then b) then c) ≡ (a then (b then c))
+then-then done _ _ = refl
+then-then (i ⨾ a) b c = ap (λ rest. i ⨾ rest) (then-then a b c)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L76">source</a></div>
+<div class="item" id="d-Correct-then-done"><pre><code>pub then-done : (a : Code) → (a then done) ≡ a
+then-done done = refl
+then-done (i ⨾ a) = ap (λ rest. i ⨾ rest) (then-done a)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Correct.antt#L80">source</a></div>
+<h2>WasmCompiler.Example</h2>
+<div class="item" id="d-Example-results"><pre><code>pub results : List (List ℕ)
+results = [
+  module_bytes m,
+  observed m 0 [ i64_of 64, i64_of 0 ] [ 64 ],
+  observed m 0 [ i64_of 64, i64_of 1 ] [ 64 ],
+  observed m 0 [ i64_of 128, i64_of 10 ] [ 128 ],
+  observed m 0 [ i64_of 65528, i64_of 100 ] [ 65528 ]</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Example.antt#L54">source</a></div>
+<h2>WasmCompiler.Reaches</h2>
+<div class="item" id="d-Reaches-reaches-bind"><pre><code>pub reaches-bind : {m middle m&#39; : Memory} {t : Tree (Op ⊕ Call) A} {a : A} {end : End B}
+    → Reaches target m t middle (returned a)
+    → Reaches target middle (f a) m&#39; end
+    → Reaches target m (t &gt;&gt;= f) m&#39; end
+reaches-bind {m = m} {m&#39; = m&#39;} {end = end} (ends is) next =
+    subst (λ u. Reaches target m u m&#39; end) (sym (root_injective (begins is))) next
+reaches-bind (chooses {next = after} is choice rest) next =
+    chooses {next = λ c. after c &gt;&gt;= f} (begins is) choice (reaches-bind rest next)
+reaches-bind (remembers {o = o} {next = after} {choice = choice} is does rest) next =
+    remembers {o = o} {next = λ c. after c &gt;&gt;= f} {choice = choice} (begins is) does
+      (reaches-bind rest next)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Reaches.antt#L59">source</a></div>
+<div class="item" id="d-Reaches-faults-bind"><pre><code>pub faults-bind : {m m&#39; : Memory} {t : Tree (Op ⊕ Call) A}
+    → Reaches target m t m&#39; faulted
+    → Reaches target m (t &gt;&gt;= f) m&#39; faulted
+faults-bind (faults is) = faults (begins is)
+faults-bind (chooses {next = after} is choice rest) =
+    chooses {next = λ c. after c &gt;&gt;= f} (begins is) choice (faults-bind rest)
+faults-bind (remembers {o = o} {next = after} {choice = choice} is does rest) =
+    remembers {o = o} {next = λ c. after c &gt;&gt;= f} {choice = choice} (begins is) does
+      (faults-bind rest)
+faults-bind (misuses {o = o} {next = after} {choice = choice} is does) =
+    misuses {o = o} {next = λ c. after c &gt;&gt;= f} {choice = choice} (begins is) does</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Reaches.antt#L71">source</a></div>
+<div class="item" id="d-Reaches-aborts-bind"><pre><code>pub aborts-bind : {m m&#39; : Memory} {t : Tree (Op ⊕ Call) A} {kind : AbortKind}
+    → Reaches target m t m&#39; (aborted kind)
+    → Reaches target m (t &gt;&gt;= f) m&#39; (aborted kind)
+aborts-bind (aborts {next = after} is) = aborts {next = λ c. after c &gt;&gt;= f} (begins is)
+aborts-bind (chooses {next = after} is choice rest) =
+    chooses {next = λ c. after c &gt;&gt;= f} (begins is) choice (aborts-bind rest)
+aborts-bind (remembers {o = o} {next = after} {choice = choice} is does rest) =
+    remembers {o = o} {next = λ c. after c &gt;&gt;= f} {choice = choice} (begins is) does
+      (aborts-bind rest)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Reaches.antt#L83">source</a></div>
+<div class="item" id="d-Reaches-End"><pre><code>pub data End (A : Type 0) : Type 0 where
+  returned : A → End A
+  faulted : End A  -- undefined behavior, so what compiled code does is not our concern
+  aborted : AbortKind → End A</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Reaches.antt#L19">source</a></div>
+<div class="item" id="d-Reaches-Reaches"><pre><code>pub data Reaches (target : Target) {A : Type 0} : Memory → Tree (Op ⊕ Call) A → Memory → End A → Type 0 where
+  ends : {m : Memory} {t : Tree (Op ⊕ Call) A} {a : A}
+      → root t ≡ ret a
+      → Reaches target m t m (returned a)
+  faults : {m : Memory} {t : Tree (Op ⊕ Call) A} → root t ≡ fault → Reaches target m t m faulted
+  aborts : {m : Memory} {t : Tree (Op ⊕ Call) A} {kind : AbortKind} {next : ⊥ → Tree (Op ⊕ Call) A}
+      → root t ≡ op (inl (abort kind)) next
+      → Reaches target m t m (aborted kind)
+  chooses : {m m&#39; : Memory} {t : Tree (Op ⊕ Call) A} {end : End A} {arity : Arity}
+      {next : Choice arity → Tree (Op ⊕ Call) A}
+      → root t ≡ choose arity next
+      → (choice : Choice arity)
+      → Reaches target m (next choice) m&#39; end
+      → Reaches target m t m&#39; end
+  remembers : {m middle m&#39; : Memory} {t : Tree (Op ⊕ Call) A} {end : End A} {o : MemoryOp}
+      {next : MemoryAnswer o → Tree (Op ⊕ Call) A} {choice : MemoryChoice o} {answer : MemoryAnswer o}
+      → root t ≡ op (inl (on_memory o)) next
+      → perform_memory target o choice m ≡ done (answer, middle)
+      → Reaches target middle (next answer) m&#39; end
+      → Reaches target m t m&#39; end
+  misuses : {m : Memory} {t : Tree (Op ⊕ Call) A} {o : MemoryOp}
+      {next : MemoryAnswer o → Tree (Op ⊕ Call) A} {choice : MemoryChoice o}
+      → root t ≡ op (inl (on_memory o)) next
+      → perform_memory target o choice m ≡ undefined
+      → Reaches target m t m faulted</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Reaches.antt#L24">source</a></div>
+<h2>WasmCompiler.Straight</h2>
+<div class="item" id="d-Straight-straight"><pre><code>pub straight : (code : Code) → Runs code
+unfolding run perform
+straight done fuel s vs is =
+    inr (fuel, omega, ap (λ end. elim end [ some (a, b) ↦ run h m fuel a b rest | none ↦ Interpreter.stuck ]) is)
+straight (_ ⨾ _) zero _ _ _ = inl (_, refl)
+straight (_ ⨾ _) (suc zero) _ _ _ = inl (_, refl)
+straight (i ⨾ code) (suc (suc fuel)) s vs is =
+    let is_so = is_true (is_straight i) (compute i s vs) (execute code) is in
+    subst (λ o. Goes h m (suc (suc fuel)) o s&#39; vs&#39; rest)
+      (sym (
+        begins h m (suc fuel) s vs i (code then rest)
+        ∙ ap (go_on h m (suc fuel) (code then rest)) (performs h m fuel s vs i is_so)))
+      (goes_within (omega only)
+        (one_more (suc fuel) i code (straight code) (is_straight i) (compute i s vs) is is_so))</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Straight.antt#L138">source</a></div>
+<div class="item" id="d-Straight-is_straight"><pre><code>abbrev pub is_straight : Instr → Bool
+is_straight (W.const _) = true
+is_straight (W.binary _ _) = true
+is_straight (W.compare _ _) = true
+is_straight (W.change _) = true
+is_straight (W.local_get _) = true
+is_straight (W.local_set _) = true
+is_straight (W.load _ _ _ _) = true
+is_straight (W.store _ _ _) = true
+is_straight (W.unary _ _) = true
+is_straight (W.eqz _) = true
+is_straight W.nop = true
+is_straight W.drop = true
+is_straight W.select = true
+is_straight (W.local_tee _) = true
+is_straight W.memory_copy = true
+is_straight W.memory_fill = true
+is_straight _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Straight.antt#L14">source</a></div>
+<div class="item" id="d-Straight-goes"><pre><code>abbrev pub goes : Bool → Outcome → (State → Stack → Option (State × Stack)) → Option (State × Stack)
+goes true (finished s vs) next = next s vs
+goes _ _ _ = none</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Straight.antt#L33">source</a></div>
+<div class="item" id="d-Straight-execute"><pre><code>abbrev pub execute : Code → State → Stack → Option (State × Stack)
+execute done s vs = some (s, vs)
+execute (i ⨾ code) s vs = goes (is_straight i) (compute i s vs) (execute code)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Straight.antt#L37">source</a></div>
+<div class="item" id="d-Straight-Goes"><pre><code>abbrev pub Goes : Host → Module → (fuel : ℕ) → Outcome → State → Stack → Code → Type 0
+Goes h m fuel outcome s vs rest =
+    Spent (outcome) ⊎ ((more : ℕ) × (more ≤ fuel) × (outcome ≡ run h m more s vs rest))</code></pre><p>What is left to run after the code, unless the fuel ends in it. Run with <code>fuel</code>, the code runs out of it, or goes on to <code>rest</code> with no more fuel than it had.</p>
+<a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Straight.antt#L85">source</a></div>
+<div class="item" id="d-Straight-goes_within"><pre><code>pub goes_within : {h : Host} {m : Module} {fuel fuel&#39; : ℕ} {o : Outcome} {s : State} {vs : Stack}
+    {rest : Code}
+    → fuel ≤ fuel&#39; → Goes h m fuel o s vs rest → Goes h m fuel&#39; o s vs rest
+goes_within _ (inl ran_out) = inl ran_out
+goes_within less (inr (more, within, is)) = inr (more, omega only (less, within), is)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Straight.antt#L89">source</a></div>
+<h2>WasmCompiler.Values</h2>
+<div class="item" id="d-Values-only_if-some"><pre><code>pub only_if-some : {A : Type 0} (b : Bool) {a a&#39; : A} → only_if b a ≡ some a&#39; → a ≡ a&#39;
+only_if-some true {a} is = ap (λ o. elim o [ some x ↦ x | none ↦ a ]) is
+only_if-some false is = absurd (none-ne-some _ is)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Values.antt#L13">source</a></div>
+<div class="item" id="d-Values-word_bits"><pre><code>pub word_bits : (n : ℕ) → n &lt; 2 ^ 64 → from_bits u64 n ≡ pos n
+word_bits n small =
+    ap (λ b. cond b (pos n) (RattleIntegers.Integer.difference n (2 ^ 64)))
+      (λ i.
+        (leb-eq-true_iff (0 + 0) (n + 0)).1 omega i
+        &amp;&amp; (leb-eq-true_iff (n + 0) (2 ^ 64 - 1 + 0)).1 omega i)</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Values.antt#L17">source</a></div>
+<div class="item" id="d-Values-sum_bits"><pre><code>pub sum_bits : (a b : ℕ) → from_bits u64 (to_bits u64 (pos a +ℤ pos b)) ≡ pos ((a + b) % 2 ^ 64)
+sum_bits a b = word_bits ((a + b) % 2 ^ 64) omega</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Values.antt#L24">source</a></div>
+<div class="item" id="d-Values-product_bits"><pre><code>pub product_bits : (a b : ℕ) → from_bits u64 (to_bits u64 (pos a *ℤ pos b)) ≡ pos (a * b % 2 ^ 64)
+product_bits a b = word_bits (a * b % 2 ^ 64) omega</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Values.antt#L27">source</a></div>
+<div class="item" id="d-Values-difference_bits"><pre><code>pub difference_bits : (a b : ℕ) → a &lt; 2 ^ 64 → b &lt; 2 ^ 64
+    → from_bits u64 (to_bits u64 (pos a -ℤ pos b)) ≡ pos ((a + (2 ^ 64 - b)) % 2 ^ 64)
+difference_bits a b a_small b_small =
+    ap (from_bits u64) (difference_modulo a b a_small b_small)
+    ∙ word_bits ((a + (2 ^ 64 - b)) % 2 ^ 64) omega</code></pre><a class="src" href="https://github.com/by77er/rattle-wasm/blob/v0.1.0/compiler/src/Values.antt#L42">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

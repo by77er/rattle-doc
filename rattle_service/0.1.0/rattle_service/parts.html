@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>rattle_service::parts — rattle_service</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>rattle_service</b></a>
+<span class="small">rattle_service 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="authorize.html" class="private">authorize</a>
+<a href="body_limit.html" class="private">body_limit</a>
+<a href="concurrency.html" class="private">concurrency</a>
+<a href="error.html" class="private">error</a>
+<a href="gate.html" class="private">gate</a>
+<a href="holding.html" class="private">holding</a>
+<a href="layer.html" class="private">layer</a>
+<a href="limited.html" class="private">limited</a>
+<a href="logging.html" class="private">logging</a>
+<a href="parts.html" class="private" aria-current="page">parts</a>
+<a href="race.html" class="private">race</a>
+<a href="recover.html" class="private">recover</a>
+<a href="request_id.html" class="private">request_id</a>
+<a href="service.html" class="private">service</a>
+<a href="shares.html" class="private">shares</a>
+<a href="slots.html" class="private">slots</a>
+<a href="set_header.html" class="private">set_header</a>
+<a href="then.html" class="private">then</a>
+<a href="timeout.html" class="private">timeout</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>rattle_service::parts</code></h1>
+<p class="small">This module is private. Its public items are reached through the names that other modules give them.</p>
+<p>What a layer asks of a request, a response, or the world.</p>
+<h2>Traits</h2>
+<div class="item" id="Headers"><pre><code>pub trait <a href="parts.html#Headers">Headers</a></code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L12">source</a><p>Named values, such as a message&#39;s headers.</p>
+<div class="member"><div class="item" id="Headers.Name"><pre><code>type Name;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L13">source</a></div>
+</div><div class="member"><div class="item" id="Headers.Value"><pre><code>type Value;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L14">source</a></div>
+</div><div class="member"><div class="item" id="Headers.header"><pre><code>ghost header: { Self → Self-Name → Option Self-Value }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L16">source</a></div>
+</div><div class="member"><div class="item" id="Headers.keeps"><pre><code>ghost keeps: { (old new : Self) → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L19">source</a><p>What a change of headers leaves as it was, such as that the bodies of the old and the new message are equal.</p>
+</div>
+</div><div class="member"><div class="item" id="Headers.header"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn header(&amp;self, name: &amp;Self::Name) -&gt; Option&lt;Self::Value&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L21">source</a><p class="part">You get</p><pre><code>result ≡ header self.now name.now</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Headers.set_header"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn set_header(&amp;mut self, name: &amp;Self::Name, value: &amp;Self::Value)</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L25">source</a><p>Replaces what had that name.</p>
+<p class="part">You get</p><pre><code>set: header self.new name.now ≡ Some value.now
+others: (other : Self-Name) → (other ≡ name.now → ⊥) → header self.new other ≡ header self.old other
+rest: keeps self.old self.new</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Check"><pre><code>pub trait <a href="parts.html#Check">Check</a>&lt;Request&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L34">source</a><p>Decides whether a request may go on.</p>
+<div class="member"><div class="item" id="Check.allows"><pre><code>ghost allows: { Self → Request → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L35">source</a></div>
+</div><div class="member"><div class="item" id="Check.check"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn check(&amp;self, request: &amp;Request) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L37">source</a><p class="part">You get</p><pre><code>yes: result ≡ true → allows self.now request.now
+no: result ≡ false → allows self.now request.now → ⊥</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Clock"><pre><code>pub trait <a href="parts.html#Clock">Clock</a></code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L43">source</a><p>Where time comes from.</p>
+<div class="member"><div class="item" id="Clock.slept"><pre><code>ghost slept: { Self → Duration → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L45">source</a><p>What the end of a sleep shows, such as that the time has passed.</p>
+</div>
+</div><div class="member"><div class="item" id="Clock.sleep"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn sleep(&amp;self, duration: Duration) -&gt; impl Future&lt;Output = ()&gt; + Drop + Send</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L47">source</a><p class="part">You get</p><pre><code>starts: Self-sleep-result-Future.reaches result result <span class="from" title="from std::task">Poll</span>.Pending
+sleeps: (last : _) → (output : _) → Self-sleep-result-Future.reaches result last (<span class="from" title="from std::task">Poll</span>.Ready output)
+→ slept self.now duration</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Ids"><pre><code>pub trait <a href="parts.html#Ids">Ids</a></code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L56">source</a><p>Gives each request a name of its own, by a count or at random.</p>
+<div class="member"><div class="item" id="Ids.Id"><pre><code>type Id;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L57">source</a></div>
+</div><div class="member"><div class="item" id="Ids.gave"><pre><code>ghost gave: { Self → Self-Id → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L59">source</a></div>
+</div><div class="member"><div class="item" id="Ids.next_id"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn next_id(&amp;self) -&gt; Self::Id</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L61">source</a><p class="part">You get</p><pre><code>gave self.now result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Log"><pre><code>pub trait <a href="parts.html#Log">Log</a>&lt;Request&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L66">source</a><p>Hears when a call begins.</p>
+<div class="member"><div class="item" id="Log.Span"><pre><code>type <a href="parts.html#Span">Span</a>: Drop + Send;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L67">source</a></div>
+</div><div class="member"><div class="item" id="Log.began"><pre><code>ghost began: { Self → Request → Self-<a href="parts.html#Span">Span</a> → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L69">source</a></div>
+</div><div class="member"><div class="item" id="Log.begin"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn begin(&amp;self, request: &amp;Request) -&gt; Self::<a href="parts.html#Span">Span</a></code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L71">source</a><p class="part">You get</p><pre><code>began self.now request.now result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Span"><pre><code>pub trait <a href="parts.html#Span">Span</a>&lt;Outcome&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L76">source</a><p>Hears how that call ends. If it is dropped before <code>end</code>, the call was canceled.</p>
+<div class="member"><div class="item" id="Span.ended"><pre><code>ghost ended: { Self → Outcome → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L77">source</a></div>
+</div><div class="member"><div class="item" id="Span.end"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn end(self, outcome: &amp;Outcome)</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L79">source</a><p class="part">You get</p><pre><code>ended self outcome.now</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Recover"><pre><code>pub trait <a href="parts.html#Recover">Recover</a>&lt;Error&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L84">source</a><p>Makes a response of an error.</p>
+<div class="member"><div class="item" id="Recover.Response"><pre><code>type Response;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L85">source</a></div>
+</div><div class="member"><div class="item" id="Recover.gives"><pre><code>ghost gives: { Self → Error → Self-Response → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L87">source</a></div>
+</div><div class="member"><div class="item" id="Recover.recover"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn recover(&amp;self, error: Error) -&gt; Self::Response</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L89">source</a><p class="part">You get</p><pre><code>gives self.now error result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="Body"><pre><code>pub trait <a href="parts.html#Body">Body</a></code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L94">source</a><p>Bytes, or anything else that comes in chunks.</p>
+<div class="member"><div class="item" id="Body.Chunk"><pre><code>type Chunk: Drop;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L95">source</a></div>
+</div><div class="member"><div class="item" id="Body.Error"><pre><code>type Error: Drop;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L96">source</a></div>
+</div><div class="member"><div class="item" id="Body.size"><pre><code>ghost size: { Self-Chunk → ℕ }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L98">source</a></div>
+</div><div class="member"><div class="item" id="Body.declared"><pre><code>ghost declared: { Self → Option ℕ }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L101">source</a><p>The size of the whole, if it is known before the first chunk.</p>
+</div>
+</div><div class="member"><div class="item" id="Body.chunk_size"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn chunk_size(chunk: &amp;Self::Chunk) -&gt; u64</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L103">source</a><p class="part">You get</p><pre><code>result ≡ size chunk.now</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Body.declared_size"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn declared_size(&amp;self) -&gt; Option&lt;u64&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L106">source</a><p class="part">You get</p><pre><code>result ≡ declared self.now</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="Body.poll_chunk"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn poll_chunk(&amp;mut self, context: &amp;mut Context&lt;&#39;_&gt;) -&gt; Poll&lt;Option&lt;Result&lt;Self::Chunk, Self::Error&gt;&gt;&gt;;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L110">source</a><p>The next chunk, or <code>None</code> at the end. It isn&#39;t pinned, so a body that has to stay in one place goes in a <code>Box</code>.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<div class="item" id="HasBody"><pre><code>pub trait <a href="parts.html#HasBody">HasBody</a></code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L114">source</a><p>A message whose body can be put in a <code>Limited</code>.</p>
+<div class="member"><div class="item" id="HasBody.Head"><pre><code>type Head;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L115">source</a></div>
+</div><div class="member"><div class="item" id="HasBody.Body"><pre><code>type <a href="parts.html#Body">Body</a>: <a href="parts.html#Body">Body</a>;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L116">source</a></div>
+</div><div class="member"><div class="item" id="HasBody.Limited"><pre><code>type <a href="limited.html#Limited">Limited</a>;</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L119">source</a><p>The same message around a body with a limit.</p>
+</div>
+</div><div class="member"><div class="item" id="HasBody.head_of"><pre><code>ghost head_of: { Self → Self-Head }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L121">source</a></div>
+</div><div class="member"><div class="item" id="HasBody.body_of"><pre><code>ghost body_of: { Self → Self-<a href="parts.html#Body">Body</a> }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L122">source</a></div>
+</div><div class="member"><div class="item" id="HasBody.joins"><pre><code>ghost joins: { Self-Head → <a href="limited.html#Limited">Limited</a> Self-<a href="parts.html#Body">Body</a> → Self-<a href="limited.html#Limited">Limited</a> → Type 0 }</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L123">source</a></div>
+</div><div class="member"><div class="item" id="HasBody.split"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn split(self) -&gt; (Self::Head, Self::<a href="parts.html#Body">Body</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L125">source</a><p class="part">You get</p><pre><code>(result.0 ≡ head_of self) × (result.1 ≡ body_of self)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div><div class="member"><div class="item" id="HasBody.join"><span class="label">Proved</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>fn join(head: Self::Head, body: <a href="limited.html#Limited">Limited</a>&lt;Self::<a href="parts.html#Body">Body</a>&gt;) -&gt; Self::<a href="limited.html#Limited">Limited</a></code></pre><a class="src" href="https://github.com/by77er/rattle-service/blob/v0.1.0/service/src/parts.rt#L128">source</a><p class="part">You get</p><pre><code>joins head body result</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+</div></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

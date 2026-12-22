@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>grpc_core::answer — rattle_grpc</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>grpc_core</b></a>
+<span class="small">rattle_grpc 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="answer.html" aria-current="page">answer</a>
+<a href="base64.html">base64</a>
+<a href="head.html">head</a>
+<a href="incoming.html">incoming</a>
+<a href="outgoing.html">outgoing</a>
+<a href="status.html">status</a>
+<a href="timeout.html">timeout</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>grpc_core::answer</code></h1>
+<p>What a client gets for its call: whole messages, and then one status.</p>
+<p><span class="label">All 10 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Types</h2>
+<div class="item" id="Told"><pre><code>pub enum <a href="answer.html#Told">Told</a> {
+    /// There is nothing yet.
+    Wait,
+    Got(Vec&lt;u8&gt;),
+    /// The call is over. This is told once, after the messages.
+    Status(<a href="status.html#Code">Code</a>),
+    /// It was told before.
+    Nothing,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L24">source</a><p>What the program is told.</p>
+</div>
+<div class="item" id="Answer"><pre><code>pub struct <a href="answer.html#Answer">Answer</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L63">source</a><p>One call&#39;s answer. The first thing that ends the call decides its status.</p>
+</div>
+<div class="item" id="Answer.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; <a href="answer.html#Answer">Answer</a></code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L69">source</a><p class="part">You get</p><pre><code><a href="#Answer.new~d-Answers-Begins">Begins</a> result</code></pre><details id="Answer.new~d-Answers-Begins"><summary>Definition used: Begins</summary><pre><code>abbrev pub Begins : Answer → Type 0
+Begins it = (it.phase ≡ Waiting) × (waits it ≡ [])</code></pre><p class="small">In <a href="specs.html#d-Answers-Begins">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Answer.head"><span class="label">Proved</span><pre><code>pub fn head(&amp;mut self, http_status: u32, is_grpc: bool, status: Option&lt;<a href="status.html#Code">Code</a>&gt;, ends: bool)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L76">source</a><p>The head of the response came. <code>status</code> is its <code>grpc-status</code>, and <code>ends</code> says that nothing follows.</p>
+<p class="part">You get</p><pre><code><a href="#Answer.head~d-Answers-Heads">Heads</a> http_status is_grpc status ends self.old self.new</code></pre><details id="Answer.head~d-Answers-Heads"><summary>Definition used: Heads</summary><pre><code>abbrev pub Heads : (http : ℕ) → (is_grpc : Bool) → Option Code → (ends : Bool) → (old new : Answer) → Type 0
+Heads http is_grpc status ends old new =
+    (waits new ≡ waits old) × (old.phase ≡ Waiting → new.phase ≡ after_head http is_grpc status ends)
+    × ((old.phase ≡ Waiting → ⊥) → new.phase ≡ old.phase)</code></pre><p class="small">In <a href="specs.html#d-Answers-Heads">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Answer.push"><span class="label">Proved</span><pre><code>pub fn push(&amp;mut self, bytes: &amp;[u8]) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L95">source</a><p>Bytes of the body came. They are refused before the head, and once it is known how the call ends.</p>
+<p class="part">You get</p><pre><code><a href="#Answer.push~d-Answers-Hears">Hears</a> result bytes.now self.old self.new</code></pre><details id="Answer.push~d-Answers-Hears"><summary>Definition used: Hears</summary><pre><code>abbrev pub Hears : Bool → (bytes : List ℕ) → (old new : Answer) → Type 0
+Hears true bytes old new = (old.phase ≡ Running) × (new.phase ≡ Running) × (waits new ≡ waits old ++ bytes)
+Hears false bytes old new = (old.phase ≡ Running → ⊥) × Same old new</code></pre><p class="small">In <a href="specs.html#d-Answers-Hears">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Answer.end"><span class="label">Proved</span><pre><code>pub fn end(&amp;mut self, status: Option&lt;<a href="status.html#Code">Code</a>&gt;)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L106">source</a><p>The response ended, with this <code>grpc-status</code> in its trailers, or with none.</p>
+<p class="part">You get</p><pre><code><a href="#Answer.end~d-Answers-Closes">Closes</a> (<a href="#Answer.end~d-Answers-or_else">or_else</a> status <span class="from" title="from Rattle.grpc_core.types">Unknown</span>) self.old self.new</code></pre><details id="Answer.end~d-Answers-Closes"><summary>Definition used: Closes</summary><pre><code>abbrev pub Closes : Code → (old new : Answer) → Type 0
+Closes code old new = (waits new ≡ waits old) × (new.phase ≡ cond (is_going old.phase) (Closed code) old.phase)</code></pre><p>The first end counts, and later ones don&#39;t.</p>
+<p class="small">In <a href="specs.html#d-Answers-Closes">specs/Answers.antt</a>.</p></details><details id="Answer.end~d-Answers-or_else"><summary>Definition used: or_else</summary><pre><code>abbrev pub or_else : Option Code → Code → Code
+or_else (Some code) _ = code
+or_else None other = other</code></pre><p class="small">In <a href="specs.html#d-Answers-or_else">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Answer.close"><span class="label">Proved</span><pre><code>pub fn close(&amp;mut self, code: <a href="status.html#Code">Code</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L116">source</a><p>The server reset the stream, or the connection broke off. Messages that came whole are still told.</p>
+<p class="part">You get</p><pre><code><a href="#Answer.close~d-Answers-Closes">Closes</a> code self.old self.new</code></pre><details id="Answer.close~d-Answers-Closes"><summary>Definition used: Closes</summary><pre><code>abbrev pub Closes : Code → (old new : Answer) → Type 0
+Closes code old new = (waits new ≡ waits old) × (new.phase ≡ cond (is_going old.phase) (Closed code) old.phase)</code></pre><p>The first end counts, and later ones don&#39;t.</p>
+<p class="small">In <a href="specs.html#d-Answers-Closes">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Answer.stop"><span class="label">Proved</span><pre><code>pub fn stop(&amp;mut self, code: <a href="status.html#Code">Code</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L126">source</a><p>The client stops the call itself, since it was cancelled or its time is up. Messages that wait are dropped, unless the server had ended the call.</p>
+<p class="part">You must ensure</p><pre><code>code ≡ <span class="from" title="from Rattle.grpc_core.types">Fine</span> → ⊥</code></pre><p class="part">You get</p><pre><code><a href="#Answer.stop~d-Answers-Stops">Stops</a> code self.old self.new</code></pre><details id="Answer.stop~d-Answers-Stops"><summary>Definition used: Stops</summary><pre><code>abbrev pub Stops : Code → (old new : Answer) → Type 0
+Stops code old new =
+    (new.phase ≡ cond (is_going old.phase) (Closed code) old.phase)
+    × (waits new ≡ cond (is_going old.phase) [] (waits old))</code></pre><p class="small">In <a href="specs.html#d-Answers-Stops">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Answer.is_open"><span class="label">Proved</span><pre><code>pub fn is_open(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L137">source</a><p>Whether anything that still comes can change what is told.</p>
+<p class="part">You get</p><pre><code>(result ≡ true → <a href="#Answer.is_open~d-Answers-is_going">is_going</a> self.now.phase ≡ true) × (result ≡ false → <a href="#Answer.is_open~d-Answers-is_going">is_going</a> self.now.phase ≡ false)</code></pre><details id="Answer.is_open~d-Answers-is_going"><summary>Definition used: is_going</summary><pre><code>abbrev pub is_going : Phase → Bool
+is_going Waiting = true
+is_going Running = true
+is_going _ = false</code></pre><p class="small">In <a href="specs.html#d-Answers-is_going">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Answer.next"><span class="label">Proved</span><pre><code>pub fn next(&amp;mut self, most: u32) -&gt; <a href="answer.html#Told">Told</a></code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L144">source</a><p>The next message, or how the call ended. A message may have up to <code>most</code> bytes.</p>
+<p class="part">You get</p><pre><code><a href="#Answer.next~d-Answers-Asks">Asks</a> most result self.old self.new</code></pre><details id="Answer.next~d-Answers-Asks"><summary>Definition used: Asks</summary><pre><code>abbrev pub Asks : (most : ℕ) → Told → (old new : Answer) → Type 0
+Asks most Wait old new = Same old new × (is_going old.phase ≡ true) × (first_frame most (waits old) ≡ part)
+Asks most (Got message) old new =
+    (old.phase ≡ Known → ⊥) × (new.phase ≡ old.phase) × (first_frame most (waits old) ≡ whole message (waits new))
+Asks most (Status code) old new =
+    (old.phase ≡ Known → ⊥) × (new.phase ≡ Known) × (waits new ≡ []) × Because most code old
+Asks most Nothing old new = (old.phase ≡ Known) × Same old new</code></pre><p class="small">In <a href="specs.html#d-Answers-Asks">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<h2>Functions</h2>
+<div class="item" id="of_http"><span class="label">Proved</span><pre><code>pub fn of_http(status: u32) -&gt; <a href="status.html#Code">Code</a></code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L35">source</a><p>The code for a response that isn&#39;t gRPC&#39;s, or that has no <code>grpc-status</code>.</p>
+<p class="part">You get</p><pre><code>result ≡ <a href="#of_http~d-Answers-http_code">http_code</a> status</code></pre><details id="of_http~d-Answers-http_code"><summary>Definition used: http_code</summary><pre><code>abbrev pub http_code : ℕ → Code
+http_code status =
+    cond (eqb status 400) Internal (cond (eqb status 401) Unauthenticated (cond (eqb status 403) PermissionDenied
+      (cond (eqb status 404) Unimplemented (cond (eqb status 429) Unavailable (cond (eqb status 502) Unavailable
+        (cond (eqb status 503) Unavailable (cond (eqb status 504) Unavailable Unknown)))))))</code></pre><p>gRPC&#39;s table for answers that aren&#39;t gRPC&#39;s.</p>
+<p class="small">In <a href="specs.html#d-Answers-http_code">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="of_reset"><span class="label">Proved</span><pre><code>pub fn of_reset(error: u32) -&gt; <a href="status.html#Code">Code</a></code></pre><a class="src" href="https://github.com/by77er/rattle-grpc/blob/v0.1.0/core/src/answer.rt#L49">source</a><p>The code for a stream that the server reset, from HTTP/2&#39;s error code.</p>
+<p class="part">You get</p><pre><code>result ≡ <a href="#of_reset~d-Answers-reset_code">reset_code</a> error</code></pre><details id="of_reset~d-Answers-reset_code"><summary>Definition used: reset_code</summary><pre><code>abbrev pub reset_code : ℕ → Code
+reset_code error =
+    cond (eqb error 7) Unavailable (cond (eqb error 8) Cancelled (cond (eqb error 11) ResourceExhausted
+      (cond (eqb error 12) PermissionDenied Internal)))</code></pre><p>gRPC&#39;s table for HTTP/2&#39;s error codes.</p>
+<p class="small">In <a href="specs.html#d-Answers-reset_code">specs/Answers.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

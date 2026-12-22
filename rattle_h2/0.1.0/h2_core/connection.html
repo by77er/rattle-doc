@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>h2_core::connection — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="connection.html" aria-current="page">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html">hpack::table</a>
+<a href="hpack.text.html">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html">stream</a>
+<a href="streams.html">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>h2_core::connection</code></h1>
+<p>One side of a connection, with no input or output of its own: a server&#39;s ([<code>Connection::new</code>]) or a client&#39;s ([<code>Connection::client</code>]).</p>
+<p>[<code>Connection::step</code>] takes one frame from the bytes that have come, and says what happened. What there is to send is in [<code>Connection::take_output</code>].</p>
+<p><span class="label">All 21 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Constants and statics</h2>
+<div class="item" id="PREFACE"><pre><code>pub static <a href="connection.html#PREFACE">PREFACE</a>: [u8; 24] = *b&quot;PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n&quot;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L38">source</a><p>What a client sends first (3.4).</p>
+</div>
+<div class="item" id="MOST_PAYLOAD"><pre><code>pub const <a href="connection.html#MOST_PAYLOAD">MOST_PAYLOAD</a>: u32 = 16_384</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L41">source</a><p>The longest payload that either side sends, which is the default of SETTINGS_MAX_FRAME_SIZE.</p>
+</div>
+<div class="item" id="MOST_STREAMS"><pre><code>pub const <a href="connection.html#MOST_STREAMS">MOST_STREAMS</a>: usize = 100</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L44">source</a><p>How many requests of a connection may be open. A client keeps to its server&#39;s limit too, if that is lower.</p>
+</div>
+<div class="item" id="MOST_BLOCK"><pre><code>pub const <a href="connection.html#MOST_BLOCK">MOST_BLOCK</a>: usize = 262_144</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L47">source</a><p>The bytes of a header block, and the frames that it may come in. More of either ends the connection.</p>
+</div>
+<div class="item" id="MOST_PARTS"><pre><code>pub const <a href="connection.html#MOST_PARTS">MOST_PARTS</a>: u32 = 64</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L48">source</a></div>
+<div class="item" id="MOST_FIELDS"><pre><code>pub const <a href="connection.html#MOST_FIELDS">MOST_FIELDS</a>: u32 = 65_536</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L51">source</a><p>What the sizes of a message&#39;s fields may add up to. If it&#39;s more, that ends the stream.</p>
+</div>
+<div class="item" id="MOST_BODIES"><pre><code>pub const <a href="connection.html#MOST_BODIES">MOST_BODIES</a>: u32 = 1_048_576</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L57">source</a><p>How much of all bodies together this side takes before the program has consumed any of it.</p>
+</div>
+<h2>Types</h2>
+<div class="item" id="Event"><pre><code>pub enum <a href="connection.html#Event">Event</a> {
+    /// There isn&#39;t a whole frame yet.
+    Wait,
+    /// Nothing that the program has to know.
+    Nothing,
+    /// A new request. If it `ends`, it has no body.
+    Request { stream: u32, fields: Vec&lt;<a href="hpack.table.html#Field">Field</a>&gt;, ends: bool },
+    /// A part of a request&#39;s body. If it `ends`, that was the last.
+    Bytes { stream: u32, bytes: Vec&lt;u8&gt;, ends: bool },
+    /// The response to a request of this client. If it `ends`, it has no body.
+    Response { stream: u32, fields: Vec&lt;<a href="hpack.table.html#Field">Field</a>&gt;, ends: bool },
+    /// A response with a status from 100 to 199. The real one is still to come.
+    Interim { stream: u32, fields: Vec&lt;<a href="hpack.table.html#Field">Field</a>&gt; },
+    /// The fields after the body, which end the message.
+    Trailers { stream: u32, fields: Vec&lt;<a href="hpack.table.html#Field">Field</a>&gt; },
+    /// The stream is gone, by the peer&#39;s wish or after an error, with this code. If a client gets `<a href="fault.html#REFUSED_STREAM">REFUSED_STREAM</a>`, the
+    /// server has done nothing with the request, so it may be sent again (8.7).
+    Gone { stream: u32, code: u32 },
+    /// The server takes no more requests on this connection. It has done nothing with those above `last`, which are
+    /// gone from here, and may be sent again on another connection.
+    Leaving { last: u32, code: u32 },
+    /// This much more may be sent on one stream, or on the connection if the stream is 0.
+    Room { stream: u32, by: u32 },
+    /// Every stream&#39;s window now starts with this size.
+    Start { size: u32, limit: u32 },
+    /// The connection is over, with this code. The last output should still be sent.
+    Over { code: u32 },
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L64">source</a><p>What a step was about.</p>
+</div>
+<div class="item" id="Connection"><pre><code>pub struct <a href="connection.html#Connection">Connection</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L104">source</a><p class="part">Always true of every <code>Connection</code></p><pre><code>low: streams.last &lt; 2147483648</code></pre><p class="part">Always true of every <code>Connection</code></p><pre><code>few: (<span class="from" title="from native.List">length</span> streams.list ≤ 100) × (<span class="from" title="from native.List">length</span> forgotten ≤ 64)</code></pre><p class="part">Always true of every <code>Connection</code></p><pre><code>fit: (start ≤ 2147483647) × <a href="#Connection~d-Streams-AllFit">AllFit</a> start streams.list × (<a href="#Connection~d-Flow-room">room</a> 65535 window ≤ 2147483647)</code></pre><details id="Connection~d-Streams-AllFit"><summary>Definition used: AllFit</summary><pre><code>unfoldable pub AllFit : (start : ℕ) → List Stream → Type 0
+AllFit start [] = ⊤
+AllFit start (one ∷ later) = (room start one.window ≤ 2147483647) × AllFit start later</code></pre><p>No stream&#39;s window is above the most that it may be, if windows start with this size.</p>
+<p class="small">In <a href="specs.html#d-Streams-AllFit">specs/Streams.antt</a>.</p></details><details id="Connection~d-Flow-room"><summary>Definition used: room</summary><pre><code>abbrev pub room : (start : ℕ) → Window → ℕ
+room start window = start + window.above - window.below</code></pre><p>What may be sent, if windows start with this size. It is 0 if the window is below zero.</p>
+<p class="small">In <a href="specs.html#d-Flow-room">specs/Flow.antt</a>.</p></details></div>
+<div class="item" id="Connection.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; <a href="connection.html#Connection">Connection</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L135">source</a><p>A server&#39;s side of a new connection, with its settings already in its output.</p>
+<p class="part">You get</p><pre><code>(result.streams.list ≡ []) × (<a href="#Connection.new~d-Connections-held">held</a> result.credit ≡ 0) × <a href="#Connection.new~d-Connections-Fresh">Fresh</a> result
+role: result.is_client ≡ <span class="from" title="from std.Bool">false</span>
+window: (result.window.above ≡ 0) × (result.window.below ≡ 0) × (result.start ≡ 65535)
+input: (result.pending ≡ None) × (result.greeted ≡ <span class="from" title="from std.Bool">false</span>)
+whole: <a href="#Connection.new~d-Items-Carries">Carries</a> result.said [] result.out</code></pre><details id="Connection.new~d-Connections-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : Credit → ℕ
+held credit = credit.most - (credit.left + credit.owed)</code></pre><p>How much of the bodies the program holds, or hasn&#39;t said that it has consumed.</p>
+<p class="small">In <a href="specs.html#d-Connections-held">specs/Connections.antt</a>.</p></details><details id="Connection.new~d-Connections-Fresh"><summary>Definition used: Fresh</summary><pre><code>abbrev pub Fresh : Connection → Type 0
+Fresh it =
+    (it.patience.left ≡ it.patience.most) × (it.patience.since ≡ 0) × (it.tired ≡ false) × (it.said ≡ 2147483647)</code></pre><p>How a connection begins: with all its patience, and with no GOAWAY frame sent, so that the first may say any number.</p>
+<p class="small">In <a href="specs.html#d-Connections-Fresh">specs/Connections.antt</a>.</p></details><details id="Connection.new~d-Items-Carries"><summary>Definition used: Carries</summary><pre><code>pub data Carries : (said : ℕ) → List Item → List ℕ → Type 0 where
+  empty : {said : ℕ} → Carries said [] []
+  other_too : {said : ℕ} {items : List Item} {bytes more payload : List ℕ} {kind flags id : ℕ} → Carries said items bytes
+      → (kind ≡ 7 → ⊥) → WrittenAs (other_item kind flags id payload) more → Carries said items (bytes ++ more)
+  goodbye_too : {said last code : ℕ} {items : List Item} {bytes : List ℕ} → Carries said items bytes → last ≤ said
+      → Carries last items (bytes ++ framed 7 0 0 (word_bytes last ++ word_bytes code))
+  own_too : {said : ℕ} {items : List Item} {bytes more : List ℕ} {one : Item} → Carries said items bytes → IsOwn one → WrittenAs one more
+      → Carries said (items ++ [ one ]) (bytes ++ more)</code></pre><p>These bytes are whole items, one after the other, and those that aren&#39;t other frames are these. <code>said</code> is the last number in a GOAWAY frame, and none is higher than the one before it (6.8).</p>
+<p class="small">In <a href="specs.html#d-Items-Carries">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.client"><span class="label">Proved</span><pre><code>pub fn client() -&gt; <a href="connection.html#Connection">Connection</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L146">source</a><p>A client&#39;s side of a new connection, with the preface and its settings already in its output.</p>
+<p class="part">You get</p><pre><code>(result.streams.list ≡ []) × (<a href="#Connection.client~d-Connections-held">held</a> result.credit ≡ 0) × <a href="#Connection.client~d-Connections-Fresh">Fresh</a> result
+role: result.is_client ≡ <span class="from" title="from std.Bool">true</span>
+window: (result.window.above ≡ 0) × (result.window.below ≡ 0) × (result.start ≡ 65535)
+input: (result.pending ≡ None) × (result.greeted ≡ <span class="from" title="from std.Bool">true</span>)
+whole: (<span class="from" title="from native.List">take</span> 24 result.out ≡ types.connection-PREFACE) × <a href="#Connection.client~d-Items-Carries">Carries</a> result.said [] (<span class="from" title="from native.List">drop</span> 24 result.out)</code></pre><details id="Connection.client~d-Connections-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : Credit → ℕ
+held credit = credit.most - (credit.left + credit.owed)</code></pre><p>How much of the bodies the program holds, or hasn&#39;t said that it has consumed.</p>
+<p class="small">In <a href="specs.html#d-Connections-held">specs/Connections.antt</a>.</p></details><details id="Connection.client~d-Connections-Fresh"><summary>Definition used: Fresh</summary><pre><code>abbrev pub Fresh : Connection → Type 0
+Fresh it =
+    (it.patience.left ≡ it.patience.most) × (it.patience.since ≡ 0) × (it.tired ≡ false) × (it.said ≡ 2147483647)</code></pre><p>How a connection begins: with all its patience, and with no GOAWAY frame sent, so that the first may say any number.</p>
+<p class="small">In <a href="specs.html#d-Connections-Fresh">specs/Connections.antt</a>.</p></details><details id="Connection.client~d-Items-Carries"><summary>Definition used: Carries</summary><pre><code>pub data Carries : (said : ℕ) → List Item → List ℕ → Type 0 where
+  empty : {said : ℕ} → Carries said [] []
+  other_too : {said : ℕ} {items : List Item} {bytes more payload : List ℕ} {kind flags id : ℕ} → Carries said items bytes
+      → (kind ≡ 7 → ⊥) → WrittenAs (other_item kind flags id payload) more → Carries said items (bytes ++ more)
+  goodbye_too : {said last code : ℕ} {items : List Item} {bytes : List ℕ} → Carries said items bytes → last ≤ said
+      → Carries last items (bytes ++ framed 7 0 0 (word_bytes last ++ word_bytes code))
+  own_too : {said : ℕ} {items : List Item} {bytes more : List ℕ} {one : Item} → Carries said items bytes → IsOwn one → WrittenAs one more
+      → Carries said (items ++ [ one ]) (bytes ++ more)</code></pre><p>These bytes are whole items, one after the other, and those that aren&#39;t other frames are these. <code>said</code> is the last number in a GOAWAY frame, and none is higher than the one before it (6.8).</p>
+<p class="small">In <a href="specs.html#d-Items-Carries">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.step"><span class="label">Proved</span><pre><code>pub fn step(&amp;mut self, input: &amp;[u8]) -&gt; (usize, <a href="connection.html#Event">Event</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L199">source</a><p>Takes the preface or one frame off the start of the input. It gives how many bytes that was, and what they said.</p>
+<p class="part">You get</p><pre><code><a href="#Connection.step~d-Connections-Took">Took</a> 64 result.1 self.old self.new
+used: result.0 ≤ <span class="from" title="from native.List">length</span> input.now
+input: 0 &lt; result.0 → self.old.greeted ≡ <span class="from" title="from std.Bool">true</span> → <a href="#Connection.step~d-Arrivals-Takes">Takes</a> input.now result.0 result.1 self.old self.new
+waits: (result.0 ≡ 0 → <a href="#Connection.step~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new ⊎ <a href="#Connection.step~d-Arrivals-Failed">Failed</a> self.new) × (0 &lt; result.0 → self.old.greeted ≡ <span class="from" title="from std.Bool">false</span> → <a href="#Connection.step~d-Arrivals-Failed">Failed</a> self.new ⊎ (self.new.greeted ≡ <span class="from" title="from std.Bool">true</span>) × (self.new.pending ≡ self.old.pending))
+alone: 0 &lt; result.0 → self.old.greeted ≡ <span class="from" title="from std.Bool">true</span> → self.old.failed ≡ None → <a href="#Connection.step~d-Alone-HarmsOne">HarmsOne</a> input.now result.1 self.old self.new
+whole: <a href="#Connection.step~d-Items-Works">Works</a> self.old self.new</code></pre><details id="Connection.step~d-Connections-Took"><summary>Definition used: Took</summary><pre><code>abbrev pub Took : (most : ℕ) → Event → (old new : Connection) → Type 0
+Took most event old new =
+    Says event old new × (length new.out ≤ length old.out + most) × (held new.credit ≡ held old.credit + carried event)
+    × (energy new + takes event ≤ energy old + gives event)
+    × (Calm old new ⊎ Costs event old new)</code></pre><p>What every step keeps to.</p>
+<p class="small">In <a href="specs.html#d-Connections-Took">specs/Connections.antt</a>.</p></details><details id="Connection.step~d-Arrivals-Takes"><summary>Definition used: Takes</summary><pre><code>abbrev pub Takes : (input : List ℕ) → (used : ℕ) → Event → (old new : Connection) → Type 0
+Takes input used event old new =
+    (old.failed ≡ None) × (9 ≤ length input) × (used ≤ length input) × (new.greeted ≡ true)
+    × (((16384 &lt; (read_head input).length) × (is_over event ≡ true) × Failed new)
+      ⊎ ((used ≡ 9 + (read_head input).length)
+        × Understands (read_frame (read_head input) (take (read_head input).length (drop 9 input))) event old new))</code></pre><p>One step that took something, once the preface is there: a whole frame, unless it was too long.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-Takes">specs/Arrivals.antt</a>.</p></details><details id="Connection.step~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.step~d-Arrivals-Failed"><summary>Definition used: Failed</summary><pre><code>abbrev pub Failed : Connection → Type 0
+Failed it = it.failed ≡ None → ⊥</code></pre><p class="small">In <a href="specs.html#d-Arrivals-Failed">specs/Arrivals.antt</a>.</p></details><details id="Connection.step~d-Alone-HarmsOne"><summary>Definition used: HarmsOne</summary><pre><code>abbrev pub HarmsOne : (input : List ℕ) → Event → (old new : Connection) → Type 0
+HarmsOne input event old new =
+    (frame : Frame) (id : ℕ) (ends : Bool) (bytes : List ℕ)
+    → read_frame (read_head input) (take (read_head input).length (drop 9 input)) ≡ Ok frame
+    → (read_head input).length ≤ 16384 → EndsBlock old frame id ends bytes → 0 &lt; old.patience.left
+    → (new.failed ≡ None) × Begins id event × OnlyAt id old.streams new.streams × SameWindow old new
+      × (held new.credit ≡ held old.credit)</code></pre><p>After such a frame the connection goes on, every other stream is as it was, and as much may be sent as before. The step gives the request, or nothing if the server has refused it.</p>
+<p class="small">In <a href="specs.html#d-Alone-HarmsOne">specs/Alone.antt</a>.</p></details><details id="Connection.step~d-Items-Works"><summary>Definition used: Works</summary><pre><code>abbrev pub Works : (old new : Connection) → Type 0
+Works old new = Goes old.said new.said (λ items. items) old.out new.out</code></pre><p>The same of a connection, which may have said goodbye.</p>
+<p class="small">In <a href="specs.html#d-Items-Works">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.close"><span class="label">Proved</span><pre><code>pub fn close(&amp;mut self, code: u32)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L279">source</a><p>The transport is gone, so nothing more can be sent or come.</p>
+<p class="part">You get</p><pre><code><a href="#Connection.close~d-Connections-Took">Took</a> 0 (<span class="from" title="from Rattle.h2_core.types">Over</span> code) self.old self.new
+input: <a href="#Connection.close~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new
+whole: <a href="#Connection.close~d-Items-Works">Works</a> self.old self.new</code></pre><details id="Connection.close~d-Connections-Took"><summary>Definition used: Took</summary><pre><code>abbrev pub Took : (most : ℕ) → Event → (old new : Connection) → Type 0
+Took most event old new =
+    Says event old new × (length new.out ≤ length old.out + most) × (held new.credit ≡ held old.credit + carried event)
+    × (energy new + takes event ≤ energy old + gives event)
+    × (Calm old new ⊎ Costs event old new)</code></pre><p>What every step keeps to.</p>
+<p class="small">In <a href="specs.html#d-Connections-Took">specs/Connections.antt</a>.</p></details><details id="Connection.close~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.close~d-Items-Works"><summary>Definition used: Works</summary><pre><code>abbrev pub Works : (old new : Connection) → Type 0
+Works old new = Goes old.said new.said (λ items. items) old.out new.out</code></pre><p>The same of a connection, which may have said goodbye.</p>
+<p class="small">In <a href="specs.html#d-Items-Works">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.take_output"><span class="label">Proved</span><pre><code>pub fn take_output(&amp;mut self) -&gt; Vec&lt;u8&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L704">source</a><p>Bytes to send to the peer, which it then no longer holds.</p>
+<p class="part">You get</p><pre><code>(result ≡ self.old.out) × (self.new.out ≡ [])
+rest: (self.new.streams ≡ self.old.streams) × <a href="#Connection.take_output~d-Connections-SameWindow">SameWindow</a> self.old self.new × (self.new.credit ≡ self.old.credit)
+× <a href="#Connection.take_output~d-Connections-Rests">Rests</a> self.old self.new
+input: <a href="#Connection.take_output~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new</code></pre><details id="Connection.take_output~d-Connections-SameWindow"><summary>Definition used: SameWindow</summary><pre><code>abbrev pub SameWindow : (old new : Connection) → Type 0
+SameWindow old new = (new.window ≡ old.window) × (new.start ≡ old.start) × SameSide old new</code></pre><p>What may be sent hasn&#39;t changed, and nor has the side.</p>
+<p class="small">In <a href="specs.html#d-Connections-SameWindow">specs/Connections.antt</a>.</p></details><details id="Connection.take_output~d-Connections-Rests"><summary>Definition used: Rests</summary><pre><code>abbrev pub Rests : (old new : Connection) → Type 0
+Rests old new = (energy new ≤ energy old) × Calm old new</code></pre><p class="small">In <a href="specs.html#d-Connections-Rests">specs/Connections.antt</a>.</p></details><details id="Connection.take_output~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.output_len"><span class="label">Proved</span><pre><code>pub fn output_len(&amp;self) -&gt; usize</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L715">source</a><p class="part">You get</p><pre><code>result ≡ <span class="from" title="from native.List">length</span> self.now.out</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.is_open"><span class="label">Proved</span><pre><code>pub fn is_open(&amp;self, stream: u32) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L721">source</a><p class="part">You get</p><pre><code>elim result [ <span class="from" title="from std.Bool">true</span> ↦ (one : <a href="stream.html#Stream" title="the type Stream">Stream</a>) × (<a href="#Connection.is_open~d-Streams-at">at</a> self.now.streams.list stream ≡ Some one) | <span class="from" title="from std.Bool">false</span> ↦ <a href="#Connection.is_open~d-Streams-at">at</a> self.now.streams.list stream ≡ None ]</code></pre><details id="Connection.is_open~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.begun"><span class="label">Proved</span><pre><code>pub fn begun(&amp;self) -&gt; u32</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L728">source</a><p>The highest stream that the peer has begun: it rises with each new request that a server is sent.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.open_streams"><span class="label">Proved</span><pre><code>pub fn open_streams(&amp;self) -&gt; usize</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L732">source</a><p class="part">You get</p><pre><code>result ≡ <span class="from" title="from native.List">length</span> self.now.streams.list</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.can_open"><span class="label">Proved</span><pre><code>pub fn can_open(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L739">source</a><p>Whether a client may send another request now.</p>
+<p class="part">You get</p><pre><code>result ≡ <span class="from" title="from std.Bool">true</span> → (self.now.is_client ≡ <span class="from" title="from std.Bool">true</span>) × (self.now.leaving ≡ <span class="from" title="from std.Bool">false</span>) × (<span class="from" title="from native.List">length</span> self.now.streams.list &lt; self.now.limit) × (<span class="from" title="from native.List">length</span> self.now.streams.list &lt; 100)
+× (self.now.streams.last &lt; 2147483646)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.takes_requests"><span class="label">Proved</span><pre><code>pub fn takes_requests(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L751">source</a><p>Whether a client may send more requests, now or once others have ended.</p>
+<p class="part">You get</p><pre><code>result ≡ <span class="from" title="from std.Bool">true</span> → (self.now.is_client ≡ <span class="from" title="from std.Bool">true</span>) × (self.now.leaving ≡ <span class="from" title="from std.Bool">false</span>) × (self.now.failed ≡ None)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.open"><span class="label">Proved</span><pre><code>pub fn open(&amp;mut self, fields: &amp;[<a href="hpack.table.html#Field">Field</a>], ends: bool) -&gt; Option&lt;u32&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L759">source</a><p>Sends a request on a new stream, and gives its number. If it <code>ends</code>, it has no body. It gives none if the client can&#39;t open a stream now, or if the fields aren&#39;t those of a request.</p>
+<p class="part">You get</p><pre><code>elim result [
+    | Some stream ↦ <a href="#Connection.open~d-Connections-Opened">Opened</a> stream ends self.old self.new
+        × (bytes : <span class="from" title="from std.List">List</span> ℕ) × <a href="#Connection.open~d-Connections-Split">Split</a> stream 1 (<a href="#Connection.open~d-Connections-ends_flag">ends_flag</a> ends) (<a href="#Connection.open~d-Blocks-block_of">block_of</a> fields.now) bytes
+        × (self.new.out ≡ self.old.out ++ bytes)
+    | None ↦ self.new ≡ self.old
+]
+input: <a href="#Connection.open~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new
+whole: elim result [ Some stream ↦ <a href="#Connection.open~d-Items-Adds">Adds</a> (<a href="#Connection.open~d-Items-Item">fields_item</a> stream fields.now ends) self.old self.new | None ↦ ⊤ ]</code></pre><details id="Connection.open~d-Connections-Opened"><summary>Definition used: Opened</summary><pre><code>abbrev pub Opened : (id : ℕ) → (ends : Bool) → (old new : Connection) → Type 0
+Opened id ends old new =
+    (old.is_client ≡ true) × (old.leaving ≡ false) × (id % 2 ≡ 1) × (old.streams.last &lt; id) × (id &lt; 2147483648) × (new.streams.last ≡ id)
+    × (waits_in new.streams id ≡ true)
+    × (phase_in old.streams id ≡ Idle) × Sends (phase_in old.streams id) (Fields ends) (phase_in new.streams id)
+    × OnlyAt id old.streams new.streams × SameWindow old new × (new.credit ≡ old.credit)
+    × (length old.streams.list &lt; old.limit) × (energy new ≤ energy old + 2) × Calm old new</code></pre><p>A client&#39;s request on a stream of its own (5.1.1): the number is odd, and higher than any before.</p>
+<p class="small">In <a href="specs.html#d-Connections-Opened">specs/Connections.antt</a>.</p></details><details id="Connection.open~d-Connections-Split"><summary>Definition used: Split</summary><pre><code>pub data Split : (id kind flags : ℕ) → (block bytes : List ℕ) → Type 0 where
+  whole : {id kind flags : ℕ} {block : List ℕ} → length block ≤ 16384
+      → Split id kind flags block
+        (head_bytes (record { length = length block; kind = kind; flags = flags + 4; stream = id }) ++ block)
+  part : {id kind flags : ℕ} {first rest bytes : List ℕ} → length first ≡ 16384 → Split id 9 0 rest bytes
+      → Split id kind flags (first ++ rest)
+        (head_bytes (record { length = 16384; kind = kind; flags = flags; stream = id }) ++ first ++ bytes)</code></pre><p>A header block as a HEADERS frame and the CONTINUATION frames that it needs.</p>
+<p class="small">In <a href="specs.html#d-Connections-Split">specs/Connections.antt</a>.</p></details><details id="Connection.open~d-Connections-ends_flag"><summary>Definition used: ends_flag</summary><pre><code>abbrev pub ends_flag : Bool → ℕ
+ends_flag ends = cond ends 1 0</code></pre><p class="small">In <a href="specs.html#d-Connections-ends_flag">specs/Connections.antt</a>.</p></details><details id="Connection.open~d-Blocks-block_of"><summary>Definition used: block_of</summary><pre><code>abbrev pub block_of : List Field → List ℕ
+block_of fields = 32 ∷ lines_of fields</code></pre><p class="small">In <a href="specs.html#d-Blocks-block_of">specs/Blocks.antt</a>.</p></details><details id="Connection.open~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.open~d-Items-Adds"><summary>Definition used: Adds</summary><pre><code>abbrev pub Adds : Item → (old new : Connection) → Type 0
+Adds one old new = Goes old.said new.said (λ items. items ++ [ one ]) old.out new.out</code></pre><p class="small">In <a href="specs.html#d-Items-Adds">specs/Items.antt</a>.</p></details><details id="Connection.open~d-Items-Item"><summary>Definition used: Item</summary><pre><code>pub data Item : Type 0 where
+  -- The fields of a request or a response, or trailers.
+  fields_item : (id : ℕ) → List Field → (ends : Bool) → Item
+  body_item : (id : ℕ) → List ℕ → (ends : Bool) → Item
+  -- Any frame but those for fields and bodies: settings, windows, resets, pings and so on.
+  other_item : (kind flags id : ℕ) → (payload : List ℕ) → Item</code></pre><p class="small">In <a href="specs.html#d-Items-Item">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.send_fields"><span class="label">Proved</span><pre><code>pub fn send_fields(&amp;mut self, stream: u32, fields: &amp;[<a href="hpack.table.html#Field">Field</a>], ends: bool) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L796">source</a><p>Sends fields on a stream that is open: those of a response, or after that trailers, which <code>end</code> it. It is false if the stream is gone, if this side has ended it, if the peer would have to refuse the fields as malformed, or if a name or value has 2^28 bytes or more.</p>
+<p class="part">You get</p><pre><code>elim result [
+    | <span class="from" title="from std.Bool">true</span> ↦ <a href="#Connection.send_fields~d-Connections-Sent">Sent</a> stream (<span class="from" title="from Rattle.h2_core.types">Fields</span> ends) self.old self.new × (self.new.window ≡ self.old.window)
+        × (bytes : <span class="from" title="from std.List">List</span> ℕ) × <a href="#Connection.send_fields~d-Connections-Split">Split</a> stream 1 (<a href="#Connection.send_fields~d-Connections-ends_flag">ends_flag</a> ends) (<a href="#Connection.send_fields~d-Blocks-block_of">block_of</a> fields.now) bytes
+        × (self.new.out ≡ self.old.out ++ bytes)
+    | <span class="from" title="from std.Bool">false</span> ↦ self.new ≡ self.old
+]
+input: <a href="#Connection.send_fields~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new
+right: result ≡ <span class="from" title="from std.Bool">true</span> → <a href="#Connection.send_fields~d-Connections-SaysWell">SaysWell</a> stream fields.now ends self.old self.new
+whole: result ≡ <span class="from" title="from std.Bool">true</span> → <a href="#Connection.send_fields~d-Items-Adds">Adds</a> (<a href="#Connection.send_fields~d-Items-Item">fields_item</a> stream fields.now ends) self.old self.new</code></pre><details id="Connection.send_fields~d-Connections-Sent"><summary>Definition used: Sent</summary><pre><code>abbrev pub Sent : (id : ℕ) → Act → (old new : Connection) → Type 0
+Sent id act old new =
+    Sends (phase_in old.streams id) act (phase_in new.streams id) × OnlyAt id old.streams new.streams
+    × KeepsWait id old new
+    × (new.streams.last ≡ old.streams.last) × (new.start ≡ old.start) × SameSide old new × (new.credit ≡ old.credit) × Rests old new
+    × (at old.streams.list id ≡ None → ⊥)</code></pre><p class="small">In <a href="specs.html#d-Connections-Sent">specs/Connections.antt</a>.</p></details><details id="Connection.send_fields~d-Connections-Split"><summary>Definition used: Split</summary><pre><code>pub data Split : (id kind flags : ℕ) → (block bytes : List ℕ) → Type 0 where
+  whole : {id kind flags : ℕ} {block : List ℕ} → length block ≤ 16384
+      → Split id kind flags block
+        (head_bytes (record { length = length block; kind = kind; flags = flags + 4; stream = id }) ++ block)
+  part : {id kind flags : ℕ} {first rest bytes : List ℕ} → length first ≡ 16384 → Split id 9 0 rest bytes
+      → Split id kind flags (first ++ rest)
+        (head_bytes (record { length = 16384; kind = kind; flags = flags; stream = id }) ++ first ++ bytes)</code></pre><p>A header block as a HEADERS frame and the CONTINUATION frames that it needs.</p>
+<p class="small">In <a href="specs.html#d-Connections-Split">specs/Connections.antt</a>.</p></details><details id="Connection.send_fields~d-Connections-ends_flag"><summary>Definition used: ends_flag</summary><pre><code>abbrev pub ends_flag : Bool → ℕ
+ends_flag ends = cond ends 1 0</code></pre><p class="small">In <a href="specs.html#d-Connections-ends_flag">specs/Connections.antt</a>.</p></details><details id="Connection.send_fields~d-Blocks-block_of"><summary>Definition used: block_of</summary><pre><code>abbrev pub block_of : List Field → List ℕ
+block_of fields = 32 ∷ lines_of fields</code></pre><p class="small">In <a href="specs.html#d-Blocks-block_of">specs/Blocks.antt</a>.</p></details><details id="Connection.send_fields~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.send_fields~d-Connections-SaysWell"><summary>Definition used: SaysWell</summary><pre><code>abbrev pub SaysWell : (id : ℕ) → List Field → (ends : Bool) → (old new : Connection) → Type 0
+SaysWell id fields ends old new = SaysWellIf (owes_in old.streams id) id fields ends new</code></pre><p class="small">In <a href="specs.html#d-Connections-SaysWell">specs/Connections.antt</a>.</p></details><details id="Connection.send_fields~d-Items-Adds"><summary>Definition used: Adds</summary><pre><code>abbrev pub Adds : Item → (old new : Connection) → Type 0
+Adds one old new = Goes old.said new.said (λ items. items ++ [ one ]) old.out new.out</code></pre><p class="small">In <a href="specs.html#d-Items-Adds">specs/Items.antt</a>.</p></details><details id="Connection.send_fields~d-Items-Item"><summary>Definition used: Item</summary><pre><code>pub data Item : Type 0 where
+  -- The fields of a request or a response, or trailers.
+  fields_item : (id : ℕ) → List Field → (ends : Bool) → Item
+  body_item : (id : ℕ) → List ℕ → (ends : Bool) → Item
+  -- Any frame but those for fields and bodies: settings, windows, resets, pings and so on.
+  other_item : (kind flags id : ℕ) → (payload : List ℕ) → Item</code></pre><p class="small">In <a href="specs.html#d-Items-Item">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.send_data"><span class="label">Proved</span><pre><code>pub fn send_data(&amp;mut self, stream: u32, data: &amp;[u8], ends: bool) -&gt; Option&lt;usize&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L839">source</a><p>Sends as much of these bytes as one frame and the windows allow, and gives how many that was. If it was all of them and it <code>ends</code>, that ends the response. It gives none if the stream is gone, if this side has ended it, or if a response&#39;s fields haven&#39;t been sent.</p>
+<p class="part">You get</p><pre><code>elim result [
+    | Some count ↦
+        ((count ≡ 0) × ((ends &amp;&amp; <span class="from" title="from native.Bool">eqb</span> count (<span class="from" title="from native.List">length</span> data.now)) ≡ <span class="from" title="from std.Bool">false</span>) × (self.new ≡ self.old)
+          × ((<a href="#Connection.send_data~d-Streams-at">at</a> self.old.streams.list stream ≡ None) → ⊥))
+        ⊎ (((0 &lt; count) ⊎ ((ends &amp;&amp; <span class="from" title="from native.Bool">eqb</span> count (<span class="from" title="from native.List">length</span> data.now)) ≡ <span class="from" title="from std.Bool">true</span>))
+          × <a href="#Connection.send_data~d-Connections-SentData">SentData</a> stream count data.now (ends &amp;&amp; <span class="from" title="from native.Bool">eqb</span> count (<span class="from" title="from native.List">length</span> data.now)) self.old self.new)
+    | None ↦ self.new ≡ self.old
+]
+input: <a href="#Connection.send_data~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new
+whole: (count : ℕ) → result ≡ Some count
+→ (self.new ≡ self.old) ⊎ <a href="#Connection.send_data~d-Items-Adds">Adds</a> (<a href="#Connection.send_data~d-Items-Item">body_item</a> stream (<span class="from" title="from native.List">take</span> count data.now) (ends &amp;&amp; <span class="from" title="from native.Bool">eqb</span> count (<span class="from" title="from native.List">length</span> data.now))) self.old self.new</code></pre><details id="Connection.send_data~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details id="Connection.send_data~d-Connections-SentData"><summary>Definition used: SentData</summary><pre><code>abbrev pub SentData : (id count : ℕ) → (bytes : List ℕ) → (ends : Bool) → (old new : Connection) → Type 0
+SentData id count bytes ends old new =
+    Sent id (Content ends) old new × (owes_in old.streams id ≡ false) × (owes_in new.streams id ≡ false)
+    × (count ≤ 16384) × (count ≤ length bytes)
+    × (count ≤ room 65535 old.window) × Moves (spent count) old.window new.window
+    × ((one : Stream) × (at old.streams.list id ≡ Some one) × (count ≤ room old.start one.window)
+      × ((now : Stream) → at new.streams.list id ≡ Some now → Moves (spent count) one.window now.window))
+    × (new.out ≡ old.out ++ head_bytes (record { length = count; kind = 0; flags = ends_flag ends; stream = id }) ++ take count bytes)</code></pre><p>One DATA frame with the first of these bytes, as many as fit both windows.</p>
+<p class="small">In <a href="specs.html#d-Connections-SentData">specs/Connections.antt</a>.</p></details><details id="Connection.send_data~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.send_data~d-Items-Adds"><summary>Definition used: Adds</summary><pre><code>abbrev pub Adds : Item → (old new : Connection) → Type 0
+Adds one old new = Goes old.said new.said (λ items. items ++ [ one ]) old.out new.out</code></pre><p class="small">In <a href="specs.html#d-Items-Adds">specs/Items.antt</a>.</p></details><details id="Connection.send_data~d-Items-Item"><summary>Definition used: Item</summary><pre><code>pub data Item : Type 0 where
+  -- The fields of a request or a response, or trailers.
+  fields_item : (id : ℕ) → List Field → (ends : Bool) → Item
+  body_item : (id : ℕ) → List ℕ → (ends : Bool) → Item
+  -- Any frame but those for fields and bodies: settings, windows, resets, pings and so on.
+  other_item : (kind flags id : ℕ) → (payload : List ℕ) → Item</code></pre><p class="small">In <a href="specs.html#d-Items-Item">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.reset"><span class="label">Proved</span><pre><code>pub fn reset(&amp;mut self, stream: u32, code: u32)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L877">source</a><p>Ends a stream early.</p>
+<p class="part">You get</p><pre><code>(self.new ≡ self.old)
+⊎ (<a href="#Connection.reset~d-Connections-Sent">Sent</a> stream <span class="from" title="from Rattle.h2_core.types">Abort</span> self.old self.new × (self.new.window ≡ self.old.window) × (<a href="#Connection.reset~d-Streams-at">at</a> self.new.streams.list stream ≡ None)
+  × (self.new.out ≡ self.old.out ++ <a href="#Connection.reset~d-Frames-head_bytes">head_bytes</a> (record { <span class="from" title="from native.List">length</span> = 4; kind = 3; flags = 0; stream = stream }) ++ <a href="#Connection.reset~d-Frames-word_bytes">word_bytes</a> code))
+input: <a href="#Connection.reset~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new
+whole: <a href="#Connection.reset~d-Items-Works">Works</a> self.old self.new</code></pre><details id="Connection.reset~d-Connections-Sent"><summary>Definition used: Sent</summary><pre><code>abbrev pub Sent : (id : ℕ) → Act → (old new : Connection) → Type 0
+Sent id act old new =
+    Sends (phase_in old.streams id) act (phase_in new.streams id) × OnlyAt id old.streams new.streams
+    × KeepsWait id old new
+    × (new.streams.last ≡ old.streams.last) × (new.start ≡ old.start) × SameSide old new × (new.credit ≡ old.credit) × Rests old new
+    × (at old.streams.list id ≡ None → ⊥)</code></pre><p class="small">In <a href="specs.html#d-Connections-Sent">specs/Connections.antt</a>.</p></details><details id="Connection.reset~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details id="Connection.reset~d-Frames-head_bytes"><summary>Definition used: head_bytes</summary><pre><code>abbrev pub head_bytes : Head → List ℕ
+head_bytes head =
+    [ head.length / 65536, head.length / 256 % 256, head.length % 256, head.kind, head.flags ]
+    ++ word_bytes head.stream</code></pre><p class="small">In <a href="specs.html#d-Frames-head_bytes">specs/Frames.antt</a>.</p></details><details id="Connection.reset~d-Frames-word_bytes"><summary>Definition used: word_bytes</summary><pre><code>abbrev pub word_bytes : ℕ → List ℕ
+word_bytes n = [ n / 16777216, n / 65536 % 256, n / 256 % 256, n % 256 ]</code></pre><p class="small">In <a href="specs.html#d-Frames-word_bytes">specs/Frames.antt</a>.</p></details><details id="Connection.reset~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.reset~d-Items-Works"><summary>Definition used: Works</summary><pre><code>abbrev pub Works : (old new : Connection) → Type 0
+Works old new = Goes old.said new.said (λ items. items) old.out new.out</code></pre><p>The same of a connection, which may have said goodbye.</p>
+<p class="small">In <a href="specs.html#d-Items-Works">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.consumed"><span class="label">Proved</span><pre><code>pub fn consumed(&amp;mut self, stream: u32, count: usize)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L895">source</a><p>The program has consumed this much of a body, so the peer may send as much again.</p>
+<p class="part">You get</p><pre><code><a href="#Connection.consumed~d-Connections-held">held</a> self.new.credit ≡ <a href="#Connection.consumed~d-Connections-held">held</a> self.old.credit - count
+phases: (self.new.streams.last ≡ self.old.streams.last)
+× ((id : ℕ) → <a href="#Connection.consumed~d-Streams-phase_in">phase_in</a> self.new.streams id ≡ <a href="#Connection.consumed~d-Streams-phase_in">phase_in</a> self.old.streams id)
+waits: (id : ℕ) → (<a href="#Connection.consumed~d-Streams-waits_in">waits_in</a> self.new.streams id ≡ <a href="#Connection.consumed~d-Streams-waits_in">waits_in</a> self.old.streams id)
+× (<a href="#Connection.consumed~d-Streams-missing_in">missing_in</a> self.new.streams id ≡ <a href="#Connection.consumed~d-Streams-missing_in">missing_in</a> self.old.streams id)
+× (<a href="#Connection.consumed~d-Streams-owes_in">owes_in</a> self.new.streams id ≡ <a href="#Connection.consumed~d-Streams-owes_in">owes_in</a> self.old.streams id)
+× (<a href="#Connection.consumed~d-Streams-at">at</a> self.old.streams.list id ≡ None → <a href="#Connection.consumed~d-Streams-at">at</a> self.new.streams.list id ≡ None)
+others: <a href="#Connection.consumed~d-Streams-OnlyAt">OnlyAt</a> stream self.old.streams self.new.streams
+rest: <a href="#Connection.consumed~d-Connections-SameWindow">SameWindow</a> self.old self.new × <a href="#Connection.consumed~d-Connections-Rests">Rests</a> self.old self.new
+× (<span class="from" title="from native.List">length</span> self.new.out ≤ <span class="from" title="from native.List">length</span> self.old.out + 26)
+input: <a href="#Connection.consumed~d-Arrivals-SameInput">SameInput</a> self.old self.new
+whole: <a href="#Connection.consumed~d-Items-Works">Works</a> self.old self.new</code></pre><details id="Connection.consumed~d-Connections-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : Credit → ℕ
+held credit = credit.most - (credit.left + credit.owed)</code></pre><p>How much of the bodies the program holds, or hasn&#39;t said that it has consumed.</p>
+<p class="small">In <a href="specs.html#d-Connections-held">specs/Connections.antt</a>.</p></details><details id="Connection.consumed~d-Streams-phase_in"><summary>Definition used: phase_in</summary><pre><code>abbrev pub phase_in : Streams → (id : ℕ) → Phase
+phase_in streams id = phase_or (at streams.list id) streams.last id</code></pre><p class="small">In <a href="specs.html#d-Streams-phase_in">specs/Streams.antt</a>.</p></details><details id="Connection.consumed~d-Streams-waits_in"><summary>Definition used: waits_in</summary><pre><code>abbrev pub waits_in : Streams → (id : ℕ) → Bool
+waits_in streams id = waits (at streams.list id)</code></pre><p class="small">In <a href="specs.html#d-Streams-waits_in">specs/Streams.antt</a>.</p></details><details id="Connection.consumed~d-Streams-missing_in"><summary>Definition used: missing_in</summary><pre><code>abbrev pub missing_in : Streams → (id : ℕ) → Option ℕ
+missing_in streams id = missing_of (at streams.list id)</code></pre><p class="small">In <a href="specs.html#d-Streams-missing_in">specs/Streams.antt</a>.</p></details><details id="Connection.consumed~d-Streams-owes_in"><summary>Definition used: owes_in</summary><pre><code>abbrev pub owes_in : Streams → (id : ℕ) → Bool
+owes_in streams id = owes (at streams.list id)</code></pre><p class="small">In <a href="specs.html#d-Streams-owes_in">specs/Streams.antt</a>.</p></details><details id="Connection.consumed~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details id="Connection.consumed~d-Streams-OnlyAt"><summary>Definition used: OnlyAt</summary><pre><code>abbrev pub OnlyAt : (id : ℕ) → (old new : Streams) → Type 0
+OnlyAt id old new = (other : ℕ) → (other ≡ id → ⊥) → at new.list other ≡ at old.list other</code></pre><p>Nothing about any other stream has changed.</p>
+<p class="small">In <a href="specs.html#d-Streams-OnlyAt">specs/Streams.antt</a>.</p></details><details id="Connection.consumed~d-Connections-SameWindow"><summary>Definition used: SameWindow</summary><pre><code>abbrev pub SameWindow : (old new : Connection) → Type 0
+SameWindow old new = (new.window ≡ old.window) × (new.start ≡ old.start) × SameSide old new</code></pre><p>What may be sent hasn&#39;t changed, and nor has the side.</p>
+<p class="small">In <a href="specs.html#d-Connections-SameWindow">specs/Connections.antt</a>.</p></details><details id="Connection.consumed~d-Connections-Rests"><summary>Definition used: Rests</summary><pre><code>abbrev pub Rests : (old new : Connection) → Type 0
+Rests old new = (energy new ≤ energy old) × Calm old new</code></pre><p class="small">In <a href="specs.html#d-Connections-Rests">specs/Connections.antt</a>.</p></details><details id="Connection.consumed~d-Arrivals-SameInput"><summary>Definition used: SameInput</summary><pre><code>abbrev pub SameInput : (old new : Connection) → Type 0
+SameInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (new.failed ≡ old.failed)</code></pre><p>What a step keeps of the input, but for the table.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-SameInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.consumed~d-Items-Works"><summary>Definition used: Works</summary><pre><code>abbrev pub Works : (old new : Connection) → Type 0
+Works old new = Goes old.said new.said (λ items. items) old.out new.out</code></pre><p>The same of a connection, which may have said goodbye.</p>
+<p class="small">In <a href="specs.html#d-Items-Works">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.pass"><span class="label">Proved</span><pre><code>pub fn pass(&amp;mut self, now: u64)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L943">source</a><p>How many milliseconds have passed since some time that never changes. A server says it before its steps, since the patience for streams that end early comes back with time.</p>
+<p class="part">You get</p><pre><code><a href="#Connection.pass~d-Patience-Passed">Passed</a> now self.old.patience self.new.patience × (self.new.tired ≡ self.old.tired)
+rest: (self.new.streams ≡ self.old.streams) × <a href="#Connection.pass~d-Connections-SameWindow">SameWindow</a> self.old self.new × (self.new.credit ≡ self.old.credit)
+× (self.new.out ≡ self.old.out)
+input: <a href="#Connection.pass~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new
+whole: <a href="#Connection.pass~d-Items-Works">Works</a> self.old self.new</code></pre><details id="Connection.pass~d-Patience-Passed"><summary>Definition used: Passed</summary><pre><code>abbrev pub Passed : (now : ℕ) → (old new : Patience) → Type 0
+Passed now old new =
+    (new.most ≡ old.most) × (new.every ≡ old.every) × (old.since ≤ new.since) × (new.since ≤ newer old.since now)
+    × (now &lt; new.since + new.every) × (old.left ≤ new.left)
+    × (new.every * new.left + old.since ≤ new.every * old.left + new.since)
+    × ((new.left ≡ new.most) ⊎ (new.every * new.left + old.since ≡ new.every * old.left + new.since))</code></pre><p>One point has come back for every so many milliseconds up to <code>new.since</code>, which isn&#39;t after now, and less than one point before it. Only if there were as many as there can be, some haven&#39;t.</p>
+<p class="small">In <a href="specs.html#d-Patience-Passed">specs/Patience.antt</a>.</p></details><details id="Connection.pass~d-Connections-SameWindow"><summary>Definition used: SameWindow</summary><pre><code>abbrev pub SameWindow : (old new : Connection) → Type 0
+SameWindow old new = (new.window ≡ old.window) × (new.start ≡ old.start) × SameSide old new</code></pre><p>What may be sent hasn&#39;t changed, and nor has the side.</p>
+<p class="small">In <a href="specs.html#d-Connections-SameWindow">specs/Connections.antt</a>.</p></details><details id="Connection.pass~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.pass~d-Items-Works"><summary>Definition used: Works</summary><pre><code>abbrev pub Works : (old new : Connection) → Type 0
+Works old new = Goes old.said new.said (λ items. items) old.out new.out</code></pre><p>The same of a connection, which may have said goodbye.</p>
+<p class="small">In <a href="specs.html#d-Items-Works">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.with_patience"><span class="label">Proved</span><pre><code>pub fn with_patience(mut self, patience: <a href="patience.html#Patience">Patience</a>) -&gt; <a href="connection.html#Connection">Connection</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L956">source</a><p>Sets how many streams may end early, for a connection that has just begun.</p>
+<p class="part">You get</p><pre><code>result.patience ≡ patience
+rest: (result.streams ≡ self.streams) × (result.window ≡ self.window) × (result.start ≡ self.start)
+× (result.is_client ≡ self.is_client) × (result.credit ≡ self.credit) × (result.out ≡ self.out)
+× (result.said ≡ self.said) × (result.tired ≡ self.tired)
+input: (result.pending ≡ self.pending) × (result.greeted ≡ self.greeted)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.is_tired"><span class="label">Proved</span><pre><code>pub fn is_tired(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L970">source</a><p>Whether the connection has ended because too many streams ended early.</p>
+<p class="part">You get</p><pre><code>result ≡ self.now.tired</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.leave"><span class="label">Proved</span><pre><code>pub fn leave(&amp;mut self)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L977">source</a><p>Tells the peer to begin no more streams here, and opens none itself (6.8). Those that are open go on.</p>
+<p class="part">You get</p><pre><code>(self.new.streams ≡ self.old.streams) × <a href="#Connection.leave~d-Connections-SameWindow">SameWindow</a> self.old self.new × (self.new.credit ≡ self.old.credit)
+× <a href="#Connection.leave~d-Connections-Rests">Rests</a> self.old self.new × (<span class="from" title="from native.List">length</span> self.new.out ≤ <span class="from" title="from native.List">length</span> self.old.out + 17)
+input: <a href="#Connection.leave~d-Arrivals-KeepsInput">KeepsInput</a> self.old self.new
+whole: <a href="#Connection.leave~d-Items-Works">Works</a> self.old self.new</code></pre><details id="Connection.leave~d-Connections-SameWindow"><summary>Definition used: SameWindow</summary><pre><code>abbrev pub SameWindow : (old new : Connection) → Type 0
+SameWindow old new = (new.window ≡ old.window) × (new.start ≡ old.start) × SameSide old new</code></pre><p>What may be sent hasn&#39;t changed, and nor has the side.</p>
+<p class="small">In <a href="specs.html#d-Connections-SameWindow">specs/Connections.antt</a>.</p></details><details id="Connection.leave~d-Connections-Rests"><summary>Definition used: Rests</summary><pre><code>abbrev pub Rests : (old new : Connection) → Type 0
+Rests old new = (energy new ≤ energy old) × Calm old new</code></pre><p class="small">In <a href="specs.html#d-Connections-Rests">specs/Connections.antt</a>.</p></details><details id="Connection.leave~d-Arrivals-KeepsInput"><summary>Definition used: KeepsInput</summary><pre><code>abbrev pub KeepsInput : (old new : Connection) → Type 0
+KeepsInput old new = (new.pending ≡ old.pending) × (new.greeted ≡ old.greeted) × (Failed old → Failed new)</code></pre><p>What the program does in between steps changes nothing about the input. It may end the connection.</p>
+<p class="small">In <a href="specs.html#d-Arrivals-KeepsInput">specs/Arrivals.antt</a>.</p></details><details id="Connection.leave~d-Items-Works"><summary>Definition used: Works</summary><pre><code>abbrev pub Works : (old new : Connection) → Type 0
+Works old new = Goes old.said new.said (λ items. items) old.out new.out</code></pre><p>The same of a connection, which may have said goodbye.</p>
+<p class="small">In <a href="specs.html#d-Items-Works">specs/Items.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Connection.is_leaving"><span class="label">Proved</span><pre><code>pub fn is_leaving(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/connection.rt#L991">source</a><p class="part">You get</p><pre><code>result ≡ self.now.leaving</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

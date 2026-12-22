@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>h2_core::flow — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="connection.html">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html" aria-current="page">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html">hpack::table</a>
+<a href="hpack.text.html">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html">stream</a>
+<a href="streams.html">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>h2_core::flow</code></h1>
+<p>How much this side may still send (RFC 9113, 5.2 and 6.9).</p>
+<p><span class="label">All 5 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Constants and statics</h2>
+<div class="item" id="MAX"><pre><code>pub const <a href="flow.html#MAX">MAX</a>: u32 = 0x7fff_ffff</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/flow.rt#L6">source</a><p>The most that a window may be.</p>
+</div>
+<h2>Types</h2>
+<div class="item" id="Window"><pre><code>pub struct <a href="flow.html#Window">Window</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/flow.rt#L11">source</a><p>A window, as what it has above the size that it began with, or below it. That size is kept elsewhere, since a SETTINGS frame changes it for every stream at once. So a window may be below zero, as 6.9.2 says.</p>
+<p class="part">Always true of every <code>Window</code></p><pre><code>small: (above ≤ 2147483647) × (below ≤ 2147483647)</code></pre></div>
+<div class="item" id="Window.new"><span class="label">Proved</span><pre><code>pub const fn new() -&gt; <a href="flow.html#Window">Window</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/flow.rt#L18">source</a><p class="part">You get</p><pre><code>(result.above ≡ 0) × (result.below ≡ 0)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Window.room"><span class="label">Proved</span><pre><code>pub fn room(&amp;self, start: u32) -&gt; u32</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/flow.rt#L25">source</a><p>How much may be sent now.</p>
+<p class="part">You must ensure</p><pre><code>start ≤ 2147483647</code></pre><p class="part">You get</p><pre><code>result ≡ <a href="#Window.room~d-Flow-room">room</a> start self.now</code></pre><details id="Window.room~d-Flow-room"><summary>Definition used: room</summary><pre><code>abbrev pub room : (start : ℕ) → Window → ℕ
+room start window = start + window.above - window.below</code></pre><p>What may be sent, if windows start with this size. It is 0 if the window is below zero.</p>
+<p class="small">In <a href="specs.html#d-Flow-room">specs/Flow.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Window.fits"><span class="label">Proved</span><pre><code>pub fn fits(&amp;self, start: u32) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/flow.rt#L33">source</a><p>Whether the window is no more than it may be.</p>
+<p class="part">You must ensure</p><pre><code>start ≤ 2147483647</code></pre><p class="part">You get</p><pre><code>result ≡ leb (<a href="#Window.fits~d-Flow-room">room</a> start self.now) 2147483647</code></pre><details id="Window.fits~d-Flow-room"><summary>Definition used: room</summary><pre><code>abbrev pub room : (start : ℕ) → Window → ℕ
+room start window = start + window.above - window.below</code></pre><p>What may be sent, if windows start with this size. It is 0 if the window is below zero.</p>
+<p class="small">In <a href="specs.html#d-Flow-room">specs/Flow.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Window.grow"><span class="label">Proved</span><pre><code>pub fn grow(&amp;mut self, start: u32, by: u32) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/flow.rt#L41">source</a><p>A WINDOW_UPDATE frame. It is refused if the window would be too large, and then nothing changes.</p>
+<p class="part">You must ensure</p><pre><code>(start ≤ 2147483647) × (by ≤ 2147483647) × (<a href="#Window.grow~d-Flow-room">room</a> start self.old ≤ 2147483647)</code></pre><p class="part">You get</p><pre><code>elim result [
+    | true ↦ <a href="#Window.grow~d-Flow-Moves">Moves</a> (<a href="#Window.grow~d-Flow-Event">granted</a> by) self.old self.new × (<a href="#Window.grow~d-Flow-room">room</a> start self.new ≤ 2147483647)
+    | false ↦ (self.new ≡ self.old) × (2147483647 &lt; start + self.old.above + by - self.old.below)
+]</code></pre><details id="Window.grow~d-Flow-room"><summary>Definition used: room</summary><pre><code>abbrev pub room : (start : ℕ) → Window → ℕ
+room start window = start + window.above - window.below</code></pre><p>What may be sent, if windows start with this size. It is 0 if the window is below zero.</p>
+<p class="small">In <a href="specs.html#d-Flow-room">specs/Flow.antt</a>.</p></details><details id="Window.grow~d-Flow-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event → (old new : Window) → Type 0
+Moves (granted by) old new = new.above + old.below ≡ old.above + new.below + by
+Moves (spent count) old new = new.above + old.below + count ≡ old.above + new.below</code></pre><p><code>above - below</code> goes up by what is granted, and down by what is spent.</p>
+<p class="small">In <a href="specs.html#d-Flow-Moves">specs/Flow.antt</a>.</p></details><details id="Window.grow~d-Flow-Event"><summary>Definition used: Event</summary><pre><code>pub data Event : Type 0 where
+  -- A WINDOW_UPDATE frame from the peer.
+  granted : ℕ → Event
+  -- Bytes that were sent.
+  spent : ℕ → Event</code></pre><p class="small">In <a href="specs.html#d-Flow-Event">specs/Flow.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Window.spend"><span class="label">Proved</span><pre><code>pub fn spend(&amp;mut self, start: u32, count: u32)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/flow.rt#L63">source</a><p>Bytes that are sent now.</p>
+<p class="part">You must ensure</p><pre><code>(start ≤ 2147483647) × (count ≤ <a href="#Window.spend~d-Flow-room">room</a> start self.old)</code></pre><p class="part">You get</p><pre><code><a href="#Window.spend~d-Flow-Moves">Moves</a> (<a href="#Window.spend~d-Flow-Event">spent</a> count) self.old self.new
+<a href="#Window.spend~d-Flow-room">room</a>: <a href="#Window.spend~d-Flow-room">room</a> start self.new + count ≡ <a href="#Window.spend~d-Flow-room">room</a> start self.old</code></pre><details id="Window.spend~d-Flow-room"><summary>Definition used: room</summary><pre><code>abbrev pub room : (start : ℕ) → Window → ℕ
+room start window = start + window.above - window.below</code></pre><p>What may be sent, if windows start with this size. It is 0 if the window is below zero.</p>
+<p class="small">In <a href="specs.html#d-Flow-room">specs/Flow.antt</a>.</p></details><details id="Window.spend~d-Flow-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event → (old new : Window) → Type 0
+Moves (granted by) old new = new.above + old.below ≡ old.above + new.below + by
+Moves (spent count) old new = new.above + old.below + count ≡ old.above + new.below</code></pre><p><code>above - below</code> goes up by what is granted, and down by what is spent.</p>
+<p class="small">In <a href="specs.html#d-Flow-Moves">specs/Flow.antt</a>.</p></details><details id="Window.spend~d-Flow-Event"><summary>Definition used: Event</summary><pre><code>pub data Event : Type 0 where
+  -- A WINDOW_UPDATE frame from the peer.
+  granted : ℕ → Event
+  -- Bytes that were sent.
+  spent : ℕ → Event</code></pre><p class="small">In <a href="specs.html#d-Flow-Event">specs/Flow.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

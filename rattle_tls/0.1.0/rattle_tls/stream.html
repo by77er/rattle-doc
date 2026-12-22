@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>rattle_tls::stream — rattle_tls</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>rattle_tls</b></a>
+<span class="small">rattle_tls 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="limits.html">limits</a>
+<a href="settings.html">settings</a>
+<a href="stream.html" aria-current="page">stream</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>rattle_tls::stream</code></h1>
+<p>A TLS connection.</p>
+<p><span class="label note">0 of 11 functions proved</span></p>
+<h2>Types</h2>
+<div class="item" id="Error"><pre><code>pub enum <a href="stream.html#Error">Error</a> {
+    /// What carries the bytes has failed.
+    Io(io::<a href="stream.html#Error">Error</a>),
+    /// The bytes ended without the peer&#39;s word that this was all, so somebody may have cut them off.
+    Cut,
+    /// The peer isn&#39;t who it should be, or broke the protocol, or gave an alert.
+    Tls(String),
+    /// It is over, and an earlier call said why. Or it was closed, and this was a write.
+    Over,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L15">source</a><p>Why a connection is over.</p>
+</div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl From&lt;<a href="stream.html#Error">Error</a>&gt; for io::<a href="stream.html#Error">Error</a>
+</code></pre></details>
+<div class="item" id="Phase"><pre><code>pub enum <a href="stream.html#Phase">Phase</a> {
+    Shaking,
+    Open,
+    /// The peer said that it has no more to say. We still can.
+    Ended,
+    /// Nothing works any more.
+    Failed,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L39">source</a><p>How far a connection is.</p>
+</div>
+<div class="item" id="TlsStream"><pre><code>pub struct <a href="stream.html#TlsStream">TlsStream</a>&lt;T: <a href="../../../rattle_transport/0.1.0/rattle_transport/index.html#Transport">Transport</a> + Drop&gt; { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L59">source</a><p>A connection whose handshake is done.</p>
+<p class="part">Always true of every <code>TlsStream</code></p><pre><code>within: (used ≤ filled) × (filled ≤ length input) × (sent ≤ ready) × (ready ≤ length output)</code></pre><p class="part">Always true of every <code>TlsStream</code></p><pre><code>secret: phase ≡ <span class="from" title="from Rattle.rattle_tls.types">Shaking</span> → (length protocol ≡ 0) × (length peer ≡ 0)</code></pre></div>
+<div class="item" id="TlsStream.protocol"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>pub fn protocol(&amp;self) -&gt; &amp;[u8]</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L114">source</a><p>The protocol that ALPN chose, such as <code>h2</code>. It is empty if there was no choice.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="TlsStream.peer"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><pre><code>pub fn peer(&amp;self) -&gt; Option&lt;&amp;[u8]&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L122">source</a><p>The peer&#39;s own certificate, as DER. For a server, this is <code>None</code> if the client gave none.</p>
+<p>The library has checked its chain up to one of the roots, and that the peer has its key. That says nothing about which clients may do what.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="TlsStream.read"><span class="label note">Proved, assuming what is listed</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn read(&amp;mut self, context: &amp;mut Context&lt;&#39;_&gt;, buffer: &amp;mut [u8]) -&gt; Poll&lt;Result&lt;usize, <a href="stream.html#Error">Error</a>&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L366">source</a><p>Reads what the peer said.</p>
+<p>It gives 0 for a buffer that isn&#39;t empty only if the peer has said that this was all. If the bytes just stop, that is [<code>Error::Cut</code>].</p>
+<p class="part">You get</p><pre><code>(count : ℕ) → result ≡ Ready (Ok count) → count ≤ length buffer.new
+end: result ≡ Ready (Ok 0) → 0 &lt; length buffer.old → self.new.phase ≡ <span class="from" title="from Rattle.rattle_tls.types">Ended</span>
+failed: (error : _) → result ≡ Ready (Err error) → self.new.phase ≡ <span class="from" title="from Rattle.rattle_tls.types">Failed</span>
+stays: self.old.phase ≡ <span class="from" title="from Rattle.rattle_tls.types">Failed</span> → self.new.phase ≡ <span class="from" title="from Rattle.rattle_tls.types">Failed</span></code></pre><details><summary>What the proof assumes</summary><ul class="small"><li>the contracts of the foreign functions that rattle_tls calls</li></ul></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="TlsStream.write"><span class="label note">Proved, assuming what is listed</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn write(&amp;mut self, context: &amp;mut Context&lt;&#39;_&gt;, bytes: &amp;[u8]) -&gt; Poll&lt;Result&lt;usize, <a href="stream.html#Error">Error</a>&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L429">source</a><p>Encrypts some of the bytes. They may wait here until a flush or the next read.</p>
+<p>If this, a flush or a close fails, so does each later one. Reading can go on, and may tell why the peer has left.</p>
+<p class="part">You get</p><pre><code>(count : ℕ) → result ≡ Ready (Ok count) → count ≤ length bytes.now
+failed: self.old.phase ≡ <span class="from" title="from Rattle.rattle_tls.types">Failed</span> → (self.new.phase ≡ <span class="from" title="from Rattle.rattle_tls.types">Failed</span>) × ((count : ℕ) → result ≡ Ready (Ok count) → ⊥)</code></pre><details><summary>What the proof assumes</summary><ul class="small"><li>the contracts of the foreign functions that rattle_tls calls</li></ul></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="TlsStream.flush"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn flush(&amp;mut self, context: &amp;mut Context&lt;&#39;_&gt;) -&gt; Poll&lt;Result&lt;(), <a href="stream.html#Error">Error</a>&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L469">source</a><p>Sends all that was written.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="TlsStream.close"><span class="label none">No contract</span><span class="label bad">May panic</span><span class="label note">May not end</span><span class="label note">May do IO</span><pre><code>pub fn close(&amp;mut self, context: &amp;mut Context&lt;&#39;_&gt;) -&gt; Poll&lt;Result&lt;(), <a href="stream.html#Error">Error</a>&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-tls/blob/v0.1.0/tls/src/stream.rt#L487">source</a><p>Sends all that was written, and then says that nothing more will come. Reading can go on.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;T: <a href="../../../rattle_transport/0.1.0/rattle_transport/index.html#Transport">Transport</a> + Drop&gt; <a href="../../../rattle_transport/0.1.0/rattle_transport/index.html#Transport">Transport</a> for <a href="stream.html#TlsStream">TlsStream</a>&lt;T&gt;
+</code></pre></details>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>h2_core — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html" aria-current="page">crate root</a>
+<a href="connection.html">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html">hpack::table</a>
+<a href="hpack.text.html">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html">stream</a>
+<a href="streams.html">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Crate <code>h2_core</code></h1>
+<p>The rules of HTTP/2 (RFC 9113) and HPACK (RFC 7541), with no input or output.</p>
+<p>Each function is proved to end and never to panic, whatever bytes a peer sends.</p>
+<h2>Modules</h2>
+<table>
+<tr><td><a href="connection.html"><code>connection</code></a></td><td>One side of a connection, with no input or output of its own: a server&#39;s ([`Connection::new`]) or a client&#39;s ([`Connection::client`]).</td></tr>
+<tr><td><a href="fault.html"><code>fault</code></a></td><td>What a peer can do wrong (RFC 9113, 7).</td></tr>
+<tr><td><a href="flow.html"><code>flow</code></a></td><td>How much this side may still send (RFC 9113, 5.2 and 6.9).</td></tr>
+<tr><td><a href="frame.html"><code>frame</code></a></td><td>Frames as bytes (RFC 9113, 4 and 6).</td></tr>
+<tr><td><a href="hpack.html"><code>hpack</code></a></td><td>HPACK, which packs header fields (RFC 7541).</td></tr>
+<tr><td><a href="huffman.html"><code>huffman</code></a></td><td>The Huffman code of HPACK (RFC 7541, 5.2 and Appendix B).</td></tr>
+<tr><td><a href="message.html"><code>message</code></a></td><td>What the fields of a message have to be (RFC 9113, 8.2 and 8.3).</td></tr>
+<tr><td><a href="patience.html"><code>patience</code></a></td><td>How many streams may still end early.</td></tr>
+<tr><td><a href="phase.html"><code>phase</code></a></td><td>The states of a stream (RFC 9113, 5.1), without those of a server push.</td></tr>
+<tr><td><a href="stream.html"><code>stream</code></a></td><td>One stream: its state, its windows, and how much of the body is still to come.</td></tr>
+<tr><td><a href="streams.html"><code>streams</code></a></td><td>The streams that are open.</td></tr>
+</table>
+<h2 id="theorems">Theorems</h2>
+<div class="item" id="t-GivesWhatWasSent"><span class="label">Proved</span><pre><code>abbrev pub GivesWhatWasSent : Type 0
+GivesWhatWasSent = (items : List Item) (bytes : List ℕ) (events : List Event) (old new : Connection)
+    → Written items bytes → IsReady old → Run events bytes old new → Within items (messages events)</code></pre><p class="small">Stated in specs/BothEnds.antt, proved by gives_what_was_sent in proofs/BothEnds.antt.</p></div>
+<div class="item" id="t-GoodbyesNeverRise"><span class="label">Proved</span><pre><code>abbrev pub GoodbyesNeverRise : Type 0
+GoodbyesNeverRise = (life : List Did) (front first : List ℕ) (old new : Connection)
+    → old.out ≡ front ++ first → Carries old.said [] first → Life life old new
+    → Carries new.said (sends life) (drop (length front) (wire life ++ new.out))</code></pre><p>All that an end has given out in its life, but for its preface, and what still waits, is whole frames, and no GOAWAY frame among them has a higher number than the one before it (6.8).</p>
+<p class="small">Stated in specs/BothEnds.antt, proved by goodbyes_never_rise in proofs/BothEnds.antt.</p></div>
+<div class="item" id="t-ArrivesAsSent"><span class="label">Proved</span><pre><code>abbrev pub ArrivesAsSent : Type 0
+ArrivesAsSent = (life : List Did) (events : List Event) (front first bytes : List ℕ) (from_ to old new : Connection)
+    → from_.out ≡ front ++ first → Carries from_.said [] first → Life life from_ to → wire life ≡ front ++ bytes
+    → IsReady old → Run events bytes old new → Within (sends life) (messages events)</code></pre><p>Whatever two ends of a connection do, and however the bytes between them are split: the messages that one end gives to its program are those that the other end&#39;s program has sent, in the same order. A client sends its preface in front, and a server is ready once it has read that.</p>
+<p class="small">Stated in specs/BothEnds.antt, proved by arrives_as_sent in proofs/BothEnds.antt.</p></div>
+<div class="item" id="t-IsBalanced"><span class="label">Proved</span><pre><code>abbrev pub IsBalanced : Type 0
+IsBalanced = (old new : Window) (events : List Event) → History events old new
+    → new.above + old.below + spends events ≡ old.above + new.below + grants events</code></pre><p>A window that began empty knows exactly what was granted and what was sent.</p>
+<p class="small">Stated in specs/Flow.antt, proved by is_balanced in proofs/Flows.antt.</p></div>
+<div class="item" id="t-WordsComeBack"><span class="label">Proved</span><pre><code>abbrev pub WordsComeBack : Type 0
+WordsComeBack = (n : ℕ) → n &lt; 4294967296 → first_word (word_bytes n) ≡ n</code></pre><p class="small">Stated in specs/Frames.antt, proved by words_come_back in proofs/FrameLaws.antt.</p></div>
+<div class="item" id="t-HeadsComeBack"><span class="label">Proved</span><pre><code>abbrev pub HeadsComeBack : Type 0
+HeadsComeBack = (head : Head) (later : List ℕ) → FitsHead head → read_head (head_bytes head ++ later) ≡ head</code></pre><p>What is written as the start of a frame is read again, whatever follows it.</p>
+<p class="small">Stated in specs/Frames.antt, proved by heads_come_back in proofs/FrameLaws.antt.</p></div>
+<div class="item" id="t-FramesComeBack"><span class="label">Proved</span><pre><code>abbrev pub FramesComeBack : Type 0
+FramesComeBack = (id : ℕ) (ends : Bool) (payload : List ℕ) → (id ≡ 0 → ⊥)
+    → (read_frame (head_of 0 (cond ends 1 0) id payload) payload ≡ Ok (Data id ends (record { now = payload })))
+    × (read_frame (head_of 1 (cond ends 1 0) id payload) payload ≡ Ok (Headers id ends false (record { now = payload })))
+    × (read_frame (head_of 1 (cond ends 1 0 + 4) id payload) payload ≡ Ok (Headers id ends true (record { now = payload })))
+    × (read_frame (head_of 9 0 id payload) payload ≡ Ok (Continuation id false (record { now = payload })))
+    × (read_frame (head_of 9 4 id payload) payload ≡ Ok (Continuation id true (record { now = payload })))</code></pre><p>Each frame that this side sends, read by the rules above, is the one that was meant.</p>
+<p class="small">Stated in specs/Frames.antt, proved by frames_come_back in proofs/FrameLaws.antt.</p></div>
+<div class="item" id="t-NeverSendsTooMuch"><span class="label">Proved</span><pre><code>abbrev pub NeverSendsTooMuch : Type 0
+NeverSendsTooMuch = (old new : Connection) (life : List Done) → Begins old → Life life old new
+    → all bytes_sent life ≤ 65535 + all bytes_granted life</code></pre><p>In its whole life a connection never sends more than the client&#39;s window allows: 65535 bytes and what it has added.</p>
+<p class="small">Stated in specs/Histories.antt, proved by never_sends_too_much in proofs/Histories.antt.</p></div>
+<div class="item" id="t-EndsEarlyBounded"><span class="label">Proved</span><pre><code>abbrev pub EndsEarlyBounded : Type 0
+EndsEarlyBounded = (old new : Connection) (life : List Done) → Begins old → old.is_client ≡ false → Life life old new
+    → old.patience.every * (2 * all early_ends life)
+      ≤ old.patience.every * (old.patience.most + all requests life) + latest 0 life</code></pre><p>Of a server: a client that opens streams and resets them can do it as often as there are points at the start (2000 unless the program changes it), once more for each request that it lets finish, and once more in each <code>every</code> (10) milliseconds.</p>
+<p class="small">Stated in specs/Histories.antt, proved by ends_early_bounded in proofs/Histories.antt.</p></div>
+<div class="item" id="t-FollowsTheDiagram"><span class="label">Proved</span><pre><code>abbrev pub FollowsTheDiagram : Type 0
+FollowsTheDiagram = (old new : Connection) (life : List Done) → Sound old → Life life old new
+    → (id : ℕ) → Path old.is_client (phase_in old.streams id) (phase_in new.streams id)</code></pre><p>Every stream that there could be only goes along the RFC&#39;s diagram.</p>
+<p class="small">Stated in specs/Histories.antt, proved by follows_the_diagram in proofs/Histories.antt.</p></div>
+<div class="item" id="t-NumbersRise"><span class="label">Proved</span><pre><code>abbrev pub NumbersRise : Type 0
+NumbersRise = (old new : Connection) (life : List Done) → Life life old new → Rising old.streams.last life</code></pre><p>Of a client: no request ever has the number of an earlier one, not even after a GOAWAY or a reset (5.1.1).</p>
+<p class="small">Stated in specs/Histories.antt, proved by numbers_rise in proofs/Histories.antt.</p></div>
+<div class="item" id="t-AnsweredOnce"><span class="label">Proved</span><pre><code>abbrev pub AnsweredOnce : Type 0
+AnsweredOnce = (next new : Connection) (id : ℕ) (life : List Done)
+    → waits_in next.streams id ≡ false → id ≤ next.streams.last → Life life next new
+    → all (answers id) life ≡ 0</code></pre><p>Of a client: once a request has had its response, no second one is ever given for it.</p>
+<p class="small">Stated in specs/Histories.antt, proved by answered_once in proofs/Histories.antt.</p></div>
+<div class="item" id="t-AnswerComesFirst"><span class="label">Proved</span><pre><code>abbrev pub AnswerComesFirst : Type 0
+AnswerComesFirst = (old next new : Connection) (id : ℕ) (ends : Bool) (life : List Done)
+    → Opened id ends old next → Life life next new → all (answers id) life ≡ 0 → all (bodies id) life ≡ 0</code></pre><p>Of a client: until a request has had its response, no body and no trailers are given for it.</p>
+<p class="small">Stated in specs/Histories.antt, proved by answer_comes_first in proofs/Histories.antt.</p></div>
+<div class="item" id="t-NoneAfterLeaving"><span class="label">Proved</span><pre><code>abbrev pub NoneAfterLeaving : Type 0
+NoneAfterLeaving = (old new : Connection) (life : List Done) → old.leaving ≡ true → Life life old new
+    → all openings life ≡ 0</code></pre><p>Of a client: after a GOAWAY, or once it has said that it leaves, it sends no request any more (6.8).</p>
+<p class="small">Stated in specs/Histories.antt, proved by none_after_leaving in proofs/Histories.antt.</p></div>
+<div class="item" id="t-WholeBody"><span class="label">Proved</span><pre><code>abbrev pub WholeBody : Type 0
+WholeBody = (next new : Connection) (id size : ℕ) (life : List Done)
+    → waits_in next.streams id ≡ false → missing_in next.streams id ≡ Some size → id ≤ next.streams.last → Life life next new
+    → (all (body_bytes id) life ≤ size) × (1 ≤ all (endings id) life → all (body_bytes id) life ≡ size)</code></pre><p>Once a message has said how long its body is (see <code>CountsDown</code> in <code>Says</code>), no more bytes than that are given, and if its end is given, then exactly as many.</p>
+<p class="small">Stated in specs/Histories.antt, proved by whole_body in proofs/Histories.antt.</p></div>
+<div class="item" id="t-SpeaksWell"><span class="label">Proved</span><pre><code>abbrev pub SpeaksWell : Type 0
+SpeaksWell = (old next new : Connection) (id : ℕ) (fields : List Field) (ends : Bool) (life : List Done)
+    → Does (took (Request id fields ends)) old next → Life life next new → Speaks id true life</code></pre><p>Whatever the program asks for, that is all that goes out. What else it asks for is refused.</p>
+<p class="small">Stated in specs/Histories.antt, proved by speaks_well in proofs/Histories.antt.</p></div>
+<div class="item" id="t-NumbersComeBack"><span class="label">Proved</span><pre><code>abbrev pub NumbersComeBack : Type 0
+NumbersComeBack = (high mask value : ℕ) (rest : List ℕ) → IsMask mask → high % (mask + 1) ≡ 0 → value &lt; 268435456
+    → number mask (number_of high mask value ++ rest) ≡ Some (value, rest)</code></pre><p>Whatever comes after it, a number that was written is read again, and what is left is what came after it.</p>
+<p class="small">Stated in specs/Hpack.antt, proved by numbers_come_back in proofs/HpackLaws.antt.</p></div>
+<div class="item" id="t-StringsComeBack"><span class="label">Proved</span><pre><code>abbrev pub StringsComeBack : Type 0
+StringsComeBack = (text rest : List ℕ) → length text &lt; 268435456 → string (string_of text ++ rest) ≡ Some (text, rest)</code></pre><p>So is a string without the Huffman code,</p>
+<p class="small">Stated in specs/Hpack.antt, proved by strings_come_back in proofs/HpackLaws.antt.</p></div>
+<div class="item" id="t-CodedStringsComeBack"><span class="label">Proved</span><pre><code>abbrev pub CodedStringsComeBack : Type 0
+CodedStringsComeBack = (text code rest : List ℕ) → length code &lt; 268435456 → IsCodeOf text code
+    → string (number_of 128 127 (length code) ++ code ++ rest) ≡ Some (text, rest)</code></pre><p>and one with it.</p>
+<p class="small">Stated in specs/Hpack.antt, proved by coded_strings_come_back in proofs/HpackLaws.antt.</p></div>
+<div class="item" id="t-BlocksComeBack"><span class="label">Proved</span><pre><code>abbrev pub BlocksComeBack : Type 0
+BlocksComeBack = (fields table : List Field) (limit budget : ℕ) → AreShort fields → all_sizes fields ≤ budget
+    → block (length (block_of fields)) [] table limit budget (block_of fields) ≡ Ok (fields, [], 0)</code></pre><p>A block that this side writes is read as its fields by any peer that follows the RFC, whatever is in the peer&#39;s dynamic table, if its limits allow the fields.</p>
+<p class="small">Stated in specs/Hpack.antt, proved by blocks_come_back in proofs/HpackLaws.antt.</p></div>
+<div class="item" id="t-StaysInBudget"><span class="label">Proved</span><pre><code>abbrev pub StaysInBudget : Type 0
+StaysInBudget = (left : ℕ) (table : List Field) (limit budget : ℕ) (bytes : List ℕ)
+    (fields its_table : List Field) (its_limit : ℕ)
+    → block left [] table limit budget bytes ≡ Ok (fields, its_table, its_limit) → all_sizes fields ≤ budget</code></pre><p>No block gives more than the budget, however small the block itself is.</p>
+<p class="small">Stated in specs/Hpack.antt, proved by stays_in_budget in proofs/HpackLaws.antt.</p></div>
+<div class="item" id="t-DecodesTheCode"><span class="label">Proved</span><pre><code>abbrev pub DecodesTheCode : Type 0
+DecodesTheCode = (text bytes : List ℕ) →
+    (decoded bytes ≡ Some text → IsCodeOf text bytes) × (IsCodeOf text bytes → decoded bytes ≡ Some text)</code></pre><p><code>decoded</code> gives a text for exactly the strings that are the code of one, and it&#39;s that text. So everything else is an error, such as EOS, eight 1s at the end, or an end that isn&#39;t 1s.</p>
+<p class="small">Stated in specs/Huffman.antt, proved by decodes_the_code in proofs/HuffmanLaws.antt.</p></div>
+<div class="item" id="t-SlowIsFree"><span class="label">Proved</span><pre><code>abbrev pub SlowIsFree : Type 0
+SlowIsFree = (old new : Connection) (life : List Moment)
+    → 0 &lt; old.patience.every → old.patience.left ≡ old.patience.most → old.patience.since ≡ 0 → old.tired ≡ false → Life life old new
+    → ((before during after : List Moment) → life ≡ before ++ during ++ after
+      → old.patience.every * charges during + clock 0 before
+        ≤ old.patience.every * old.patience.most + clock (clock 0 before) during)
+    → new.tired ≡ false</code></pre><p>A connection never ends for streams that ended early, however many there are in all, if between any two moments of its life there aren&#39;t more of them than the points at the start and those that come back in that time.</p>
+<p class="small">Stated in specs/Patience.antt, proved by slow_is_free in proofs/PatienceLaws.antt.</p></div>
+<div class="item" id="t-FollowsReceived"><span class="label">Proved</span><pre><code>abbrev pub FollowsReceived : Type 0
+FollowsReceived = (old new : Phase) (act : Act) (stream : ℕ) →
+    (after_receiving old act stream ≡ Ok new → Receives old act new)
+    × (Receives old act new → after_receiving old act stream ≡ Ok new)</code></pre><p>The functions take exactly the RFC&#39;s edges, so everything else is an error.</p>
+<p class="small">Stated in specs/Phases.antt, proved by follows_received in proofs/PhaseLaws.antt.</p></div>
+<div class="item" id="t-FollowsSent"><span class="label">Proved</span><pre><code>abbrev pub FollowsSent : Type 0
+FollowsSent = (old new : Phase) (act : Act) →
+    (after_sending old act ≡ Some new → Sends old act new) × (Sends old act new → after_sending old act ≡ Some new)</code></pre><p class="small">Stated in specs/Phases.antt, proved by follows_sent in proofs/PhaseLaws.antt.</p></div>
+<h2 id="trust">What this crate rests on</h2>
+<table>
+<tr><td>Checked by</td><td>A Bazel build of the crate with its proofs. rattle-doc’s rule takes the crate’s theorem as an input, so these pages could only be made after that check passed, for this very source.</td></tr>
+<tr><td>Contracts</td><td>The text of each contract here was found in the contracts that the build checked.</td></tr>
+<tr><td>Axioms</td><td>None</td></tr>
+<tr><td>Foreign functions</td><td>None</td></tr>
+<tr><td>Unproved modules</td><td>None in this crate. Below it: core has 4; std has 5; alloc has 3. A program that reaches one of those gets no verdict.</td></tr>
+<tr><td><code>unsafe</code> functions</td><td>None</td></tr>
+<tr><td>Crates below it</td><td>Only Rattle’s standard library</td></tr>
+<tr><td>Always trusted</td><td>Rattle’s front end and proof checker, and its models of x86-64 and Linux</td></tr>
+<tr><td>Good to know</td><td>A library’s contracts count fully only once a verified program uses them.</td></tr>
+</table>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

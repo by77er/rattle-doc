@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>async_core::sources — rattle_async</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>async_core</b></a>
+<span class="small">rattle_async 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="direction.html">direction</a>
+<a href="place.html">place</a>
+<a href="seat.html">seat</a>
+<a href="shelf.html">shelf</a>
+<a href="sources.html" aria-current="page">sources</a>
+<a href="state.html">state</a>
+<a href="table.html">table</a>
+<a href="tasks.html">tasks</a>
+<a href="timers.html">timers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>async_core::sources</code></h1>
+<p>The sockets that the runtime watches, and who waits for each.</p>
+<p><span class="label">All 8 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Types</h2>
+<div class="item" id="Source"><pre><code>pub struct <a href="sources.html#Source">Source</a>&lt;W&gt; {
+    pub read: <a href="direction.html#Direction">Direction</a>&lt;W&gt;,
+    pub write: <a href="direction.html#Direction">Direction</a>&lt;W&gt;,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L14">source</a></div>
+<div class="item" id="Side"><pre><code>pub enum <a href="sources.html#Side">Side</a> {
+    Read,
+    Write,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L20">source</a></div>
+<div class="item" id="Sources"><pre><code>pub struct <a href="sources.html#Sources">Sources</a>&lt;W&gt; { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L41">source</a><p class="part">Always true of every <code>Sources</code></p><pre><code>fresh: <a href="#Sources~d-Pools-HoldsNoneFrom">HoldsNoneFrom</a> next_id all</code></pre><details id="Sources~d-Pools-HoldsNoneFrom"><summary>Definition used: HoldsNoneFrom</summary><pre><code>abbrev pub HoldsNoneFrom : {V : Type 0} → ℕ → Table V → Type 0
+HoldsNoneFrom start table = (key : ℕ) → start ≤ key → place_of key table.index ≡ None</code></pre><p>The table has nothing under any number from this one on.</p>
+<p class="small">In <a href="specs.html#d-Pools-HoldsNoneFrom">specs/Pools.antt</a>.</p></details></div>
+<div class="item" id="Sources.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; <a href="sources.html#Sources">Sources</a>&lt;W&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L53">source</a><p class="part">You get</p><pre><code><a href="#Sources.new~d-Tables-HasNone">HasNone</a> result.all</code></pre><details id="Sources.new~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Sources.add"><span class="label">Proved</span><pre><code>pub fn add(&amp;mut self) -&gt; Option&lt;u64&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L60">source</a><p>A number for a new socket, which no other has. It is below 2^64 - 1.</p>
+<p class="part">You get</p><pre><code>elim result [
+    | None ↦ <a href="#Sources.add~d-ReactorHistory-Changes">Changes</a> <a href="#Sources.add~d-ReactorHistory-SourceEvent">full</a> self.old self.new
+    | Some id ↦ (id &lt; 2 ^ 64 - 1) × (<a href="#Sources.add~d-Tables-held">held</a> id self.old.all ≡ None) × <a href="#Sources.add~d-ReactorHistory-Changes">Changes</a> (<a href="#Sources.add~d-ReactorHistory-SourceEvent">opened</a> id) self.old self.new
+]</code></pre><details id="Sources.add~d-ReactorHistory-Changes"><summary>Definition used: Changes</summary><pre><code>abbrev pub Changes : SourceEvent W → (old new : Sources W) → Type 0
+Changes (opened id) old new =
+    (id ≡ old.next_id) × (new.next_id ≡ old.next_id + 1)
+    × ((other : ℕ) → (other ≡ id → ⊥) → held other new.all ≡ held other old.all)
+Changes (shut id) old new = Puts id None old.all new.all × (new.next_id ≡ old.next_id)
+Changes (tried id side) old new = Alters id (cleared side) old new
+Changes (awaited id side waker) old new = Alters id (λ source. (waited side waker source).1) old new
+Changes (unawaited id side) old new = Alters id (forgotten side) old new
+Changes (sprang id side) old new = Alters id (fired side) old new
+Changes full old new = new ≡ old</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Changes">specs/ReactorHistory.antt</a>.</p></details><details id="Sources.add~d-ReactorHistory-SourceEvent"><summary>Definition used: SourceEvent</summary><pre><code>pub data SourceEvent (W : Type 0) : Type 0 where
+  -- A new socket gets this number.
+  opened : ℕ → SourceEvent W
+  -- The socket is gone.
+  shut : ℕ → SourceEvent W
+  tried : ℕ → Side → SourceEvent W
+  -- A future waits for the socket, or is told to try again.
+  awaited : ℕ → Side → W → SourceEvent W
+  -- The future that waited is gone.
+  unawaited : ℕ → Side → SourceEvent W
+  -- The socket became ready, and the reactor takes the waker.
+  sprang : ℕ → Side → SourceEvent W
+  -- There was no number left.
+  full : SourceEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-SourceEvent">specs/ReactorHistory.antt</a>.</p></details><details id="Sources.add~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Sources.remove"><span class="label">Proved</span><pre><code>pub fn remove(&amp;mut self, id: u64) -&gt; Option&lt;<a href="sources.html#Source">Source</a>&lt;W&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L79">source</a><p class="part">You get</p><pre><code>(result ≡ <a href="#Sources.remove~d-Tables-held">held</a> id self.old.all) × <a href="#Sources.remove~d-ReactorHistory-Changes">Changes</a> (<a href="#Sources.remove~d-ReactorHistory-SourceEvent">shut</a> id) self.old self.new</code></pre><details id="Sources.remove~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details id="Sources.remove~d-ReactorHistory-Changes"><summary>Definition used: Changes</summary><pre><code>abbrev pub Changes : SourceEvent W → (old new : Sources W) → Type 0
+Changes (opened id) old new =
+    (id ≡ old.next_id) × (new.next_id ≡ old.next_id + 1)
+    × ((other : ℕ) → (other ≡ id → ⊥) → held other new.all ≡ held other old.all)
+Changes (shut id) old new = Puts id None old.all new.all × (new.next_id ≡ old.next_id)
+Changes (tried id side) old new = Alters id (cleared side) old new
+Changes (awaited id side waker) old new = Alters id (λ source. (waited side waker source).1) old new
+Changes (unawaited id side) old new = Alters id (forgotten side) old new
+Changes (sprang id side) old new = Alters id (fired side) old new
+Changes full old new = new ≡ old</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Changes">specs/ReactorHistory.antt</a>.</p></details><details id="Sources.remove~d-ReactorHistory-SourceEvent"><summary>Definition used: SourceEvent</summary><pre><code>pub data SourceEvent (W : Type 0) : Type 0 where
+  -- A new socket gets this number.
+  opened : ℕ → SourceEvent W
+  -- The socket is gone.
+  shut : ℕ → SourceEvent W
+  tried : ℕ → Side → SourceEvent W
+  -- A future waits for the socket, or is told to try again.
+  awaited : ℕ → Side → W → SourceEvent W
+  -- The future that waited is gone.
+  unawaited : ℕ → Side → SourceEvent W
+  -- The socket became ready, and the reactor takes the waker.
+  sprang : ℕ → Side → SourceEvent W
+  -- There was no number left.
+  full : SourceEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-SourceEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Sources.is_empty"><span class="label">Proved</span><pre><code>pub fn is_empty(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L85">source</a><p class="part">You get</p><pre><code>result ≡ true → <a href="#Sources.is_empty~d-Tables-HasNone">HasNone</a> self.now.all</code></pre><details id="Sources.is_empty~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Sources.clear"><span class="label">Proved</span><pre><code>pub fn clear(&amp;mut self, id: u64, side: <a href="sources.html#Side">Side</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L92">source</a><p>Say this before each try.</p>
+<p class="part">You get</p><pre><code><a href="#Sources.clear~d-ReactorHistory-Changes">Changes</a> (<a href="#Sources.clear~d-ReactorHistory-SourceEvent">tried</a> id side) self.old self.new</code></pre><details id="Sources.clear~d-ReactorHistory-Changes"><summary>Definition used: Changes</summary><pre><code>abbrev pub Changes : SourceEvent W → (old new : Sources W) → Type 0
+Changes (opened id) old new =
+    (id ≡ old.next_id) × (new.next_id ≡ old.next_id + 1)
+    × ((other : ℕ) → (other ≡ id → ⊥) → held other new.all ≡ held other old.all)
+Changes (shut id) old new = Puts id None old.all new.all × (new.next_id ≡ old.next_id)
+Changes (tried id side) old new = Alters id (cleared side) old new
+Changes (awaited id side waker) old new = Alters id (λ source. (waited side waker source).1) old new
+Changes (unawaited id side) old new = Alters id (forgotten side) old new
+Changes (sprang id side) old new = Alters id (fired side) old new
+Changes full old new = new ≡ old</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Changes">specs/ReactorHistory.antt</a>.</p></details><details id="Sources.clear~d-ReactorHistory-SourceEvent"><summary>Definition used: SourceEvent</summary><pre><code>pub data SourceEvent (W : Type 0) : Type 0 where
+  -- A new socket gets this number.
+  opened : ℕ → SourceEvent W
+  -- The socket is gone.
+  shut : ℕ → SourceEvent W
+  tried : ℕ → Side → SourceEvent W
+  -- A future waits for the socket, or is told to try again.
+  awaited : ℕ → Side → W → SourceEvent W
+  -- The future that waited is gone.
+  unawaited : ℕ → Side → SourceEvent W
+  -- The socket became ready, and the reactor takes the waker.
+  sprang : ℕ → Side → SourceEvent W
+  -- There was no number left.
+  full : SourceEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-SourceEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Sources.wait"><span class="label">Proved</span><pre><code>pub fn wait(&amp;mut self, id: u64, side: <a href="sources.html#Side">Side</a>, waker: W) -&gt; <a href="direction.html#Wait">Wait</a>&lt;W&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L100">source</a><p class="part">You get</p><pre><code>gives: result ≡ elim (<a href="#Sources.wait~d-Tables-held">held</a> id self.old.all) [ Some it ↦ (<a href="#Sources.wait~d-Sources-waited">waited</a> side waker it).0 | None ↦ <span class="from" title="from Rattle.async_core.types">Ready</span> waker ]
+step: <a href="#Sources.wait~d-ReactorHistory-Changes">Changes</a> (<a href="#Sources.wait~d-ReactorHistory-SourceEvent">awaited</a> id side waker) self.old self.new</code></pre><details id="Sources.wait~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details id="Sources.wait~d-Sources-waited"><summary>Definition used: waited</summary><pre><code>abbrev pub waited : Side → W → Source W → Wait W × Source W
+waited side waker source =
+    cond (side_of side source).is_ready (Ready waker, source)
+      (Stored (side_of side source).waiter, stored side waker source)</code></pre><p>A socket that became ready since the last <code>clear</code> has to be tried again.</p>
+<p class="small">In <a href="specs.html#d-Sources-waited">specs/Sources.antt</a>.</p></details><details id="Sources.wait~d-ReactorHistory-Changes"><summary>Definition used: Changes</summary><pre><code>abbrev pub Changes : SourceEvent W → (old new : Sources W) → Type 0
+Changes (opened id) old new =
+    (id ≡ old.next_id) × (new.next_id ≡ old.next_id + 1)
+    × ((other : ℕ) → (other ≡ id → ⊥) → held other new.all ≡ held other old.all)
+Changes (shut id) old new = Puts id None old.all new.all × (new.next_id ≡ old.next_id)
+Changes (tried id side) old new = Alters id (cleared side) old new
+Changes (awaited id side waker) old new = Alters id (λ source. (waited side waker source).1) old new
+Changes (unawaited id side) old new = Alters id (forgotten side) old new
+Changes (sprang id side) old new = Alters id (fired side) old new
+Changes full old new = new ≡ old</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Changes">specs/ReactorHistory.antt</a>.</p></details><details id="Sources.wait~d-ReactorHistory-SourceEvent"><summary>Definition used: SourceEvent</summary><pre><code>pub data SourceEvent (W : Type 0) : Type 0 where
+  -- A new socket gets this number.
+  opened : ℕ → SourceEvent W
+  -- The socket is gone.
+  shut : ℕ → SourceEvent W
+  tried : ℕ → Side → SourceEvent W
+  -- A future waits for the socket, or is told to try again.
+  awaited : ℕ → Side → W → SourceEvent W
+  -- The future that waited is gone.
+  unawaited : ℕ → Side → SourceEvent W
+  -- The socket became ready, and the reactor takes the waker.
+  sprang : ℕ → Side → SourceEvent W
+  -- There was no number left.
+  full : SourceEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-SourceEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Sources.fire"><span class="label">Proved</span><pre><code>pub fn fire(&amp;mut self, id: u64, side: <a href="sources.html#Side">Side</a>) -&gt; Option&lt;W&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L112">source</a><p class="part">You get</p><pre><code>gives: result ≡ elim (<a href="#Sources.fire~d-Tables-held">held</a> id self.old.all) [ Some it ↦ (<a href="#Sources.fire~d-Sources-side_of">side_of</a> side it).waiter | None ↦ None ]
+step: <a href="#Sources.fire~d-ReactorHistory-Changes">Changes</a> (<a href="#Sources.fire~d-ReactorHistory-SourceEvent">sprang</a> id side) self.old self.new</code></pre><details id="Sources.fire~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details id="Sources.fire~d-Sources-side_of"><summary>Definition used: side_of</summary><pre><code>abbrev pub side_of : Side → Source W → Direction W
+side_of Read source = source.read
+side_of Write source = source.write</code></pre><p class="small">In <a href="specs.html#d-Sources-side_of">specs/Sources.antt</a>.</p></details><details id="Sources.fire~d-ReactorHistory-Changes"><summary>Definition used: Changes</summary><pre><code>abbrev pub Changes : SourceEvent W → (old new : Sources W) → Type 0
+Changes (opened id) old new =
+    (id ≡ old.next_id) × (new.next_id ≡ old.next_id + 1)
+    × ((other : ℕ) → (other ≡ id → ⊥) → held other new.all ≡ held other old.all)
+Changes (shut id) old new = Puts id None old.all new.all × (new.next_id ≡ old.next_id)
+Changes (tried id side) old new = Alters id (cleared side) old new
+Changes (awaited id side waker) old new = Alters id (λ source. (waited side waker source).1) old new
+Changes (unawaited id side) old new = Alters id (forgotten side) old new
+Changes (sprang id side) old new = Alters id (fired side) old new
+Changes full old new = new ≡ old</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Changes">specs/ReactorHistory.antt</a>.</p></details><details id="Sources.fire~d-ReactorHistory-SourceEvent"><summary>Definition used: SourceEvent</summary><pre><code>pub data SourceEvent (W : Type 0) : Type 0 where
+  -- A new socket gets this number.
+  opened : ℕ → SourceEvent W
+  -- The socket is gone.
+  shut : ℕ → SourceEvent W
+  tried : ℕ → Side → SourceEvent W
+  -- A future waits for the socket, or is told to try again.
+  awaited : ℕ → Side → W → SourceEvent W
+  -- The future that waited is gone.
+  unawaited : ℕ → Side → SourceEvent W
+  -- The socket became ready, and the reactor takes the waker.
+  sprang : ℕ → Side → SourceEvent W
+  -- There was no number left.
+  full : SourceEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-SourceEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Sources.forget"><span class="label">Proved</span><pre><code>pub fn forget(&amp;mut self, id: u64, side: <a href="sources.html#Side">Side</a>) -&gt; Option&lt;W&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/sources.rt#L119">source</a><p class="part">You get</p><pre><code>gives: result ≡ elim (<a href="#Sources.forget~d-Tables-held">held</a> id self.old.all) [ Some it ↦ (<a href="#Sources.forget~d-Sources-side_of">side_of</a> side it).waiter | None ↦ None ]
+step: <a href="#Sources.forget~d-ReactorHistory-Changes">Changes</a> (<a href="#Sources.forget~d-ReactorHistory-SourceEvent">unawaited</a> id side) self.old self.new</code></pre><details id="Sources.forget~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details id="Sources.forget~d-Sources-side_of"><summary>Definition used: side_of</summary><pre><code>abbrev pub side_of : Side → Source W → Direction W
+side_of Read source = source.read
+side_of Write source = source.write</code></pre><p class="small">In <a href="specs.html#d-Sources-side_of">specs/Sources.antt</a>.</p></details><details id="Sources.forget~d-ReactorHistory-Changes"><summary>Definition used: Changes</summary><pre><code>abbrev pub Changes : SourceEvent W → (old new : Sources W) → Type 0
+Changes (opened id) old new =
+    (id ≡ old.next_id) × (new.next_id ≡ old.next_id + 1)
+    × ((other : ℕ) → (other ≡ id → ⊥) → held other new.all ≡ held other old.all)
+Changes (shut id) old new = Puts id None old.all new.all × (new.next_id ≡ old.next_id)
+Changes (tried id side) old new = Alters id (cleared side) old new
+Changes (awaited id side waker) old new = Alters id (λ source. (waited side waker source).1) old new
+Changes (unawaited id side) old new = Alters id (forgotten side) old new
+Changes (sprang id side) old new = Alters id (fired side) old new
+Changes full old new = new ≡ old</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-Changes">specs/ReactorHistory.antt</a>.</p></details><details id="Sources.forget~d-ReactorHistory-SourceEvent"><summary>Definition used: SourceEvent</summary><pre><code>pub data SourceEvent (W : Type 0) : Type 0 where
+  -- A new socket gets this number.
+  opened : ℕ → SourceEvent W
+  -- The socket is gone.
+  shut : ℕ → SourceEvent W
+  tried : ℕ → Side → SourceEvent W
+  -- A future waits for the socket, or is told to try again.
+  awaited : ℕ → Side → W → SourceEvent W
+  -- The future that waited is gone.
+  unawaited : ℕ → Side → SourceEvent W
+  -- The socket became ready, and the reactor takes the waker.
+  sprang : ℕ → Side → SourceEvent W
+  -- There was no number left.
+  full : SourceEvent W</code></pre><p class="small">In <a href="specs.html#d-ReactorHistory-SourceEvent">specs/ReactorHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;W&gt; HasKey for <a href="sources.html#Sources">Sources</a>&lt;W&gt;
+</code></pre></details>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

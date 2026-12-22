@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>Definitions of async_core</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>async_core</b></a>
+<span class="small">rattle_async 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="direction.html">direction</a>
+<a href="place.html">place</a>
+<a href="seat.html">seat</a>
+<a href="shelf.html">shelf</a>
+<a href="sources.html">sources</a>
+<a href="state.html">state</a>
+<a href="table.html">table</a>
+<a href="tasks.html">tasks</a>
+<a href="timers.html">timers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Definitions of <code>async_core</code></h1>
+<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>
+<h2>Rattle.async_core.specs.Pools</h2>
+<div class="item" id="d-Pools-HoldsNoneFrom"><pre><code>abbrev pub HoldsNoneFrom : {V : Type 0} → ℕ → Table V → Type 0
+HoldsNoneFrom start table = (key : ℕ) → start ≤ key → place_of key table.index ≡ None</code></pre><p>The table has nothing under any number from this one on.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Pools.antt#L7">source</a></div>
+<h2>Rattle.async_core.specs.ReactorHistory</h2>
+<div class="item" id="d-ReactorHistory-Turns"><pre><code>abbrev pub Turns : TimerEvent W → (old new : Timers W) → Type 0
+Turns (timed key waker) old new = Puts key (Some waker) old.waiting new.waiting
+Turns (untimed key) old new = Puts key None old.waiting new.waiting
+Turns (rang key) old new = Puts key None old.waiting new.waiting
+Turns counted old new = new.waiting ≡ old.waiting</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L39">source</a></div>
+<div class="item" id="d-ReactorHistory-TimerHistory"><pre><code>unfoldable pub TimerHistory : List (TimerEvent W) → (old new : Timers W) → Type 0
+TimerHistory [] old new = new ≡ old
+TimerHistory (event ∷ later) old new = (next : Timers W) × Turns event old next × TimerHistory later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L45">source</a></div>
+<div class="item" id="d-ReactorHistory-IsTimed"><pre><code>abbrev pub IsTimed : ℕ → TimerEvent W → Type 0
+IsTimed key event = (waker : W) × (event ≡ timed key waker)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L49">source</a></div>
+<div class="item" id="d-ReactorHistory-NeverTimed"><pre><code>unfoldable pub NeverTimed : ℕ → List (TimerEvent W) → Type 0
+NeverTimed key [] = Unit {0}
+NeverTimed key (event ∷ later) = (IsTimed key event → ⊥) × NeverTimed key later</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L52">source</a></div>
+<div class="item" id="d-ReactorHistory-Alters"><pre><code>abbrev pub Alters : ℕ → (Source W → Source W) → (old new : Sources W) → Type 0
+Alters id change old new =
+    Puts id (changed change (held id old.all)) old.all new.all × (new.next_id ≡ old.next_id)</code></pre><p>What one step does to a socket&#39;s entry.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L57">source</a></div>
+<div class="item" id="d-ReactorHistory-Changes"><pre><code>abbrev pub Changes : SourceEvent W → (old new : Sources W) → Type 0
+Changes (opened id) old new =
+    (id ≡ old.next_id) × (new.next_id ≡ old.next_id + 1)
+    × ((other : ℕ) → (other ≡ id → ⊥) → held other new.all ≡ held other old.all)
+Changes (shut id) old new = Puts id None old.all new.all × (new.next_id ≡ old.next_id)
+Changes (tried id side) old new = Alters id (cleared side) old new
+Changes (awaited id side waker) old new = Alters id (λ source. (waited side waker source).1) old new
+Changes (unawaited id side) old new = Alters id (forgotten side) old new
+Changes (sprang id side) old new = Alters id (fired side) old new
+Changes full old new = new ≡ old</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L61">source</a></div>
+<div class="item" id="d-ReactorHistory-SourceHistory"><pre><code>unfoldable pub SourceHistory : List (SourceEvent W) → (old new : Sources W) → Type 0
+SourceHistory [] old new = new ≡ old
+SourceHistory (event ∷ later) old new = (next : Sources W) × Changes event old next × SourceHistory later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L72">source</a></div>
+<div class="item" id="d-ReactorHistory-IsAwaited"><pre><code>abbrev pub IsAwaited : ℕ → Side → SourceEvent W → Type 0
+IsAwaited id side event = (waker : W) × (event ≡ awaited id side waker)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L76">source</a></div>
+<div class="item" id="d-ReactorHistory-NeverAwaited"><pre><code>unfoldable pub NeverAwaited : ℕ → Side → List (SourceEvent W) → Type 0
+NeverAwaited id side [] = Unit {0}
+NeverAwaited id side (event ∷ later) = (IsAwaited id side event → ⊥) × NeverAwaited id side later</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L79">source</a></div>
+<div class="item" id="d-ReactorHistory-NeverTried"><pre><code>unfoldable pub NeverTried : ℕ → Side → List (SourceEvent W) → Type 0
+NeverTried id side [] = Unit {0}
+NeverTried id side (event ∷ later) = (event ≡ tried id side → ⊥) × NeverTried id side later</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L83">source</a></div>
+<div class="item" id="d-ReactorHistory-ForgottenTimerStaysGone"><pre><code>abbrev pub ForgottenTimerStaysGone : Type 0
+ForgottenTimerStaysGone = (old new : Timers W) (key : ℕ) (later : List (TimerEvent W))
+    → TimerHistory (untimed key ∷ later) old new → NeverTimed key later → held key new.waiting ≡ None</code></pre><p>Once a sleeping future is gone, the reactor has nothing of its timer, whatever the others do.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L89">source</a></div>
+<div class="item" id="d-ReactorHistory-ClosedSocketStaysGone"><pre><code>abbrev pub ClosedSocketStaysGone : Type 0
+ClosedSocketStaysGone = (old new : Sources W) (id : ℕ) (later : List (SourceEvent W)) → id &lt; old.next_id
+    → SourceHistory (shut id ∷ later) old new → held id new.all ≡ None</code></pre><p>Once a socket is gone, the reactor has nothing under its number, for good. No other socket ever gets that number.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L94">source</a></div>
+<div class="item" id="d-ReactorHistory-ForgottenWaiterStaysGone"><pre><code>abbrev pub ForgottenWaiterStaysGone : Type 0
+ForgottenWaiterStaysGone = (old new : Sources W) (id : ℕ) (side : Side) (later : List (SourceEvent W))
+    → id &lt; old.next_id → SourceHistory (unawaited id side ∷ later) old new → NeverAwaited id side later
+    → (source : Source W) → held id new.all ≡ Some source → (side_of side source).waiter ≡ None</code></pre><p>Once a future that waited for a socket is gone, the reactor has no waker of it, though the socket is still there.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L99">source</a></div>
+<div class="item" id="d-ReactorHistory-NoEventIsLost"><pre><code>abbrev pub NoEventIsLost : Type 0
+NoEventIsLost = (old new : Sources W) (id : ℕ) (side : Side) (later : List (SourceEvent W))
+    → id &lt; old.next_id → SourceHistory (sprang id side ∷ later) old new → NeverTried id side later
+    → (source : Source W) → held id new.all ≡ Some source → (side_of side source).is_ready ≡ true</code></pre><p>An event is remembered until the next try. So a future that then wants to wait is told to try again.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L105">source</a></div>
+<div class="item" id="d-ReactorHistory-TimerEvent"><pre><code>pub data TimerEvent (W : Type 0) : Type 0 where
+  -- A future waits for the time in the key.
+  timed : ℕ → W → TimerEvent W
+  -- The future is gone.
+  untimed : ℕ → TimerEvent W
+  -- The time has come, and the reactor takes the waker.
+  rang : ℕ → TimerEvent W
+  -- Nothing changes but the number of the next timer.
+  counted : TimerEvent W</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L13">source</a></div>
+<div class="item" id="d-ReactorHistory-SourceEvent"><pre><code>pub data SourceEvent (W : Type 0) : Type 0 where
+  -- A new socket gets this number.
+  opened : ℕ → SourceEvent W
+  -- The socket is gone.
+  shut : ℕ → SourceEvent W
+  tried : ℕ → Side → SourceEvent W
+  -- A future waits for the socket, or is told to try again.
+  awaited : ℕ → Side → W → SourceEvent W
+  -- The future that waited is gone.
+  unawaited : ℕ → Side → SourceEvent W
+  -- The socket became ready, and the reactor takes the waker.
+  sprang : ℕ → Side → SourceEvent W
+  -- There was no number left.
+  full : SourceEvent W</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/ReactorHistory.antt#L23">source</a></div>
+<h2>Rattle.async_core.specs.Shelves</h2>
+<div class="item" id="d-Shelves-Pushed"><pre><code>abbrev pub Pushed : J → (old new : Shelf J B) → Type 0
+Pushed job old new = (new.jobs ≡ old.jobs ++ [ job ]) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ None)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L14">source</a></div>
+<div class="item" id="d-Shelves-Gave"><pre><code>abbrev pub Gave : J → (old new : Shelf J B) → Type 0
+Gave job old new = (old.jobs ≡ job ∷ new.jobs) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ old.sleeper)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L17">source</a></div>
+<div class="item" id="d-Shelves-Looked"><pre><code>abbrev pub Looked : Next J → ℕ → (old new : Shelf J B) → Type 0
+Looked (Run held) others old new = Gave held.field-0 old new
+Looked (Search search) others old new = (new ≡ old) × (old.jobs ≡ []) × (old.is_over ≡ false) × (search.left ≡ others)
+Looked Stop others old new = (new ≡ old) × (old.jobs ≡ []) × (old.is_over ≡ true)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L20">source</a></div>
+<div class="item" id="d-Shelves-Lost"><pre><code>abbrev pub Lost : J → List J → (old new : Shelf J B) → Type 0
+Lost first rest old new =
+    (old.jobs ≡ first ∷ (rest ++ new.jobs)) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ old.sleeper)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L25">source</a></div>
+<div class="item" id="d-Shelves-Robbed"><pre><code>abbrev pub Robbed : Haul J → ℕ → (old new : Shelf J B) → Type 0
+Robbed (Took stolen) left old new = Lost stolen.first stolen.rest old new
+Robbed (Nothing search) left old new = (new ≡ old) × (search.left + 1 ≡ left)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L29">source</a></div>
+<div class="item" id="d-Shelves-Landed"><pre><code>abbrev pub Landed : List J → (old new : Shelf J B) → Type 0
+Landed rest old new = (new.jobs ≡ rest ++ old.jobs) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ None)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L33">source</a></div>
+<div class="item" id="d-Shelves-LeftBell"><pre><code>abbrev pub LeftBell : B → (old new : Shelf J B) → Type 0
+LeftBell bell old new =
+    (old.jobs ≡ []) × (new.jobs ≡ []) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ Some bell)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L36">source</a></div>
+<div class="item" id="d-Shelves-Rested"><pre><code>abbrev pub Rested : Rest B → B → (old new : Shelf J B) → Type 0
+Rested (Sleep _) bell old new = LeftBell bell old new
+Rested (Look _ given) bell old new = (new ≡ old) × (given ≡ bell)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L40">source</a></div>
+<div class="item" id="d-Shelves-Woke"><pre><code>abbrev pub Woke : Result Risen Asleep → Shelf J B → Type 0
+Woke (Ok _) it = it.sleeper ≡ None
+Woke (Err _) it = it.sleeper ≡ None → ⊥</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L44">source</a></div>
+<div class="item" id="d-Shelves-Called"><pre><code>abbrev pub Called : (old new : Shelf J B) → Type 0
+Called old new = (new.jobs ≡ old.jobs) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ None)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L48">source</a></div>
+<div class="item" id="d-Shelves-Closed"><pre><code>abbrev pub Closed : (old new : Shelf J B) → Type 0
+Closed old new = (new.jobs ≡ old.jobs) × (new.is_over ≡ true) × (new.sleeper ≡ None)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L51">source</a></div>
+<div class="item" id="d-Shelves-Rose"><pre><code>abbrev pub Rose : (old new : Shelf J B) → Type 0
+Rose old new = (new.jobs ≡ old.jobs) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ None)</code></pre><p>It is <code>Called</code>, and then <code>Woke</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L55">source</a></div>
+<div class="item" id="d-Shelves-bell_for"><pre><code>abbrev pub bell_for : Option S → T → Bell T
+bell_for None thread = Thread thread
+bell_for (Some _) thread = Reactor</code></pre><p>A worker with the seat waits for events, and any other one in <code>park</code>.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L60">source</a></div>
+<div class="item" id="d-Shelves-NoneWaits"><pre><code>abbrev pub NoneWaits : {J B : Type 0} → List J → Option B → Bool → Type 0
+NoneWaits jobs sleeper is_over = (sleeper ≡ None) ⊎ ((jobs ≡ []) × (is_over ≡ false))</code></pre><p>A worker that sleeps has no job, and the runtime isn&#39;t over.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Shelves.antt#L10">source</a></div>
+<h2>Rattle.async_core.specs.Sources</h2>
+<div class="item" id="d-Sources-side_of"><pre><code>abbrev pub side_of : Side → Source W → Direction W
+side_of Read source = source.read
+side_of Write source = source.write</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Sources.antt#L9">source</a></div>
+<div class="item" id="d-Sources-with_side"><pre><code>abbrev pub with_side : Side → Direction W → Source W → Source W
+with_side Read it source = record source { read = it }
+with_side Write it source = record source { write = it }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Sources.antt#L13">source</a></div>
+<div class="item" id="d-Sources-cleared"><pre><code>abbrev pub cleared : Side → Source W → Source W
+cleared side source = with_side side (record (side_of side source) { is_ready = false }) source</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Sources.antt#L17">source</a></div>
+<div class="item" id="d-Sources-fired"><pre><code>abbrev pub fired : Side → Source W → Source W
+fired side source = with_side side (record { is_ready = true; waiter = None }) source</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Sources.antt#L20">source</a></div>
+<div class="item" id="d-Sources-forgotten"><pre><code>abbrev pub forgotten : Side → Source W → Source W
+forgotten side source = with_side side (record (side_of side source) { waiter = None }) source</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Sources.antt#L23">source</a></div>
+<div class="item" id="d-Sources-stored"><pre><code>abbrev pub stored : Side → W → Source W → Source W
+stored side waker source = with_side side (record { is_ready = false; waiter = Some waker }) source</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Sources.antt#L26">source</a></div>
+<div class="item" id="d-Sources-waited"><pre><code>abbrev pub waited : Side → W → Source W → Wait W × Source W
+waited side waker source =
+    cond (side_of side source).is_ready (Ready waker, source)
+      (Stored (side_of side source).waiter, stored side waker source)</code></pre><p>A socket that became ready since the last <code>clear</code> has to be tried again.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Sources.antt#L30">source</a></div>
+<div class="item" id="d-Sources-changed"><pre><code>abbrev pub changed : (Source W → Source W) → Option (Source W) → Option (Source W)
+changed change (Some it) = Some (change it)
+changed _ None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Sources.antt#L35">source</a></div>
+<h2>Rattle.async_core.specs.Stages</h2>
+<div class="item" id="d-Stages-Stage"><pre><code>pub data Stage : Type 0 where
+  idle : Stage
+  scheduled : Stage
+  running : Stage
+  notified : Stage
+  done : Stage</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L7">source</a></div>
+<div class="item" id="d-Stages-stage_of"><pre><code>abbrev pub stage_of : {P : Type 0} → Phase P → Stage
+stage_of (Idle _ _) = idle
+stage_of Scheduled = scheduled
+stage_of Running = running
+stage_of Notified = notified
+stage_of Done = done</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L14">source</a></div>
+<div class="item" id="d-Stages-wake"><pre><code>abbrev pub wake : Stage → Stage
+wake idle = scheduled
+wake scheduled = scheduled
+wake running = notified
+wake notified = notified
+wake done = done</code></pre><p>A wake during a poll is remembered. Only a task that is done, or is going to be polled anyway, ignores one.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L22">source</a></div>
+<div class="item" id="d-Stages-code"><pre><code>abbrev pub code : Stage → ℕ
+code idle = 0
+code scheduled = 1
+code running = 2
+code notified = 2
+code done = 3</code></pre><p>The number that both halves have. A token at 1 is in the queue, and one at 2 is with a thread that polls.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L30">source</a></div>
+<div class="item" id="d-Stages-IsToken"><pre><code>abbrev pub IsToken : Stage → (mine token : Owned) → Type 0
+IsToken stage mine token = (token.name ≡ mine.name) × (count token ≡ code stage)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L37">source</a></div>
+<div class="item" id="d-Stages-Agrees"><pre><code>abbrev pub Agrees : {P : Type 0} → Phase P → Owned → Type 0
+Agrees (Idle _ token) mine = (count mine ≡ 0) × IsToken idle mine token
+Agrees Scheduled mine = count mine ≡ 1
+Agrees Running mine = count mine ≡ 2
+Agrees Notified mine = count mine ≡ 2
+Agrees Done mine = count mine ≡ 3</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L40">source</a></div>
+<div class="item" id="d-Stages-GivesIfIdle"><pre><code>abbrev pub GivesIfIdle : {P : Type 0} → Phase P → Owned → Option (P × Owned) → Type 0
+GivesIfIdle (Idle future _) mine (Some given) = (given.0 ≡ future) × IsToken scheduled mine given.1
+GivesIfIdle (Idle _ _) _ None = ⊥
+GivesIfIdle _ _ given = given ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L47">source</a></div>
+<div class="item" id="d-Stages-settle"><pre><code>abbrev pub settle : Stage → Stage
+settle running = idle
+settle notified = scheduled
+settle other = other</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L52">source</a></div>
+<div class="item" id="d-Stages-Settles"><pre><code>abbrev pub Settles : {P : Type 0} → (old : Phase P) → P → (new : Phase P) → Owned → Option (P × Owned) → Type 0
+Settles Notified future _ mine (Some given) = (given.0 ≡ future) × IsToken scheduled mine given.1
+Settles Running future (Idle kept _) _ None = kept ≡ future
+Settles _ _ _ _ _ = ⊥</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stages.antt#L57">source</a></div>
+<h2>Rattle.async_core.specs.Stealing</h2>
+<div class="item" id="d-Stealing-is_none"><pre><code>abbrev pub is_none : Option J → Bool
+is_none None = true
+is_none (Some _) = false</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L35">source</a></div>
+<div class="item" id="d-Stealing-apply"><pre><code>abbrev pub apply : Step J → State J → State J
+apply (pushes w job) s = record s { queues = set s.queues w (s.queues w ++ [ job ]) }
+apply (turns w) s = record s {
+  queues = set s.queues w (drop 1 (s.queues w));
+  searches = set s.searches w (is_none (get_elem? (s.queues w) 0));</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L39">source</a></div>
+<div class="item" id="d-Stealing-May"><pre><code>abbrev pub May : Step J → State J → Type 0
+May (pushes _ _) _ = ⊤
+May (turns w) s = s.searches w ≡ false
+May (steals _ t _) s = (s.searches t ≡ true) × (s.hands t ≡ [])
+May (lands w) s = s.searches w ≡ true
+May idles _ = ⊤</code></pre><p>What the code does: only a worker that searches steals, and it lands before it steals again.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L57">source</a></div>
+<div class="item" id="d-Stealing-runs"><pre><code>abbrev pub runs : Step J → State J → Option J
+runs (pushes _ _) _ = None
+runs (turns w) s = get_elem? (s.queues w) 0
+runs (steals v _ _) s = get_elem? (s.queues v) 0
+runs (lands _) _ = None
+runs idles _ = None</code></pre><p>The job that the step runs.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L65">source</a></div>
+<div class="item" id="d-Stealing-after"><pre><code>unfoldable pub after : (start : State J) (steps : ℕ → Step J) → ℕ → State J
+after start steps zero = start
+after start steps (suc n) = apply (steps n) (after start steps n)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L72">source</a></div>
+<div class="item" id="d-Stealing-IsRun"><pre><code>pub record IsRun (start : State J) (steps : ℕ → Step J) : Type 0 where
+  pub may : (n : ℕ) → May (steps n) (after start steps n)
+  -- A worker that isn&#39;t searching looks at its queue in the end, unless thieves have emptied it. For this the
+  -- worker has to be awake, which `none_waits` in `shelf.rt` sees to, and every poll has to return.
+  pub looks : (w n : ℕ) → (after start steps n).searches w ≡ false
+      → (k : ℕ) × ((steps (n + k) ≡ turns w) ⊎ ((after start steps (n + k)).queues w ≡ []))
+  -- Every search ends.
+  pub ends : (w n : ℕ) → (after start steps n).searches w ≡ true → (k : ℕ) × (steps (n + k) ≡ lands w)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L76">source</a></div>
+<div class="item" id="d-Stealing-EveryJobRuns"><pre><code>abbrev pub EveryJobRuns : Type 0
+EveryJobRuns = (start : State J) (steps : ℕ → Step J) → IsRun start steps
+    → (n w place : ℕ) (job : J) → get_elem? ((after start steps n).queues w) place ≡ Some job
+    → (k : ℕ) × (runs (steps (n + k)) (after start steps (n + k)) ≡ Some job)</code></pre><p>Each job that is in some queue at some time is run later.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L86">source</a></div>
+<div class="item" id="d-Stealing-set"><pre><code>abbrev pub set : {A : Type 0} → (ℕ → A) → ℕ → A → (ℕ → A)
+set f key value = λ k. cond (eqb k key) value (f k)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L14">source</a></div>
+<div class="item" id="d-Stealing-Step"><pre><code>pub data Step (J : Type 0) : Type 0 where
+  -- A job joins worker w&#39;s queue, at the back.
+  pushes : (w : ℕ) → J → Step J
+  -- Worker w looks at its own queue, and runs the first job. If there is none, it begins to search.
+  turns : (w : ℕ) → Step J
+  -- Thief t takes the first `more + 1` jobs of v&#39;s queue, runs the first, and has the others in its hand.
+  steals : (v t more : ℕ) → Step J
+  -- Worker w ends its search, and puts what is in its hand before what its queue got meanwhile.
+  lands : (w : ℕ) → Step J
+  -- Nothing here changes.
+  idles : Step J</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L17">source</a></div>
+<div class="item" id="d-Stealing-State"><pre><code>pub record State (J : Type 0) : Type 0 where
+  pub queues : ℕ → List J
+  pub hands : ℕ → List J
+  pub searches : ℕ → Bool</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Stealing.antt#L29">source</a></div>
+<h2>Rattle.async_core.specs.Tables</h2>
+<div class="item" id="d-Tables-flat"><pre><code>abbrev pub flat : Option (Option V) → Option V
+flat (Some it) = it
+flat None = None</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L15">source</a></div>
+<div class="item" id="d-Tables-is_filled"><pre><code>abbrev pub is_filled : Option (Option V) → Bool
+is_filled (Some (Some _)) = true
+is_filled _ = false</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L19">source</a></div>
+<div class="item" id="d-Tables-IsSound"><pre><code>pub record IsSound (index : BTreeMap ℕ ℕ) (slots : List (Option V)) : Type 0 where
+  pub full : (key place : ℕ) → place_of key index ≡ Some place
+      → is_filled (get_elem? slots place) ≡ true
+  pub apart : (key other place : ℕ) → place_of key index ≡ Some place
+      → place_of other index ≡ Some place
+      → key ≡ other</code></pre><p>Each key has a slot of its own, with a value in it.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L24">source</a></div>
+<div class="item" id="d-Tables-held"><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L32">source</a></div>
+<div class="item" id="d-Tables-HasNone"><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L38">source</a></div>
+<div class="item" id="d-Tables-Puts"><pre><code>abbrev pub Puts : ℕ → Option V → (old new : Table V) → Type 0
+Puts key value old new = (other : ℕ) → held other new ≡ cond (eqb other key) value (held other old)</code></pre><p>The new table has this under the key, or nothing, and is otherwise the same.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L42">source</a></div>
+<div class="item" id="d-Tables-HasClones"><pre><code>abbrev pub HasClones : (V → V → Type 0) → Table V → List V → Type 0
+HasClones is_clone table clones = (key : ℕ) (value : V) → held key table ≡ Some value
+    → (position : ℕ) × (clone : V) × (get_elem? clones position ≡ Some clone) × is_clone value clone</code></pre><p>There is a clone of each value.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L46">source</a></div>
+<div class="item" id="d-Tables-HasClone"><pre><code>abbrev pub HasClone : (V → V → Type 0) → V → List V → Type 0
+HasClone is_clone value clones =
+    (position : ℕ) × (clone : V) × (get_elem? clones position ≡ Some clone) × is_clone value clone</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L50">source</a></div>
+<div class="item" id="d-Tables-HasClonesOrLeft"><pre><code>pub record HasClonesOrLeft (is_clone : V → V → Type 0) (slots left : List (Option V)) (clones : List V) : Type 0 where
+  pub each : (place : ℕ) (value : V) → get_elem? slots place ≡ Some (Some value)
+      → ((later : ℕ) × (get_elem? left later ≡ Some (Some value))) ⊎ HasClone is_clone value clones</code></pre><p>Part of the way: each value is among the slots that are left, or it has a clone.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L55">source</a></div>
+<div class="item" id="d-Tables-place_of"><pre><code>abbrev pub place_of : ℕ → BTreeMap ℕ ℕ → Option ℕ
+place_of key index = lookup (nat_cmp key) (entries index)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Tables.antt#L11">source</a></div>
+<h2>Rattle.async_core.specs.TaskHistory</h2>
+<div class="item" id="d-TaskHistory-Moves"><pre><code>abbrev pub Moves : Event → (old new : State P) → Type 0
+Moves woken old new =
+    (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ old.is_canceled)
+Moves canceled old new = (stage_of new.phase ≡ wake (stage_of old.phase)) × (new.is_canceled ≡ true)
+Moves began old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ running) × (old.is_canceled ≡ false)
+    × (new.is_canceled ≡ false)
+Moves dropped old new =
+    (stage_of old.phase ≡ scheduled) × (stage_of new.phase ≡ done) × (old.is_canceled ≡ true)
+    × (new.is_canceled ≡ true)
+Moves settled old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ settle (stage_of old.phase))
+    × (new.is_canceled ≡ old.is_canceled)
+Moves finished old new =
+    IsBusy (stage_of old.phase) × (stage_of new.phase ≡ done) × (new.is_canceled ≡ old.is_canceled)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L30">source</a></div>
+<div class="item" id="d-TaskHistory-History"><pre><code>unfoldable pub History : List Event → (old new : State P) → Type 0
+History [] old new = new ≡ old
+History (event ∷ later) old new = (next : State P) × Moves event old next × History later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L46">source</a></div>
+<div class="item" id="d-TaskHistory-NoWakeIsLost"><pre><code>abbrev pub NoWakeIsLost : Type 0
+NoWakeIsLost = (old new : State P) (later : List Event) → History (woken ∷ later) old new → Never began later
+    → IsOwedPoll (stage_of new.phase) ⊎ (stage_of new.phase ≡ done)</code></pre><p>A wake is never lost: until another poll begins, the task is owed one or it is done.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L60">source</a></div>
+<div class="item" id="d-TaskHistory-NoPollAfterCancel"><pre><code>abbrev pub NoPollAfterCancel : Type 0
+NoPollAfterCancel = (old new : State P) (later : List Event) → History (canceled ∷ later) old new
+    → Never began later</code></pre><p>After a cancel, no poll ever begins.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L65">source</a></div>
+<div class="item" id="d-TaskHistory-CanceledNeverSleeps"><pre><code>abbrev pub CanceledNeverSleeps : Type 0
+CanceledNeverSleeps = (old new : State P) (later : List Event) → History (canceled ∷ later) old new
+    → IsOwedPoll (stage_of new.phase) ⊎ (stage_of new.phase ≡ done)</code></pre><p>A canceled task never waits to be woken: it is in the queue, or the poll that ran at the time of the cancel puts it there, or it is done. So the next thread that takes it drops its future, and nothing else has to happen first.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L71">source</a></div>
+<div class="item" id="d-TaskHistory-PollsAreApart"><pre><code>abbrev pub PollsAreApart : Type 0
+PollsAreApart = (old new : State P) (later : List Event) → History (began ∷ later) old new
+    → Never settled later → Never began later</code></pre><p>Between two polls, the first one ends.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L76">source</a></div>
+<div class="item" id="d-TaskHistory-EndIsFinal"><pre><code>abbrev pub EndIsFinal : Type 0
+EndIsFinal = (old new : State P) (end : Event) (later : List Event) → IsEnd end → History (end ∷ later) old new
+    → (stage_of new.phase ≡ done) × Never began later × Never finished later × Never dropped later</code></pre><p>A task ends at most once, by its last poll or by a cancel, and isn&#39;t polled after that.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L81">source</a></div>
+<div class="item" id="d-TaskHistory-Event"><pre><code>pub data Event : Type 0 where
+  woken : Event
+  canceled : Event
+  -- A thread that has the token begins to poll the future.
+  began : Event
+  -- A thread that has the token sees that the task is canceled, and drops the future.
+  dropped : Event
+  -- The poll was pending.
+  settled : Event
+  -- The poll was the last, and the future is gone.
+  finished : Event</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L11">source</a></div>
+<div class="item" id="d-TaskHistory-IsBusy"><pre><code>abbrev pub IsBusy : Stage → Type 0
+IsBusy stage = (stage ≡ running) ⊎ (stage ≡ notified)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L23">source</a></div>
+<div class="item" id="d-TaskHistory-IsEnd"><pre><code>abbrev pub IsEnd : Event → Type 0
+IsEnd event = (event ≡ finished) ⊎ (event ≡ dropped)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L26">source</a></div>
+<div class="item" id="d-TaskHistory-Never"><pre><code>unfoldable pub Never : Event → List Event → Type 0
+Never event [] = Unit {0}
+Never event (first ∷ later) = (first ≡ event → ⊥) × Never event later</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L50">source</a></div>
+<div class="item" id="d-TaskHistory-IsOwedPoll"><pre><code>abbrev pub IsOwedPoll : Stage → Type 0
+IsOwedPoll stage = (stage ≡ scheduled) ⊎ (stage ≡ notified)</code></pre><p>A poll will follow: the task is in the queue, or its thread puts it back there when this poll ends.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TaskHistory.antt#L55">source</a></div>
+<h2>Rattle.async_core.specs.TasksHistory</h2>
+<div class="item" id="d-TasksHistory-Moves"><pre><code>abbrev pub Moves : Event H → (old new : Tasks H) → Type 0
+Moves (admitted id handle) old new =
+    (id ≡ old.next_id) × (old.is_closing ≡ false) × (new.is_closing ≡ false) × (new.next_id ≡ old.next_id + 1)
+    × Puts id (Some handle) old.live new.live
+Moves refused old new = new ≡ old
+Moves (removed id) old new =
+    (new.is_closing ≡ old.is_closing) × (new.next_id ≡ old.next_id)
+    × Puts id None old.live new.live
+Moves closed old new =
+    (new.is_closing ≡ true) × (new.live ≡ old.live) × (new.next_id ≡ old.next_id)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TasksHistory.antt#L22">source</a></div>
+<div class="item" id="d-TasksHistory-History"><pre><code>unfoldable pub History : List (Event H) → (old new : Tasks H) → Type 0
+History [] old new = new ≡ old
+History (event ∷ later) old new = (next : Tasks H) × Moves event old next × History later next new</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TasksHistory.antt#L33">source</a></div>
+<div class="item" id="d-TasksHistory-admissions"><pre><code>unfoldable pub admissions : List (Event H) → ℕ
+admissions [] = 0
+admissions (admitted _ _ ∷ later) = 1 + admissions later
+admissions (refused ∷ later) = admissions later
+admissions (removed _ ∷ later) = admissions later
+admissions (closed ∷ later) = admissions later</code></pre><p>How many new tasks the list took.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TasksHistory.antt#L38">source</a></div>
+<div class="item" id="d-TasksHistory-CloseIsFinal"><pre><code>abbrev pub CloseIsFinal : Type 0
+CloseIsFinal = (old new : Tasks H) (events : List (Event H)) → History events old new
+    → old.is_closing ≡ true
+    → (new.is_closing ≡ true) × (admissions events ≡ 0)
+      × ((key : ℕ) → held key old.live ≡ None → held key new.live ≡ None)</code></pre><p>Once the list is closing, it takes no task, and it only shrinks.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TasksHistory.antt#L47">source</a></div>
+<div class="item" id="d-TasksHistory-NumbersAreNew"><pre><code>abbrev pub NumbersAreNew : Type 0
+NumbersAreNew = (old new : Tasks H) (events : List (Event H)) → History events old new
+    → new.next_id ≡ old.next_id + admissions events</code></pre><p>Tasks never share a number.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TasksHistory.antt#L54">source</a></div>
+<div class="item" id="d-TasksHistory-Event"><pre><code>pub data Event (H : Type 0) : Type 0 where
+  -- A new task, with its number and its handle.
+  admitted : ℕ → H → Event H
+  -- A new task that the list gave back.
+  refused : Event H
+  -- A task is done.
+  removed : ℕ → Event H
+  -- The runtime shuts down.
+  closed : Event H</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/TasksHistory.antt#L11">source</a></div>
+<h2>Rattle.async_core.specs.Watching</h2>
+<div class="item" id="d-Watching-Visited"><pre><code>abbrev pub Visited : (given : Option S) → (old new : Bool) → Type 0
+Visited None old new = (old ≡ false) × (new ≡ false)
+Visited (Some _) old new = (old ≡ true) × (new ≡ false)</code></pre><p>The worker gets what lies on the desk, which may be nothing.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L12">source</a></div>
+<div class="item" id="d-Watching-Returned"><pre><code>abbrev pub Returned : (given : Option S) → (old new : Bool) → Type 0
+Returned None old new = new ≡ old
+Returned (Some _) old new = new ≡ true</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L16">source</a></div>
+<div class="item" id="d-Watching-with"><pre><code>abbrev pub with : Role S → Option S → Role S
+with otherwise None = otherwise
+with otherwise (Some seat) = watches seat</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L40">source</a></div>
+<div class="item" id="d-Watching-Moves"><pre><code>abbrev pub Moves : Step → (old new : World S) → Type 0
+Moves (asks w) old new =
+    (old.role w ≡ up) × ((given : Option S) × Visited given old.desk new.desk × (new.role ≡ set old.role w (with rests given)))
+Moves (visits w) old new =
+    (old.role w ≡ up) × ((given : Option S) × Visited given old.desk new.desk × (new.role ≡ set old.role w (with up given)))
+Moves (leaves w) old new =
+    (seat : S) × (old.role w ≡ watches seat) × Returned (Some seat) old.desk new.desk × (new.role ≡ set old.role w up)
+Moves (wakes w) old new = (old.role w ≡ rests) × (new.desk ≡ old.desk) × (new.role ≡ set old.role w up)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L44">source</a></div>
+<div class="item" id="d-Watching-IsRun"><pre><code>pub record IsRun (worlds : ℕ → World S) (steps : ℕ → Step) : Type 0 where
+  -- The seat is on the desk, worker 0 is awake, and no worker has a seat.
+  pub starts : ((worlds 0).desk ≡ true) × ((worlds 0).role 0 ≡ up)
+      × ((w : ℕ) → ((worlds 0).role w ≡ up) ⊎ ((worlds 0).role w ≡ rests))
+  pub moves : (n : ℕ) → Moves (steps n) (worlds n) (worlds (suc n))
+  -- A worker that is awake goes to the desk in the end: after 61 polls at most, or when it finds nothing to do.
+  pub is_fair : (n w : ℕ) → (worlds n).role w ≡ up
+      → (k : ℕ) × ((steps (n + k) ≡ asks w) ⊎ (steps (n + k) ≡ visits w))</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L53">source</a></div>
+<div class="item" id="d-Watching-SomebodyWatches"><pre><code>abbrev pub SomebodyWatches : Type 0
+SomebodyWatches = (worlds : ℕ → World S) (steps : ℕ → Step) → IsRun worlds steps → (n : ℕ)
+    → ((w : ℕ) × (seat : S) × ((worlds n).role w ≡ watches seat))
+      ⊎ (((worlds n).desk ≡ true) × ((w : ℕ) × ((worlds n).role w ≡ up)))</code></pre><p>At any time, a worker has the seat, or it lies on the desk and a worker is awake.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L63">source</a></div>
+<div class="item" id="d-Watching-Single"><pre><code>abbrev pub Single : World S → Type 0
+Single it = ((it.desk ≡ true) → (w : ℕ) (seat : S) → it.role w ≡ watches seat → ⊥)
+    × ((v w : ℕ) (s t : S) → it.role v ≡ watches s → it.role w ≡ watches t → v ≡ w)</code></pre><p>There is one seat: while it is on the desk nobody has one, and no two workers have one.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L69">source</a></div>
+<div class="item" id="d-Watching-OneSeat"><pre><code>abbrev pub OneSeat : Type 0
+OneSeat = (worlds : ℕ → World S) (steps : ℕ → Step) → IsRun worlds steps → (n : ℕ) → Single (worlds n)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L73">source</a></div>
+<div class="item" id="d-Watching-EventsAreCollected"><pre><code>abbrev pub EventsAreCollected : Type 0
+EventsAreCollected = (worlds : ℕ → World S) (steps : ℕ → Step) → IsRun worlds steps → (n : ℕ)
+    → (k w : ℕ) × (seat : S) × ((worlds (n + k)).role w ≡ watches seat)</code></pre><p>So from any time on, some worker looks for events again.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L77">source</a></div>
+<div class="item" id="d-Watching-Role"><pre><code>pub data Role (S : Type 0) : Type 0 where
+  -- It is awake, and goes to the desk before it sleeps.
+  up : Role S
+  -- It has the seat, and waits for events or has just stopped.
+  watches : S → Role S
+  -- It sleeps, or is about to, without the seat.
+  rests : Role S</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L20">source</a></div>
+<div class="item" id="d-Watching-Step"><pre><code>pub data Step : Type 0 where
+  asks : (w : ℕ) → Step
+  visits : (w : ℕ) → Step
+  leaves : (w : ℕ) → Step
+  wakes : (w : ℕ) → Step</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L28">source</a></div>
+<div class="item" id="d-Watching-World"><pre><code>pub record World (S : Type 0) : Type 0 where
+  -- Whether the seat is there.
+  pub desk : Bool
+  pub role : ℕ → Role S</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L34">source</a></div>
+<div class="item" id="d-Watching-SomeRunExists"><pre><code>abbrev pub SomeRunExists : Type 0
+SomeRunExists = (worlds : ℕ → World ⊤) × (steps : ℕ → Step) × IsRun worlds steps</code></pre><p>The theorems above aren&#39;t about nothing: there is a run. One worker takes the seat and gives it back, for ever.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Watching.antt#L82">source</a></div>
+<h2>Rattle.async_core.specs.Workers</h2>
+<div class="item" id="d-Workers-From"><pre><code>abbrev pub From : ℕ → (before after : Phase J) → (old new : ℕ → Phase J) → Type 0
+From w before after old new = (old w ≡ before) × (new ≡ set old w after)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L62">source</a></div>
+<div class="item" id="d-Workers-On"><pre><code>abbrev pub On : ℕ → (Shelf J B → Shelf J B → Type 0) → (old new : ℕ → Shelf J B) → Type 0
+On x R old new = (it : Shelf J B) × R (old x) it × (new ≡ set old x it)</code></pre><p>Queue x changes like this, and the others don&#39;t.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L67">source</a></div>
+<div class="item" id="d-Workers-Acts"><pre><code>abbrev pub Acts : ℕ → Act J → (old new : World J B) → Type 0
+Acts w (finds job) old new = From w looking (holding job) old.phase new.phase × On w (Gave job) old.shelf new.shelf
+Acts w (finds_none others) old new =
+    From w looking (searching others) old.phase new.phase × (new.shelf ≡ old.shelf)
+    × ((old.shelf w).jobs ≡ []) × ((old.shelf w).is_over ≡ false)
+Acts w ends old new =
+    From w looking stopped old.phase new.phase × (new.shelf ≡ old.shelf)
+    × ((old.shelf w).jobs ≡ []) × ((old.shelf w).is_over ≡ true)
+Acts w (runs job) old new = From w (holding job) looking old.phase new.phase × (new.shelf ≡ old.shelf)
+Acts w (steals v first rest) old new =
+    ((left : ℕ) × From w (searching (left + 1)) (landing first rest) old.phase new.phase)
+    × On v (Lost first rest) old.shelf new.shelf
+Acts w (misses left) old new =
+    From w (searching (left + 1)) (searching left) old.phase new.phase × (new.shelf ≡ old.shelf)
+Acts w (lands first rest) old new =
+    From w (landing first rest) (holding first) old.phase new.phase × On w (Landed rest) old.shelf new.shelf
+Acts w (gives_up left) old new = From w (searching left) tired old.phase new.phase × (new.shelf ≡ old.shelf)
+Acts w sleeps old new =
+    From w tired asleep old.phase new.phase × ((bell : B) × On w (LeftBell bell) old.shelf new.shelf)
+Acts w stays old new = From w tired looking old.phase new.phase × (new.shelf ≡ old.shelf)
+Acts w wakes old new =
+    From w asleep looking old.phase new.phase × (new.shelf ≡ old.shelf) × ((old.shelf w).sleeper ≡ None)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L70">source</a></div>
+<div class="item" id="d-Workers-Moves"><pre><code>abbrev pub Moves : Step J → (old new : World J B) → Type 0
+Moves (pushes w job) old new =
+    ((old.shelf w).is_over ≡ false) × On w (Pushed job) old.shelf new.shelf × (new.phase ≡ old.phase)
+Moves (calls w) old new = On w Called old.shelf new.shelf × (new.phase ≡ old.phase)
+Moves (closes w) old new = On w Closed old.shelf new.shelf × (new.phase ≡ old.phase)
+Moves (acts w act) old new = Acts w act old new</code></pre><p>Nobody has a job for a worker after all is over, since every task is done then.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L94">source</a></div>
+<div class="item" id="d-Workers-Can"><pre><code>abbrev pub Can : Phase J → Shelf J B → Type 0
+Can looking _ = ⊤
+Can (holding _) _ = ⊤
+Can (searching _) _ = ⊤
+Can (landing _ _) _ = ⊤
+Can tired _ = ⊤
+Can asleep shelf = shelf.sleeper ≡ None
+Can stopped _ = ⊥</code></pre><p>Whether a worker can do something. One that sleeps can as soon as its bell is gone.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L102">source</a></div>
+<div class="item" id="d-Workers-IsRun"><pre><code>pub record IsRun (worlds : ℕ → World J B) (steps : ℕ → Step J) : Type 0 where
+  pub starts : (w : ℕ) → (worlds 0).phase w ≡ looking
+  pub moves : (n : ℕ) → Moves (steps n) (worlds n) (worlds (suc n))
+  -- The invariant of `Shelf`, which the code keeps.
+  pub none_waits : (n w : ℕ) →
+      let it = (worlds n).shelf w in NoneWaits it.jobs it.sleeper it.is_over
+  -- What is asked of the threads, the locks and the polls: a worker that can do something does it in the end. For a
+  -- worker that runs a job this says that the poll returns. For one that sleeps it says that whoever took its bell
+  -- rings it.
+  pub is_fair : (n w : ℕ) → Can ((worlds n).phase w) ((worlds n).shelf w)
+      → (k : ℕ) × (act : Act J) × (steps (n + k) ≡ acts w act)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L111">source</a></div>
+<div class="item" id="d-Workers-EveryReadyTaskRuns"><pre><code>abbrev pub EveryReadyTaskRuns : Type 0
+EveryReadyTaskRuns = (worlds : ℕ → World J B) (steps : ℕ → Step J) → IsRun worlds steps
+    → (n w : ℕ) (job : J) → steps n ≡ pushes w job
+    → (k thread : ℕ) × (steps (n + k) ≡ acts thread (runs job))</code></pre><p>Whenever anybody gives a job to any worker, some worker runs it later.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L124">source</a></div>
+<div class="item" id="d-Workers-EveryWorkerStops"><pre><code>abbrev pub EveryWorkerStops : Type 0
+EveryWorkerStops = (worlds : ℕ → World J B) (steps : ℕ → Step J) → IsRun worlds steps
+    → (n w : ℕ) → ((worlds n).shelf w).is_over ≡ true
+    → ((k : ℕ) → ((worlds (n + k)).shelf w).jobs ≡ [])
+    → (k : ℕ) × ((worlds (n + k)).phase w ≡ stopped)</code></pre><p>Once the runtime has closed a worker&#39;s queue, and nothing comes to it any more, the worker stops, whatever it is doing. Even if it slept, it sees that all is over.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L131">source</a></div>
+<div class="item" id="d-Workers-Phase"><pre><code>pub data Phase (J : Type 0) : Type 0 where
+  looking : Phase J
+  holding : J → Phase J
+  -- It may look at this many other queues.
+  searching : ℕ → Phase J
+  -- It has stolen these, and runs the first one after it lands.
+  landing : J → List J → Phase J
+  tired : Phase J
+  asleep : Phase J
+  stopped : Phase J</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L18">source</a></div>
+<div class="item" id="d-Workers-Act"><pre><code>pub data Act (J : Type 0) : Type 0 where
+  -- It looks at its own queue, and finds a job, or none, or that all is over.
+  finds : J → Act J
+  finds_none : ℕ → Act J
+  ends : Act J
+  -- It polls the task, or drops its future if it is canceled.
+  runs : J → Act J
+  -- It takes jobs from this queue, or finds none there.
+  steals : ℕ → J → List J → Act J
+  misses : ℕ → Act J
+  lands : J → List J → Act J
+  gives_up : ℕ → Act J
+  -- It leaves its bell, or sees that there is something to do.
+  sleeps : Act J
+  stays : Act J
+  -- Its bell is gone.
+  wakes : Act J</code></pre><p>What a worker does in one step.</p>
+<a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L30">source</a></div>
+<div class="item" id="d-Workers-Step"><pre><code>pub data Step (J : Type 0) : Type 0 where
+  -- Any thread gives worker w a job.
+  pushes : (w : ℕ) → J → Step J
+  -- Any thread rings worker w, so that it comes to steal.
+  calls : (w : ℕ) → Step J
+  -- The runtime tells worker w that all is over.
+  closes : (w : ℕ) → Step J
+  acts : (w : ℕ) → Act J → Step J</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L48">source</a></div>
+<div class="item" id="d-Workers-World"><pre><code>pub record World (J B : Type 0) : Type 0 where
+  pub shelf : ℕ → Shelf J B
+  pub phase : ℕ → Phase J</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/specs/Workers.antt#L57">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

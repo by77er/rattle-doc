@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>async_core::shelf — rattle_async</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>async_core</b></a>
+<span class="small">rattle_async 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="direction.html">direction</a>
+<a href="place.html">place</a>
+<a href="seat.html">seat</a>
+<a href="shelf.html" aria-current="page">shelf</a>
+<a href="sources.html">sources</a>
+<a href="state.html">state</a>
+<a href="table.html">table</a>
+<a href="tasks.html">tasks</a>
+<a href="timers.html">timers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>async_core::shelf</code></h1>
+<p>One worker&#39;s queue, the bell that wakes it, and what the worker may do next.</p>
+<p>A worker that finds nothing to do leaves its bell here before it sleeps, and whoever brings a job gets the bell. The invariant <code>none_waits</code> says that a worker which sleeps has no job here. So a wake-up can&#39;t be lost.</p>
+<p>What a worker may do next is a value: <code>Turn</code>, <code>Held</code>, <code>Busy</code>, <code>Due</code>, <code>Search</code>, <code>Stolen</code>, <code>Tired</code>, <code>Ready</code>, <code>Asleep</code> or <code>Risen</code>. The desk in <code>seat.rt</code> has three of the steps between them. Each method takes one and gives the next. None has a <code>Drop</code> and only this file makes them, so the compiler refuses a worker that sleeps without a last look, steals twice without landing, or ends while the runtime goes on.</p>
+<p><code>EveryReadyTaskRuns</code> in <code>specs/Workers.antt</code> is about every history of these calls. Nothing here asks that a job can be dropped, so the compiler would refuse a path that loses one.</p>
+<p><span class="label">All 22 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Constants and statics</h2>
+<div class="item" id="POLLS"><pre><code>pub const <a href="shelf.html#POLLS">POLLS</a>: usize = 61</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L41">source</a><p>A worker may poll this often before it has to ask for the seat, and look for events.</p>
+</div>
+<h2>Types</h2>
+<div class="item" id="Shelf"><pre><code>pub struct <a href="shelf.html#Shelf">Shelf</a>&lt;J, B&gt; { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L26">source</a><p><code>J</code> is a task that is ready, and <code>B</code> wakes the worker.</p>
+<p class="part">Always true of every <code>Shelf</code></p><pre><code>none_waits: <a href="#Shelf~d-Shelves-NoneWaits">NoneWaits</a> jobs sleeper is_over</code></pre><details id="Shelf~d-Shelves-NoneWaits"><summary>Definition used: NoneWaits</summary><pre><code>abbrev pub NoneWaits : {J B : Type 0} → List J → Option B → Bool → Type 0
+NoneWaits jobs sleeper is_over = (sleeper ≡ None) ⊎ ((jobs ≡ []) × (is_over ≡ false))</code></pre><p>A worker that sleeps has no job, and the runtime isn&#39;t over.</p>
+<p class="small">In <a href="specs.html#d-Shelves-NoneWaits">specs/Shelves.antt</a>.</p></details></div>
+<div class="item" id="Shelf.rest"><span class="label">Proved</span><pre><code>pub fn rest(&amp;mut self, ready: <a href="shelf.html#Ready">Ready</a>, thread: T) -&gt; <a href="shelf.html#Rest">Rest</a>&lt;<a href="shelf.html#Bell">Bell</a>&lt;T&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L192">source</a><p>The worker sleeps if there is nothing to do, and leaves the bell that wakes it where it will wait.</p>
+<p class="part">You get</p><pre><code>step: <a href="#Shelf.rest~d-Shelves-Rested">Rested</a> result (<a href="#Shelf.rest~d-Shelves-bell_for">bell_for</a> ready.seat thread) self.old self.new
+seat: elim result [ | <span class="from" title="from Rattle.async_core.types">Sleep</span> asleep ↦ asleep.seat ≡ ready.seat | <span class="from" title="from Rattle.async_core.types">Look</span> risen _ ↦ risen.seat ≡ ready.seat ]</code></pre><details id="Shelf.rest~d-Shelves-Rested"><summary>Definition used: Rested</summary><pre><code>abbrev pub Rested : Rest B → B → (old new : Shelf J B) → Type 0
+Rested (Sleep _) bell old new = LeftBell bell old new
+Rested (Look _ given) bell old new = (new ≡ old) × (given ≡ bell)</code></pre><p class="small">In <a href="specs.html#d-Shelves-Rested">specs/Shelves.antt</a>.</p></details><details id="Shelf.rest~d-Shelves-bell_for"><summary>Definition used: bell_for</summary><pre><code>abbrev pub bell_for : Option S → T → Bell T
+bell_for None thread = Thread thread
+bell_for (Some _) thread = Reactor</code></pre><p>A worker with the seat waits for events, and any other one in <code>park</code>.</p>
+<p class="small">In <a href="specs.html#d-Shelves-bell_for">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; (<a href="shelf.html#Shelf">Shelf</a>&lt;J, B&gt;, <a href="shelf.html#Turn">Turn</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L251">source</a><p>Its worker begins with the <code>Turn</code>.</p>
+<p class="part">You get</p><pre><code>(result.0.jobs ≡ []) × (result.0.is_over ≡ false)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.push"><span class="label">Proved</span><pre><code>pub fn push(&amp;mut self, job: J) -&gt; Option&lt;<a href="shelf.html#Owed">Owed</a>&lt;B&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L257">source</a><p class="part">You get</p><pre><code>step: <a href="#Shelf.push~d-Shelves-Pushed">Pushed</a> job self.old self.new
+gives: elim result [ | Some owed ↦ self.old.sleeper ≡ Some owed.field-0 | None ↦ self.old.sleeper ≡ None ]</code></pre><details id="Shelf.push~d-Shelves-Pushed"><summary>Definition used: Pushed</summary><pre><code>abbrev pub Pushed : J → (old new : Shelf J B) → Type 0
+Pushed job old new = (new.jobs ≡ old.jobs ++ [ job ]) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ None)</code></pre><p class="small">In <a href="specs.html#d-Shelves-Pushed">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.next"><span class="label">Proved</span><pre><code>pub fn next(&amp;mut self, turn: <a href="shelf.html#Turn">Turn</a>, others: usize) -&gt; <a href="shelf.html#Next">Next</a>&lt;J&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L267">source</a><p>The job that has been here for the longest time. If there is none, the worker may look at so many other queues.</p>
+<p class="part">You get</p><pre><code>step: <a href="#Shelf.next~d-Shelves-Looked">Looked</a> result others self.old self.new
+polls: elim result [ | <span class="from" title="from Rattle.async_core.types">Run</span> held ↦ held.field-1 ≡ turn.polls | <span class="from" title="from Rattle.async_core.types">Search</span> search ↦ search.polls ≡ turn.polls | <span class="from" title="from Rattle.async_core.types">Stop</span> ↦ ⊤ ]</code></pre><details id="Shelf.next~d-Shelves-Looked"><summary>Definition used: Looked</summary><pre><code>abbrev pub Looked : Next J → ℕ → (old new : Shelf J B) → Type 0
+Looked (Run held) others old new = Gave held.field-0 old new
+Looked (Search search) others old new = (new ≡ old) × (old.jobs ≡ []) × (old.is_over ≡ false) × (search.left ≡ others)
+Looked Stop others old new = (new ≡ old) × (old.jobs ≡ []) × (old.is_over ≡ true)</code></pre><p class="small">In <a href="specs.html#d-Shelves-Looked">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.steal"><span class="label">Proved</span><pre><code>pub fn steal(&amp;mut self, search: <a href="shelf.html#Search">Search</a>, spare: &amp;mut <a href="shelf.html#Spare">Spare</a>&lt;J&gt;) -&gt; <a href="shelf.html#Haul">Haul</a>&lt;J&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L283">source</a><p>Takes the older half, rounded up. The order is kept, so a stolen job is as near to the front as before. The stolen jobs go into the spare&#39;s room. If there are none, the spare keeps it.</p>
+<p class="part">You must ensure</p><pre><code>0 &lt; search.left</code></pre><p class="part">You get</p><pre><code>step: <a href="#Shelf.steal~d-Shelves-Robbed">Robbed</a> result search.left self.old self.new
+polls: elim result [ | <span class="from" title="from Rattle.async_core.types">Took</span> stolen ↦ stolen.polls ≡ search.polls | <span class="from" title="from Rattle.async_core.types">Nothing</span> rest ↦ rest.polls ≡ search.polls ]</code></pre><details id="Shelf.steal~d-Shelves-Robbed"><summary>Definition used: Robbed</summary><pre><code>abbrev pub Robbed : Haul J → ℕ → (old new : Shelf J B) → Type 0
+Robbed (Took stolen) left old new = Lost stolen.first stolen.rest old new
+Robbed (Nothing search) left old new = (new ≡ old) × (search.left + 1 ≡ left)</code></pre><p class="small">In <a href="specs.html#d-Shelves-Robbed">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.land"><span class="label">Proved</span><pre><code>pub fn land(&amp;mut self, stolen: <a href="shelf.html#Stolen">Stolen</a>&lt;J&gt;) -&gt; (<a href="shelf.html#Held">Held</a>&lt;J&gt;, Option&lt;<a href="shelf.html#Owed">Owed</a>&lt;B&gt;&gt;, <a href="shelf.html#Spare">Spare</a>&lt;J&gt;)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L303">source</a><p>Puts all but the first stolen job before those that came in the meantime. Behind them, a job could be stolen again and again, and never run. The stolen jobs&#39; room comes back as the spare.</p>
+<p class="part">You get</p><pre><code>step: <a href="#Shelf.land~d-Shelves-Landed">Landed</a> stolen.rest self.old self.new
+holds: (result.0.field-0 ≡ stolen.first) × (result.0.field-1 ≡ stolen.polls)
+gives: elim result.1 [ | Some owed ↦ self.old.sleeper ≡ Some owed.field-0 | None ↦ self.old.sleeper ≡ None ]</code></pre><details id="Shelf.land~d-Shelves-Landed"><summary>Definition used: Landed</summary><pre><code>abbrev pub Landed : List J → (old new : Shelf J B) → Type 0
+Landed rest old new = (new.jobs ≡ rest ++ old.jobs) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ None)</code></pre><p class="small">In <a href="specs.html#d-Shelves-Landed">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.wake_up"><span class="label">Proved</span><pre><code>pub fn wake_up(&amp;self, asleep: <a href="shelf.html#Asleep">Asleep</a>) -&gt; Result&lt;<a href="shelf.html#Risen">Risen</a>, <a href="shelf.html#Asleep">Asleep</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L336">source</a><p>Whether somebody has taken the bell.</p>
+<p class="part">You get</p><pre><code>step: <a href="#Shelf.wake_up~d-Shelves-Woke">Woke</a> result self.now
+seat: elim result [ | Ok risen ↦ risen.seat ≡ asleep.seat | Err still ↦ still ≡ asleep ]</code></pre><details id="Shelf.wake_up~d-Shelves-Woke"><summary>Definition used: Woke</summary><pre><code>abbrev pub Woke : Result Risen Asleep → Shelf J B → Type 0
+Woke (Ok _) it = it.sleeper ≡ None
+Woke (Err _) it = it.sleeper ≡ None → ⊥</code></pre><p class="small">In <a href="specs.html#d-Shelves-Woke">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.rise"><span class="label">Proved</span><pre><code>pub fn rise(&amp;mut self, asleep: <a href="shelf.html#Asleep">Asleep</a>) -&gt; (<a href="shelf.html#Risen">Risen</a>, Option&lt;B&gt;)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L350">source</a><p>The worker is awake by itself, because of an event. If its bell is still there, it takes it back. It is the caller&#39;s own bell if only the queue&#39;s own worker sleeps on it, which the runtime sees to: <code>rest</code> and <code>rise</code> are called only on the shelf of the worker that calls them.</p>
+<p class="part">You get</p><pre><code>step: <a href="#Shelf.rise~d-Shelves-Rose">Rose</a> self.old self.new
+seat: result.0.seat ≡ asleep.seat
+gives: result.1 ≡ self.old.sleeper</code></pre><details id="Shelf.rise~d-Shelves-Rose"><summary>Definition used: Rose</summary><pre><code>abbrev pub Rose : (old new : Shelf J B) → Type 0
+Rose old new = (new.jobs ≡ old.jobs) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ None)</code></pre><p>It is <code>Called</code>, and then <code>Woke</code>.</p>
+<p class="small">In <a href="specs.html#d-Shelves-Rose">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.take_bell"><span class="label">Proved</span><pre><code>pub fn take_bell(&amp;mut self) -&gt; Option&lt;<a href="shelf.html#Owed">Owed</a>&lt;B&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L360">source</a><p>Wakes the worker for no job here, so that it looks for one to steal.</p>
+<p class="part">You get</p><pre><code>step: <a href="#Shelf.take_bell~d-Shelves-Called">Called</a> self.old self.new
+gives: elim result [ | Some owed ↦ self.old.sleeper ≡ Some owed.field-0 | None ↦ self.old.sleeper ≡ None ]</code></pre><details id="Shelf.take_bell~d-Shelves-Called"><summary>Definition used: Called</summary><pre><code>abbrev pub Called : (old new : Shelf J B) → Type 0
+Called old new = (new.jobs ≡ old.jobs) × (new.is_over ≡ old.is_over) × (new.sleeper ≡ None)</code></pre><p class="small">In <a href="specs.html#d-Shelves-Called">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.stop"><span class="label">Proved</span><pre><code>pub fn stop(&amp;mut self, _over: &amp;<a href="tasks.html#Over">Over</a>) -&gt; Option&lt;<a href="shelf.html#Owed">Owed</a>&lt;B&gt;&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L371">source</a><p>Every task is done, so the worker can stop.</p>
+<p class="part">You get</p><pre><code>step: <a href="#Shelf.stop~d-Shelves-Closed">Closed</a> self.old self.new
+gives: elim result [ | Some owed ↦ self.old.sleeper ≡ Some owed.field-0 | None ↦ self.old.sleeper ≡ None ]</code></pre><details id="Shelf.stop~d-Shelves-Closed"><summary>Definition used: Closed</summary><pre><code>abbrev pub Closed : (old new : Shelf J B) → Type 0
+Closed old new = (new.jobs ≡ old.jobs) × (new.is_over ≡ true) × (new.sleeper ≡ None)</code></pre><p class="small">In <a href="specs.html#d-Shelves-Closed">specs/Shelves.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Shelf.len"><span class="label">Proved</span><pre><code>pub fn len(&amp;self) -&gt; usize</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L380">source</a><p class="part">You get</p><pre><code>result ≡ <span class="from" title="from native.List">length</span> self.now.jobs</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;J, B&gt; HasKey for <a href="shelf.html#Shelf">Shelf</a>&lt;J, B&gt;
+</code></pre></details>
+<div class="item" id="Turn"><pre><code>pub struct <a href="shelf.html#Turn">Turn</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L51">source</a><p>The worker has to look at its own queue.</p>
+</div>
+<div class="item" id="Held"><pre><code>pub struct <a href="shelf.html#Held">Held</a>&lt;J&gt;(_, _);</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L56">source</a><p>The worker has a job, and has to run it.</p>
+</div>
+<div class="item" id="Held.take"><span class="label">Proved</span><pre><code>pub fn take(self) -&gt; (J, <a href="shelf.html#Busy">Busy</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L152">source</a><p class="part">You get</p><pre><code>(result.0 ≡ self.field-0) × (result.1.polls ≡ self.field-1)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Busy"><pre><code>pub struct <a href="shelf.html#Busy">Busy</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L59">source</a><p>The worker runs a job.</p>
+</div>
+<div class="item" id="Busy.done"><span class="label">Proved</span><pre><code>pub fn done(self) -&gt; <a href="shelf.html#Done">Done</a></code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L161">source</a><p class="part">You get</p><pre><code>elim result [
+    | <span class="from" title="from Rattle.async_core.types">Go</span> turn ↦ turn.polls.count ≡ self.polls.count + 1
+    | <span class="from" title="from Rattle.async_core.types">Visit</span> _ ↦ self.polls.count + 1 ≡ 61
+]</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Due"><pre><code>pub struct <a href="shelf.html#Due">Due</a>(_);</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L64">source</a><p>The worker has to go to the desk, since it has polled often.</p>
+</div>
+<div class="item" id="Done"><pre><code>pub enum <a href="shelf.html#Done">Done</a> {
+    Go(<a href="shelf.html#Turn">Turn</a>),
+    Visit(<a href="shelf.html#Due">Due</a>),
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L66">source</a></div>
+<div class="item" id="Search"><pre><code>pub struct <a href="shelf.html#Search">Search</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L72">source</a><p>The worker may still look at this many other queues.</p>
+</div>
+<div class="item" id="Search.left"><span class="label">Proved</span><pre><code>pub fn left(&amp;self) -&gt; usize</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L228">source</a><p class="part">You get</p><pre><code>result ≡ self.now.left</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Search.skip"><span class="label">Proved</span><pre><code>pub fn skip(self) -&gt; <a href="shelf.html#Search">Search</a></code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L235">source</a><p>For a queue that seems to be empty.</p>
+<p class="part">You must ensure</p><pre><code>0 &lt; self.left</code></pre><p class="part">You get</p><pre><code>(result.left + 1 ≡ self.left) × (result.polls ≡ self.polls)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Search.give_up"><span class="label">Proved</span><pre><code>pub fn give_up(self) -&gt; <a href="shelf.html#Tired">Tired</a></code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L243">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Stolen"><pre><code>pub struct <a href="shelf.html#Stolen">Stolen</a>&lt;J&gt; { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L78">source</a><p>Jobs from another worker&#39;s queue. They have to <code>land</code> in the thief&#39;s own.</p>
+</div>
+<div class="item" id="Spare"><pre><code>pub struct <a href="shelf.html#Spare">Spare</a>&lt;J&gt; { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L87">source</a><p>An empty queue that keeps its room. A thief lends it to each steal, and <code>land</code> gives it back, so that stealing needs no new memory once the room is there.</p>
+<p class="part">Always true of every <code>Spare</code></p><pre><code>empty: jobs ≡ []</code></pre></div>
+<div class="item" id="Spare.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; <a href="shelf.html#Spare">Spare</a>&lt;J&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L93">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Spare.discard"><span class="label">Proved</span><pre><code>pub fn discard(self)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L98">source</a><p>It has no job, so ending it drops none.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Tired"><pre><code>pub struct <a href="shelf.html#Tired">Tired</a>(_);</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L105">source</a><p>The worker found nothing, and has to go to the desk before it sleeps.</p>
+</div>
+<div class="item" id="Ready"><pre><code>pub struct <a href="shelf.html#Ready">Ready</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L108">source</a><p>The worker has been at the desk, and has to <code>rest</code>. With the seat, it waits for events instead of only sleeping.</p>
+</div>
+<div class="item" id="Ready.seat"><span class="label">Proved</span><pre><code>pub fn seat(&amp;self) -&gt; Option&lt;&amp;<a href="seat.html#Seat">Seat</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L185">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Bell"><pre><code>pub enum <a href="shelf.html#Bell">Bell</a>&lt;T&gt; {
+    Thread(T),
+    /// The worker has the seat, and waits for events.
+    Reactor,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L114">source</a><p>What ends a worker&#39;s sleep.</p>
+</div>
+<div class="item" id="Asleep"><pre><code>pub struct <a href="shelf.html#Asleep">Asleep</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L121">source</a><p>The worker&#39;s bell is in its queue.</p>
+</div>
+<div class="item" id="Asleep.seat"><span class="label">Proved</span><pre><code>pub fn seat(&amp;self) -&gt; Option&lt;&amp;<a href="seat.html#Seat">Seat</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L205">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Risen"><pre><code>pub struct <a href="shelf.html#Risen">Risen</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L126">source</a><p>The worker is awake. If it has the seat, it has to give it back before its next turn.</p>
+</div>
+<div class="item" id="Risen.seat"><span class="label">Proved</span><pre><code>pub fn seat(&amp;self) -&gt; Option&lt;&amp;<a href="seat.html#Seat">Seat</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L211">source</a><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Risen.go"><span class="label">Proved</span><pre><code>pub fn go(self) -&gt; Result&lt;<a href="shelf.html#Turn">Turn</a>, <a href="shelf.html#Risen">Risen</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L216">source</a><p>A worker without the seat has nothing to give back.</p>
+<p class="part">You get</p><pre><code>elim result [ | Ok _ ↦ self.seat ≡ None | Err risen ↦ risen ≡ self ]</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Owed"><pre><code>pub struct <a href="shelf.html#Owed">Owed</a>&lt;B&gt;(pub B);</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L131">source</a><p>The bell of a worker that has to be woken. It has no <code>Drop</code>, so the compiler refuses code that forgets to.</p>
+</div>
+<div class="item" id="Next"><pre><code>pub enum <a href="shelf.html#Next">Next</a>&lt;J&gt; {
+    Run(<a href="shelf.html#Held">Held</a>&lt;J&gt;),
+    /// Its queue is empty, but another one may not be.
+    <a href="shelf.html#Search">Search</a>(<a href="shelf.html#Search">Search</a>),
+    Stop,
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L133">source</a></div>
+<div class="item" id="Haul"><pre><code>pub enum <a href="shelf.html#Haul">Haul</a>&lt;J&gt; {
+    Took(<a href="shelf.html#Stolen">Stolen</a>&lt;J&gt;),
+    Nothing(<a href="shelf.html#Search">Search</a>),
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L140">source</a></div>
+<div class="item" id="Rest"><pre><code>pub enum <a href="shelf.html#Rest">Rest</a>&lt;B&gt; {
+    Sleep(<a href="shelf.html#Asleep">Asleep</a>),
+    /// There is something to do, so the bell comes back.
+    Look(<a href="shelf.html#Risen">Risen</a>, B),
+}</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/shelf.rt#L145">source</a></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

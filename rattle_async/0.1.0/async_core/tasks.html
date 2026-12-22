@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>async_core::tasks — rattle_async</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>async_core</b></a>
+<span class="small">rattle_async 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="direction.html">direction</a>
+<a href="place.html">place</a>
+<a href="seat.html">seat</a>
+<a href="shelf.html">shelf</a>
+<a href="sources.html">sources</a>
+<a href="state.html">state</a>
+<a href="table.html">table</a>
+<a href="tasks.html" aria-current="page">tasks</a>
+<a href="timers.html">timers</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>async_core::tasks</code></h1>
+<p>The list of tasks that aren&#39;t done. Each worker has one, for the tasks that were started there.</p>
+<p>The workers may stop only when all is <code>Over</code>, and this file makes that of one <code>Emptied</code> from each list. A list gives its <code>Emptied</code> once, when it refuses new tasks and has none. A task leaves its list only for a <code>Finished</code>, and then there is no right left to queue it. None of the three has a <code>Drop</code>, so a shutdown can&#39;t get stuck on a lost one.</p>
+<p><span class="label">All 9 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Types</h2>
+<div class="item" id="Emptied"><pre><code>pub struct <a href="tasks.html#Emptied">Emptied</a>(_);</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L17">source</a><p>A list refuses new tasks, and has none.</p>
+</div>
+<div class="item" id="Over"><pre><code>pub struct <a href="tasks.html#Over">Over</a>(_);</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L20">source</a><p>Every list is closed and empty.</p>
+</div>
+<div class="item" id="Over.told"><span class="label">Proved</span><pre><code>pub fn told(self)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L24">source</a><p>Every worker has been told.</p>
+<details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Open"><pre><code>pub struct <a href="tasks.html#Open">Open</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L31">source</a><p>How many lists haven&#39;t given their <code>Emptied</code> yet.</p>
+</div>
+<div class="item" id="Open.new"><span class="label">Proved</span><pre><code>pub fn new(lists: usize) -&gt; <a href="tasks.html#Open">Open</a></code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L41">source</a><p class="part">You get</p><pre><code>result.left ≡ lists</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Open.count"><span class="label">Proved</span><pre><code>pub fn count(&amp;mut self, emptied: <a href="tasks.html#Emptied">Emptied</a>) -&gt; Option&lt;<a href="tasks.html#Over">Over</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L48">source</a><p>It is all over just when this was the last list.</p>
+<p class="part">You get</p><pre><code>step: self.new.left ≡ self.old.left - 1
+last: elim result [ | Some _ ↦ self.old.left ≡ 1 | None ↦ self.old.left ≡ 1 → ⊥ ]</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl HasKey for <a href="tasks.html#Open">Open</a>
+</code></pre></details>
+<div class="item" id="Tasks"><pre><code>pub struct <a href="tasks.html#Tasks">Tasks</a>&lt;H&gt; { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L61">source</a><p><code>H</code> is a way to cancel a task.</p>
+<p class="part">Always true of every <code>Tasks</code></p><pre><code>fresh: <a href="#Tasks~d-Pools-HoldsNoneFrom">HoldsNoneFrom</a> next_id live</code></pre><details id="Tasks~d-Pools-HoldsNoneFrom"><summary>Definition used: HoldsNoneFrom</summary><pre><code>abbrev pub HoldsNoneFrom : {V : Type 0} → ℕ → Table V → Type 0
+HoldsNoneFrom start table = (key : ℕ) → start ≤ key → place_of key table.index ≡ None</code></pre><p>The table has nothing under any number from this one on.</p>
+<p class="small">In <a href="specs.html#d-Pools-HoldsNoneFrom">specs/Pools.antt</a>.</p></details></div>
+<div class="item" id="Tasks.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; <a href="tasks.html#Tasks">Tasks</a>&lt;H&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L75">source</a><p class="part">You get</p><pre><code><a href="#Tasks.new~d-Tables-HasNone">HasNone</a> result.live × (result.is_closing ≡ false)</code></pre><details id="Tasks.new~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Tasks.next_id"><span class="label">Proved</span><pre><code>pub fn next_id(&amp;self) -&gt; u64</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L82">source</a><p>The number that the next task gets. Tasks of one list never share one.</p>
+<p class="part">You get</p><pre><code>result ≡ self.now.next_id
+fresh: <a href="#Tasks.next_id~d-Tables-held">held</a> result self.now.live ≡ None</code></pre><details id="Tasks.next_id~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Tasks.admit"><span class="label">Proved</span><pre><code>pub fn admit(&amp;mut self, id: u64, handle: H) -&gt; Result&lt;(), (bool, H)&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L91">source</a><p>Adds a new task, if its number is still the next one. If the list is closing or has had 2^64 - 1 tasks, it gives the handle back. The first result is whether to try again with another number.</p>
+<p class="part">You get</p><pre><code>elim result [
+    | Ok _ ↦ <a href="#Tasks.admit~d-TasksHistory-Moves">Moves</a> (<a href="#Tasks.admit~d-TasksHistory-Event">admitted</a> id handle) self.old self.new
+    | Err (again, given) ↦ <a href="#Tasks.admit~d-TasksHistory-Moves">Moves</a> <a href="#Tasks.admit~d-TasksHistory-Event">refused</a> self.old self.new × (given ≡ handle)
+        × (again ≡ false → (self.old.is_closing ≡ true) ⊎ (self.old.next_id ≡ 2 ^ 64 - 1))
+]</code></pre><details id="Tasks.admit~d-TasksHistory-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event H → (old new : Tasks H) → Type 0
+Moves (admitted id handle) old new =
+    (id ≡ old.next_id) × (old.is_closing ≡ false) × (new.is_closing ≡ false) × (new.next_id ≡ old.next_id + 1)
+    × Puts id (Some handle) old.live new.live
+Moves refused old new = new ≡ old
+Moves (removed id) old new =
+    (new.is_closing ≡ old.is_closing) × (new.next_id ≡ old.next_id)
+    × Puts id None old.live new.live
+Moves closed old new =
+    (new.is_closing ≡ true) × (new.live ≡ old.live) × (new.next_id ≡ old.next_id)</code></pre><p class="small">In <a href="specs.html#d-TasksHistory-Moves">specs/TasksHistory.antt</a>.</p></details><details id="Tasks.admit~d-TasksHistory-Event"><summary>Definition used: Event</summary><pre><code>pub data Event (H : Type 0) : Type 0 where
+  -- A new task, with its number and its handle.
+  admitted : ℕ → H → Event H
+  -- A new task that the list gave back.
+  refused : Event H
+  -- A task is done.
+  removed : ℕ → Event H
+  -- The runtime shuts down.
+  closed : Event H</code></pre><p class="small">In <a href="specs.html#d-TasksHistory-Event">specs/TasksHistory.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Tasks.remove"><span class="label">Proved</span><pre><code>pub fn remove(&amp;mut self, id: u64, finished: <a href="state.html#Finished">Finished</a>) -&gt; (Option&lt;H&gt;, Option&lt;<a href="tasks.html#Emptied">Emptied</a>&gt;)</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L114">source</a><p>Takes a task that is done from the list. If it was the last one and none will come, this is the time to say so.</p>
+<p class="part">You get</p><pre><code>gives: result.0 ≡ <a href="#Tasks.remove~d-Tables-held">held</a> id self.old.live
+step: <a href="#Tasks.remove~d-TasksHistory-Moves">Moves</a> (<a href="#Tasks.remove~d-TasksHistory-Event">removed</a> id) self.old self.new
+last: elim result.1 [
+    | Some _ ↦ (self.old.is_closing ≡ true) × <a href="#Tasks.remove~d-Tables-HasNone">HasNone</a> self.new.live × (<a href="#Tasks.remove~d-Tables-HasNone">HasNone</a> self.old.live → ⊥)
+    | None ↦ self.old.is_closing ≡ true → <a href="#Tasks.remove~d-Tables-HasNone">HasNone</a> self.new.live → <a href="#Tasks.remove~d-Tables-HasNone">HasNone</a> self.old.live
+]</code></pre><details id="Tasks.remove~d-Tables-held"><summary>Definition used: held</summary><pre><code>abbrev pub held : ℕ → Table V → Option V
+held key table = elim (place_of key table.index) [
+    | Some place ↦ flat (get_elem? table.slots place)
+    | None ↦ None
+  ]</code></pre><p>The value under a key.</p>
+<p class="small">In <a href="specs.html#d-Tables-held">specs/Tables.antt</a>.</p></details><details id="Tasks.remove~d-TasksHistory-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event H → (old new : Tasks H) → Type 0
+Moves (admitted id handle) old new =
+    (id ≡ old.next_id) × (old.is_closing ≡ false) × (new.is_closing ≡ false) × (new.next_id ≡ old.next_id + 1)
+    × Puts id (Some handle) old.live new.live
+Moves refused old new = new ≡ old
+Moves (removed id) old new =
+    (new.is_closing ≡ old.is_closing) × (new.next_id ≡ old.next_id)
+    × Puts id None old.live new.live
+Moves closed old new =
+    (new.is_closing ≡ true) × (new.live ≡ old.live) × (new.next_id ≡ old.next_id)</code></pre><p class="small">In <a href="specs.html#d-TasksHistory-Moves">specs/TasksHistory.antt</a>.</p></details><details id="Tasks.remove~d-TasksHistory-Event"><summary>Definition used: Event</summary><pre><code>pub data Event (H : Type 0) : Type 0 where
+  -- A new task, with its number and its handle.
+  admitted : ℕ → H → Event H
+  -- A new task that the list gave back.
+  refused : Event H
+  -- A task is done.
+  removed : ℕ → Event H
+  -- The runtime shuts down.
+  closed : Event H</code></pre><p class="small">In <a href="specs.html#d-TasksHistory-Event">specs/TasksHistory.antt</a>.</p></details><details id="Tasks.remove~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Tasks.has_tasks"><span class="label">Proved</span><pre><code>pub fn has_tasks(&amp;self) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L134">source</a><p class="part">You get</p><pre><code>result ≡ false → <a href="#Tasks.has_tasks~d-Tables-HasNone">HasNone</a> self.now.live</code></pre><details id="Tasks.has_tasks~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Tasks.close"><span class="label">Proved</span><pre><code>pub fn close(&amp;mut self) -&gt; (Vec&lt;H&gt;, Option&lt;<a href="tasks.html#Emptied">Emptied</a>&gt;)
+where
+    H: Clone,</code></pre><a class="src" href="https://github.com/by77er/rattle-async/blob/v0.1.0/core/src/tasks.rt#L142">source</a><p>From now on, the list refuses new tasks. The caller has to cancel these, which are all that aren&#39;t done. A second call gives no <code>Emptied</code>.</p>
+<p class="part">You get</p><pre><code>step: <a href="#Tasks.close~d-TasksHistory-Moves">Moves</a> <a href="#Tasks.close~d-TasksHistory-Event">closed</a> self.old self.new
+all: <a href="#Tasks.close~d-Tables-HasClones">HasClones</a> H-Clone.is_clone self.old.live result.0
+none: elim result.1 [
+    | Some _ ↦ (self.old.is_closing ≡ false) × <a href="#Tasks.close~d-Tables-HasNone">HasNone</a> self.old.live
+    | None ↦ self.old.is_closing ≡ false → <a href="#Tasks.close~d-Tables-HasNone">HasNone</a> self.old.live → ⊥
+]</code></pre><details id="Tasks.close~d-TasksHistory-Moves"><summary>Definition used: Moves</summary><pre><code>abbrev pub Moves : Event H → (old new : Tasks H) → Type 0
+Moves (admitted id handle) old new =
+    (id ≡ old.next_id) × (old.is_closing ≡ false) × (new.is_closing ≡ false) × (new.next_id ≡ old.next_id + 1)
+    × Puts id (Some handle) old.live new.live
+Moves refused old new = new ≡ old
+Moves (removed id) old new =
+    (new.is_closing ≡ old.is_closing) × (new.next_id ≡ old.next_id)
+    × Puts id None old.live new.live
+Moves closed old new =
+    (new.is_closing ≡ true) × (new.live ≡ old.live) × (new.next_id ≡ old.next_id)</code></pre><p class="small">In <a href="specs.html#d-TasksHistory-Moves">specs/TasksHistory.antt</a>.</p></details><details id="Tasks.close~d-TasksHistory-Event"><summary>Definition used: Event</summary><pre><code>pub data Event (H : Type 0) : Type 0 where
+  -- A new task, with its number and its handle.
+  admitted : ℕ → H → Event H
+  -- A new task that the list gave back.
+  refused : Event H
+  -- A task is done.
+  removed : ℕ → Event H
+  -- The runtime shuts down.
+  closed : Event H</code></pre><p class="small">In <a href="specs.html#d-TasksHistory-Event">specs/TasksHistory.antt</a>.</p></details><details id="Tasks.close~d-Tables-HasClones"><summary>Definition used: HasClones</summary><pre><code>abbrev pub HasClones : (V → V → Type 0) → Table V → List V → Type 0
+HasClones is_clone table clones = (key : ℕ) (value : V) → held key table ≡ Some value
+    → (position : ℕ) × (clone : V) × (get_elem? clones position ≡ Some clone) × is_clone value clone</code></pre><p>There is a clone of each value.</p>
+<p class="small">In <a href="specs.html#d-Tables-HasClones">specs/Tables.antt</a>.</p></details><details id="Tasks.close~d-Tables-HasNone"><summary>Definition used: HasNone</summary><pre><code>abbrev pub HasNone : Table V → Type 0
+HasNone table = (key : ℕ) → held key table ≡ None</code></pre><p class="small">In <a href="specs.html#d-Tables-HasNone">specs/Tables.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<details class="impls"><summary>Traits that it implements</summary><pre><code>impl&lt;H&gt; HasKey for <a href="tasks.html#Tasks">Tasks</a>&lt;H&gt;
+</code></pre></details>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>

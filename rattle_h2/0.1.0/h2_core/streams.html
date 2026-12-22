@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rattle-doc 0.1.0">
+<title>h2_core::streams — rattle_h2</title>
+<style>
+:root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+</style>
+</head>
+<body>
+<nav>
+<a href="../../../index.html">Rattle libraries</a>
+<a href="index.html"><b>h2_core</b></a>
+<span class="small">rattle_h2 0.1.0</span>
+<div class="list">
+<h2>Modules</h2>
+<a href="index.html">crate root</a>
+<a href="connection.html">connection</a>
+<a href="fault.html">fault</a>
+<a href="flow.html">flow</a>
+<a href="frame.html">frame</a>
+<a href="hpack.block.html">hpack::block</a>
+<a href="hpack.entries.html">hpack::entries</a>
+<a href="hpack.number.html">hpack::number</a>
+<a href="hpack.table.html">hpack::table</a>
+<a href="hpack.text.html">hpack::text</a>
+<a href="huffman.html">huffman</a>
+<a href="huffman.tables.html">huffman::tables</a>
+<a href="message.html">message</a>
+<a href="patience.html">patience</a>
+<a href="phase.html">phase</a>
+<a href="stream.html">stream</a>
+<a href="streams.html" aria-current="page">streams</a>
+<h2>This crate</h2>
+<a href="index.html#theorems">Theorems</a>
+<a href="specs.html">Definitions</a>
+<a href="index.html#trust">What it rests on</a>
+</div>
+</nav>
+<main id="top">
+<input id="q" type="search" placeholder="Search all crates" aria-label="Search all crates">
+<div id="results"></div>
+<h1>Module <code>h2_core::streams</code></h1>
+<p>The streams that are open.</p>
+<p><span class="label">All 11 functions proved</span><span class="label">No axioms</span><span class="label">Never panics, always ends</span></p>
+<h2>Types</h2>
+<div class="item" id="Streams"><pre><code>pub struct <a href="streams.html#Streams">Streams</a> { /* private fields */ }</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L16">source</a><p>The open streams, by their numbers. One that both sides have ended isn&#39;t here.</p>
+<p class="part">Always true of every <code>Streams</code></p><pre><code>sound: <a href="#Streams~d-Streams-Between">Between</a> 0 list last × <a href="#Streams~d-Streams-AllLive">AllLive</a> list</code></pre><details id="Streams~d-Streams-Between"><summary>Definition used: Between</summary><pre><code>unfoldable pub Between : (above : ℕ) → List Stream → (last : ℕ) → Type 0
+Between above [] last = above ≤ last
+Between above (one ∷ later) last = (above &lt; one.id) × Between one.id later last</code></pre><p>The numbers go up, from above one number to at most another.</p>
+<p class="small">In <a href="specs.html#d-Streams-Between">specs/Streams.antt</a>.</p></details><details id="Streams~d-Streams-AllLive"><summary>Definition used: AllLive</summary><pre><code>unfoldable pub AllLive : List Stream → Type 0
+AllLive [] = ⊤
+AllLive (one ∷ later) = IsLive one × AllLive later</code></pre><p class="small">In <a href="specs.html#d-Streams-AllLive">specs/Streams.antt</a>.</p></details></div>
+<div class="item" id="Streams.new"><span class="label">Proved</span><pre><code>pub fn new() -&gt; <a href="streams.html#Streams">Streams</a></code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L24">source</a><p class="part">You get</p><pre><code>(result.list ≡ []) × (result.last ≡ 0)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.last"><span class="label">Proved</span><pre><code>pub fn last(&amp;self) -&gt; u32</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L30">source</a><p class="part">You get</p><pre><code>result ≡ self.now.last</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.len"><span class="label">Proved</span><pre><code>pub fn len(&amp;self) -&gt; usize</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L36">source</a><p class="part">You get</p><pre><code>result ≡ length self.now.list</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.get"><span class="label">Proved</span><pre><code>pub fn get(&amp;self, id: u32) -&gt; Option&lt;<a href="stream.html#Stream">Stream</a>&gt;</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L60">source</a><p class="part">You get</p><pre><code>result ≡ <a href="#Streams.get~d-Streams-at">at</a> self.now.list id</code></pre><details id="Streams.get~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.put"><span class="label">Proved</span><pre><code>pub fn put(&amp;mut self, one: <a href="stream.html#Stream">Stream</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L95">source</a><p>Puts a stream in place of the one with its number, or removes that one if this one is closed.</p>
+<p class="part">You must ensure</p><pre><code>((one.phase ≡ <span class="from" title="from Rattle.h2_core.types">Idle</span>) → ⊥) × (earlier : <a href="stream.html#Stream" title="the type Stream">Stream</a>) × (<a href="#Streams.put~d-Streams-at">at</a> self.old.list one.id ≡ Some earlier)</code></pre><p class="part">You get</p><pre><code>(id : ℕ) → <a href="#Streams.put~d-Streams-at">at</a> self.new.list id ≡ <span class="from" title="from std.Bool">cond</span> (<span class="from" title="from native.Bool">eqb</span> id one.id) (<a href="#Streams.put~d-Streams-kept">kept</a> one) (<a href="#Streams.put~d-Streams-at">at</a> self.old.list id)
+last: self.new.last ≡ self.old.last
+len: length self.new.list ≤ length self.old.list
+fit: (start : ℕ) → <a href="#Streams.put~d-Streams-AllFit">AllFit</a> start self.old.list → <a href="#Streams.put~d-Flow-room">room</a> start one.window ≤ 2147483647 → <a href="#Streams.put~d-Streams-AllFit">AllFit</a> start self.new.list</code></pre><details id="Streams.put~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details id="Streams.put~d-Streams-kept"><summary>Definition used: kept</summary><pre><code>abbrev pub kept : Stream → Option Stream
+kept one = elim one.phase [ | Closed ↦ None | Idle ↦ Some one | Open ↦ Some one | HalfClosedLocal ↦ Some one
+  | HalfClosedRemote ↦ Some one ]</code></pre><p class="small">In <a href="specs.html#d-Streams-kept">specs/Streams.antt</a>.</p></details><details id="Streams.put~d-Streams-AllFit"><summary>Definition used: AllFit</summary><pre><code>unfoldable pub AllFit : (start : ℕ) → List Stream → Type 0
+AllFit start [] = ⊤
+AllFit start (one ∷ later) = (room start one.window ≤ 2147483647) × AllFit start later</code></pre><p>No stream&#39;s window is above the most that it may be, if windows start with this size.</p>
+<p class="small">In <a href="specs.html#d-Streams-AllFit">specs/Streams.antt</a>.</p></details><details id="Streams.put~d-Flow-room"><summary>Definition used: room</summary><pre><code>abbrev pub room : (start : ℕ) → Window → ℕ
+room start window = start + window.above - window.below</code></pre><p>What may be sent, if windows start with this size. It is 0 if the window is below zero.</p>
+<p class="small">In <a href="specs.html#d-Flow-room">specs/Flow.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.remove"><span class="label">Proved</span><pre><code>pub fn remove(&amp;mut self, id: u32)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L114">source</a><p>Removes the stream with this number, if it&#39;s there.</p>
+<p class="part">You get</p><pre><code>(other : ℕ) → <a href="#Streams.remove~d-Streams-at">at</a> self.new.list other ≡ <span class="from" title="from std.Bool">cond</span> (<span class="from" title="from native.Bool">eqb</span> other id) None (<a href="#Streams.remove~d-Streams-at">at</a> self.old.list other)
+last: self.new.last ≡ self.old.last
+len: length self.new.list ≤ length self.old.list
+fewer: (<a href="#Streams.remove~d-Streams-at">at</a> self.old.list id ≡ None) ⊎ (length self.new.list + 1 ≡ length self.old.list)
+fit: (start : ℕ) → <a href="#Streams.remove~d-Streams-AllFit">AllFit</a> start self.old.list → <a href="#Streams.remove~d-Streams-AllFit">AllFit</a> start self.new.list</code></pre><details id="Streams.remove~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details id="Streams.remove~d-Streams-AllFit"><summary>Definition used: AllFit</summary><pre><code>unfoldable pub AllFit : (start : ℕ) → List Stream → Type 0
+AllFit start [] = ⊤
+AllFit start (one ∷ later) = (room start one.window ≤ 2147483647) × AllFit start later</code></pre><p>No stream&#39;s window is above the most that it may be, if windows start with this size.</p>
+<p class="small">In <a href="specs.html#d-Streams-AllFit">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.clear"><span class="label">Proved</span><pre><code>pub fn clear(&amp;mut self)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L126">source</a><p class="part">You get</p><pre><code>(self.new.list ≡ []) × (self.new.last ≡ self.old.last)</code></pre><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.pass"><span class="label">Proved</span><pre><code>pub fn pass(&amp;mut self, id: u32)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L133">source</a><p>The client has begun this stream, and no lower one can begin any more.</p>
+<p class="part">You must ensure</p><pre><code>self.old.last ≤ id</code></pre><p class="part">You get</p><pre><code>(self.new.last ≡ id) × (self.new.list ≡ self.old.list)
+none: self.old.last &lt; id → <a href="#Streams.pass~d-Streams-at">at</a> self.new.list id ≡ None</code></pre><details id="Streams.pass~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.add"><span class="label">Proved</span><pre><code>pub fn add(&amp;mut self, one: <a href="stream.html#Stream">Stream</a>)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L142">source</a><p>Adds the stream that the client has just begun.</p>
+<p class="part">You must ensure</p><pre><code><a href="#Streams.add~d-Streams-IsLive">IsLive</a> one × (self.old.last &lt; one.id)</code></pre><p class="part">You get</p><pre><code>(id : ℕ) → <a href="#Streams.add~d-Streams-at">at</a> self.new.list id ≡ <span class="from" title="from std.Bool">cond</span> (<span class="from" title="from native.Bool">eqb</span> id one.id) (Some one) (<a href="#Streams.add~d-Streams-at">at</a> self.old.list id)
+last: self.new.last ≡ one.id
+len: length self.new.list ≡ length self.old.list + 1
+fit: (start : ℕ) → <a href="#Streams.add~d-Streams-AllFit">AllFit</a> start self.old.list → <a href="#Streams.add~d-Flow-room">room</a> start one.window ≤ 2147483647 → <a href="#Streams.add~d-Streams-AllFit">AllFit</a> start self.new.list</code></pre><details id="Streams.add~d-Streams-IsLive"><summary>Definition used: IsLive</summary><pre><code>abbrev pub IsLive : Stream → Type 0
+IsLive one = (one.phase ≡ Idle → ⊥) × (one.phase ≡ Closed → ⊥)</code></pre><p class="small">In <a href="specs.html#d-Streams-IsLive">specs/Streams.antt</a>.</p></details><details id="Streams.add~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details id="Streams.add~d-Streams-AllFit"><summary>Definition used: AllFit</summary><pre><code>unfoldable pub AllFit : (start : ℕ) → List Stream → Type 0
+AllFit start [] = ⊤
+AllFit start (one ∷ later) = (room start one.window ≤ 2147483647) × AllFit start later</code></pre><p>No stream&#39;s window is above the most that it may be, if windows start with this size.</p>
+<p class="small">In <a href="specs.html#d-Streams-AllFit">specs/Streams.antt</a>.</p></details><details id="Streams.add~d-Flow-room"><summary>Definition used: room</summary><pre><code>abbrev pub room : (start : ℕ) → Window → ℕ
+room start window = start + window.above - window.below</code></pre><p>What may be sent, if windows start with this size. It is 0 if the window is below zero.</p>
+<p class="small">In <a href="specs.html#d-Flow-room">specs/Flow.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.cut"><span class="label">Proved</span><pre><code>pub fn cut(&amp;mut self, last: u32)</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L156">source</a><p>Removes every stream above this one.</p>
+<p class="part">You get</p><pre><code>(id : ℕ) → <a href="#Streams.cut~d-Streams-at">at</a> self.new.list id ≡ <span class="from" title="from std.Bool">cond</span> (<span class="from" title="from native.Bool">leb</span> id last) (<a href="#Streams.cut~d-Streams-at">at</a> self.old.list id) None
+last: self.new.last ≡ self.old.last
+len: length self.new.list ≤ length self.old.list
+fit: (start : ℕ) → <a href="#Streams.cut~d-Streams-AllFit">AllFit</a> start self.old.list → <a href="#Streams.cut~d-Streams-AllFit">AllFit</a> start self.new.list</code></pre><details id="Streams.cut~d-Streams-at"><summary>Definition used: at</summary><pre><code>unfoldable pub at : List Stream → (id : ℕ) → Option Stream
+at [] _ = None
+at (one ∷ later) id = cond (eqb id one.id) (Some one) (at later id)</code></pre><p class="small">In <a href="specs.html#d-Streams-at">specs/Streams.antt</a>.</p></details><details id="Streams.cut~d-Streams-AllFit"><summary>Definition used: AllFit</summary><pre><code>unfoldable pub AllFit : (start : ℕ) → List Stream → Type 0
+AllFit start [] = ⊤
+AllFit start (one ∷ later) = (room start one.window ≤ 2147483647) × AllFit start later</code></pre><p>No stream&#39;s window is above the most that it may be, if windows start with this size.</p>
+<p class="small">In <a href="specs.html#d-Streams-AllFit">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<div class="item" id="Streams.all_fit"><span class="label">Proved</span><pre><code>pub fn all_fit(&amp;self, start: u32) -&gt; bool</code></pre><a class="src" href="https://github.com/by77er/rattle-h2/blob/v0.1.0/core/src/streams.rt#L168">source</a><p>Whether every window would be small enough if windows started with this size.</p>
+<p class="part">You must ensure</p><pre><code>start ≤ 2147483647</code></pre><p class="part">You get</p><pre><code>result ≡ true → <a href="#Streams.all_fit~d-Streams-AllFit">AllFit</a> start self.now.list</code></pre><details id="Streams.all_fit~d-Streams-AllFit"><summary>Definition used: AllFit</summary><pre><code>unfoldable pub AllFit : (start : ℕ) → List Stream → Type 0
+AllFit start [] = ⊤
+AllFit start (one ∷ later) = (room start one.window ≤ 2147483647) × AllFit start later</code></pre><p>No stream&#39;s window is above the most that it may be, if windows start with this size.</p>
+<p class="small">In <a href="specs.html#d-Streams-AllFit">specs/Streams.antt</a>.</p></details><details><summary>What isn’t promised</summary><p class="small">Nothing about time. Running out of stack is always possible.</p></details></div>
+<p class="small foot">Made by rattle-doc 0.1.0.</p>
+</main>
+<script src="../../../search.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = '../../../' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>
