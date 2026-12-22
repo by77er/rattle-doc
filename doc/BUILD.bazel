@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# Its proofs would need those of Rattle's own parser, which take a machine of their own, so the program is built
+# without a verdict. What decides a page's words is in //core, which is proved.
+rattle_binary(
+    name = "rattle_doc",
+    const_eval = True,
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//core:doc_core",
+        "@rattle//compiler/base",
+        "@rattle//compiler/syntax",
+        "@rattle//library/std",
+        "@rattle_args//args",
+    ],
+)

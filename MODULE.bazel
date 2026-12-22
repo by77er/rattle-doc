@@ -1,0 +1,86 @@
+"""rattle-doc: documentation for Rattle libraries, with what is proved and what it rests on."""
+
+module(name = "rattle_doc", version = "0.1.0")
+
+# A checkout of Rattle with its compiler built at build/rattle. Another place can be given with
+# --override_module=rattle=/path/to/rattle/rattle, or by a root module's own local_path_override.
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../ext/rattle/rattle",
+)
+
+# Our own argument parser, at its v0.1.0 tag. For a checkout: --override_module=rattle_args=$HOME/Code/rattle-args
+bazel_dep(name = "rattle_args", version = "0.1.0")
+git_override(
+    module_name = "rattle_args",
+    commit = "97f0966e71d65ae46fed816f3193ac46de754d04",
+    remote = "https://github.com/by77er/rattle-args.git",
+)
+
+# rules_rust reads only the root module's settings, so a module that uses this one needs these too. They are Rattle's
+# own, for its proof checker.
+bazel_dep(name = "rules_rust", version = "0.74.0")
+bazel_dep(name = "rules_shell", version = "0.8.0")
+rust = use_extension("@rules_rust//rust:extensions.bzl", "rust", dev_dependency = True)
+rust.toolchain(
+    edition = "2024",
+    extra_exec_rustc_flags = ["-Clink-arg=-fuse-ld=bfd"],
+    extra_rustc_flags = [
+        "-Copt-level=3",
+        "-Clink-arg=-fuse-ld=bfd",
+        "-Clink-arg=-Wl,--build-id=sha1",
+    ],
+    versions = ["nightly/2026-08-15"],
+)
+use_repo(rust, "rust_toolchains")
+register_toolchains(
+    "@rust_toolchains//:all",
+    dev_dependency = True,
+)
+
+# The libraries whose pages pages/ makes, each at its tag v0.1.0. Only for this repository's own build of those pages.
+bazel_dep(name = "rattle_transport", version = "0.1.0", dev_dependency = True)
+git_override(
+    module_name = "rattle_transport",
+    commit = "ae14c39e2d4f3d3bde0e6ab04fcce929b25b9eb4",
+    remote = "https://github.com/by77er/rattle-transport.git",
+)
+
+bazel_dep(name = "rattle_service", version = "0.1.0", dev_dependency = True)
+git_override(
+    module_name = "rattle_service",
+    commit = "f86928c4741c59a4b781b893d7dea9b27965756a",
+    remote = "https://github.com/by77er/rattle-service.git",
+)
+
+bazel_dep(name = "rattle_async", version = "0.1.0", dev_dependency = True)
+git_override(
+    module_name = "rattle_async",
+    commit = "bfcc4d7996ac7172c4ad74274b31e0018e0dab51",
+    remote = "https://github.com/by77er/rattle-async.git",
+)
+
+bazel_dep(name = "rattle_tls", version = "0.1.0", dev_dependency = True)
+git_override(
+    module_name = "rattle_tls",
+    commit = "7758e6c71d39536f828d104cbae33b0e258e7b5b",
+    remote = "https://github.com/by77er/rattle-tls.git",
+)
+
+bazel_dep(name = "rattle_h2", version = "0.1.0", dev_dependency = True)
+git_override(
+    module_name = "rattle_h2",
+    commit = "7150e3eba610913a4cbff84553b7bdb83252307d",
+    remote = "https://github.com/by77er/rattle-h2.git",
+)
+
+bazel_dep(name = "rattle_grpc", version = "0.1.0", dev_dependency = True)
+git_override(
+    module_name = "rattle_grpc",
+    commit = "71128c4c320844badd900c0af28441e94167d6fc",
+    remote = "https://github.com/by77er/rattle-grpc.git",
+)
+
+# rattle-tls's rustls needs this beside rules_rust.
+bazel_dep(name = "rules_cc", version = "0.2.18")

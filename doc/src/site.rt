@@ -1,0 +1,1201 @@
+//! `rattle-doc site`: the JSON files of many crates into one site of plain HTML.
+//!
+//! Layout: `LIBRARY/VERSION/CRATE/index.html` for a crate's root module, `MODULE.html` beside it for each other
+//! module, `specs.html` for its definitions, and `index.html`, `search.js` and `style.css` at the top.
+
+use crate::json::{self, Json};
+use crate::read::FORMAT;
+use crate::text;
+use crate::Private;
+use std::path::{Path, PathBuf};
+
+/// Text for HTML, through the proved function.
+fn h(text: &str) -> String {
+    let bytes = doc_core::escape::escape(text.as_bytes());
+    match String::from_utf8(bytes) {
+        Ok(it) => it,
+        Err(_) => String::new(),
+    }
+}
+
+struct Crate {
+    doc: Json,
+    name: String,
+    library: String,
+    version: String,
+}
+
+impl Crate {
+    /// From the site's top to the crate's folder.
+    fn folder(&self) -> String {
+        format!("{}/{}/{}", self.library, self.version, self.name)
+    }
+}
+
+/// A page's file, from the crate's folder.
+fn module_file(crate_name: &str, path: &str) -> String {
+    if path == crate_name {
+        String::from("index.html")
+    } else {
+        let inside = match path.find("::") {
+            Some(at) => &path[at + 2..],
+            None => path,
+        };
+        format!("{}.html", inside.replace("::", "."))
+    }
+}
+
+/// An anchor for an item, a method or a definition. Names in AnTT may have any letter, so others become `_`.
+fn anchor(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.chars() {
+        if c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.' {
+            out.push(c);
+        } else {
+            out.push_str(&format!("_{:x}", c as u32));
+        }
+    }
+    out
+}
+
+struct Site<'a> {
+    crates: Vec<Crate>,
+    title: &'a str,
+    private: Private,
+    out: &'a Path,
+    search: Vec<(String, String, String, String, String)>,
+    /// What anchors of definitions opened in place start with, so that each item has its own.
+    local: String,
+}
+
+pub fn run(title: &str, private: Private, out: &Path, files: &[PathBuf]) -> Result<(), String> {
+    let mut crates = Vec::new();
+    for file in files {
+        let text = match std::fs::read_to_string(file) {
+            Ok(it) => it,
+            Err(problem) => return Err(format!("can't read {}: {}", file.display(), problem)),
+        };
+        let doc = json::parse(&text).map_err(|it| format!("{}: {}", file.display(), it))?;
+        if doc.number("format") != FORMAT {
+            return Err(format!("{} was written by another version of rattle-doc; read it again", file.display()));
+        }
+        let name = String::from(doc.str("crate"));
+        let library = String::from(doc.str("library"));
+        let version = String::from(doc.str("version"));
+        for part in [&name, &library, &version] {
+            if part.is_empty() || part.contains('/') || part.contains("..") || part.starts_with('.') {
+                return Err(format!("{}: '{}' can't name a folder", file.display(), part));
+            }
+        }
+        if crates.iter().any(|it: &Crate| it.name == name) {
+            return Err(format!("{}: the crate {} is given twice", file.display(), name));
+        }
+        crates.push(Crate { doc, name, library, version });
+    }
+    crates.sort_by(|a, b| (a.library.clone(), a.name.clone()).cmp(&(b.library.clone(), b.name.clone())));
+    let mut site = Site { crates, title, private, out, search: Vec::new(), local: String::new() };
+    for i in 0..site.crates.len() {
+        site.write_crate(i)?;
+    }
+    site.write_index()?;
+    let mut search = String::from("window.SEARCH = [\n");
+    for (name, kind, place, url, summary) in &site.search {
+        search.push_str("[");
+        for (k, part) in [name, kind, place, url, summary].iter().enumerate() {
+            if k > 0 {
+                search.push(',');
+            }
+            json::write_text(part, &mut search);
+        }
+        search.push_str("],\n");
+    }
+    search.push_str("];\n");
+    write(&out.join("search.js"), &search)?;
+    Ok(())
+}
+
+fn write(path: &Path, text: &str) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        if let Err(problem) = std::fs::create_dir_all(parent) {
+            return Err(format!("can't make the folder {}: {}", parent.display(), problem));
+        }
+    }
+    match std::fs::write(path, text) {
+        Ok(()) => Ok(()),
+        Err(problem) => Err(format!("can't write {}: {}", path.display(), problem)),
+    }
+}
+
+/// `../` as often as needed to reach the top from a crate's folder.
+const UP: &str = "../../../";
+
+fn page_start(title: &str, _up: &str) -> String {
+    format!(
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"generator\" content=\"rattle-doc {}\">\n<title>{}</title>\n<style>\n{}</style>\n</head>\n<body>\n",
+        h(crate::version()),
+        h(title),
+        STYLE
+    )
+}
+
+fn page_end(up: &str) -> String {
+    format!(
+        "<p class=\"small foot\">Made by rattle-doc {}.</p>\n</main>\n<script src=\"{}search.js\"></script>\n<script>\n{}</script>\n</body>\n</html>\n",
+        h(crate::version()),
+        up,
+        SCRIPT.replace("UP", up)
+    )
+}
+
+/// A comment as HTML: paragraphs, lists, `code`, code blocks and links. Everything goes through `h`.
+fn doc_html(doc: &str) -> String {
+    let mut out = String::new();
+    let mut in_code = false;
+    let mut in_list = false;
+    let mut paragraph = String::new();
+    let flush = |paragraph: &mut String, out: &mut String| {
+        if !paragraph.trim().is_empty() {
+            out.push_str("<p>");
+            out.push_str(&inline(paragraph.trim()));
+            out.push_str("</p>\n");
+        }
+        paragraph.clear();
+    };
+    for line in doc.lines() {
+        if line.trim_start().starts_with("```") {
+            if in_code {
+                out.push_str("</code></pre>\n");
+                in_code = false;
+            } else {
+                flush(&mut paragraph, &mut out);
+                if in_list {
+                    out.push_str("</ul>\n");
+                    in_list = false;
+                }
+                out.push_str("<pre><code>");
+                in_code = true;
+            }
+            continue;
+        }
+        if in_code {
+            out.push_str(&h(line));
+            out.push('\n');
+            continue;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            flush(&mut paragraph, &mut out);
+            if in_list {
+                out.push_str("</ul>\n");
+                in_list = false;
+            }
+            continue;
+        }
+        if let Some(rest) = trimmed.strip_prefix("- ").or_else(|| trimmed.strip_prefix("* ")) {
+            flush(&mut paragraph, &mut out);
+            if !in_list {
+                out.push_str("<ul>\n");
+                in_list = true;
+            }
+            out.push_str("<li>");
+            out.push_str(&inline(rest));
+            out.push_str("</li>\n");
+            continue;
+        }
+        if in_list && line.starts_with("  ") {
+            // A list item that goes on.
+            if out.ends_with("</li>\n") {
+                out.truncate(out.len() - 6);
+                out.push(' ');
+                out.push_str(&inline(trimmed));
+                out.push_str("</li>\n");
+                continue;
+            }
+        }
+        if in_list {
+            out.push_str("</ul>\n");
+            in_list = false;
+        }
+        if trimmed.starts_with('#') {
+            flush(&mut paragraph, &mut out);
+            out.push_str("<p class=\"part\">");
+            out.push_str(&inline(trimmed.trim_start_matches('#').trim()));
+            out.push_str("</p>\n");
+            continue;
+        }
+        if trimmed.starts_with('|') {
+            flush(&mut paragraph, &mut out);
+            out.push_str("<pre><code>");
+            out.push_str(&h(trimmed));
+            out.push_str("</code></pre>\n");
+            continue;
+        }
+        if !paragraph.is_empty() {
+            paragraph.push(' ');
+        }
+        paragraph.push_str(trimmed);
+    }
+    if in_code {
+        out.push_str("</code></pre>\n");
+    }
+    flush(&mut paragraph, &mut out);
+    if in_list {
+        out.push_str("</ul>\n");
+    }
+    out
+}
+
+/// `code`, [text](url) and **bold** in a line.
+fn inline(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        if let Some(after) = rest.strip_prefix('`') {
+            if let Some(end) = after.find('`') {
+                out.push_str("<code>");
+                out.push_str(&h(&after[..end]));
+                out.push_str("</code>");
+                rest = &after[end + 1..];
+                continue;
+            }
+        }
+        if let Some(after) = rest.strip_prefix("**") {
+            if let Some(end) = after.find("**") {
+                out.push_str("<b>");
+                out.push_str(&inline(&after[..end]));
+                out.push_str("</b>");
+                rest = &after[end + 2..];
+                continue;
+            }
+        }
+        if let Some(after) = rest.strip_prefix('[') {
+            if let Some(close) = after.find("](") {
+                if let Some(end) = after[close + 2..].find(')') {
+                    let label = &after[..close];
+                    let url = &after[close + 2..close + 2 + end];
+                    if url.starts_with("https://") || url.starts_with("http://") {
+                        out.push_str("<a href=\"");
+                        out.push_str(&h(url));
+                        out.push_str("\">");
+                        out.push_str(&inline(label));
+                        out.push_str("</a>");
+                    } else {
+                        // A link into the source tree can't be followed from the pages.
+                        out.push_str(&inline(label));
+                    }
+                    rest = &after[close + 3 + end..];
+                    continue;
+                }
+            }
+        }
+        let next = rest.char_indices().skip(1).find(|(_, c)| *c == '`' || *c == '[' || *c == '*').map(|(at, _)| at).unwrap_or(rest.len());
+        out.push_str(&h(&rest[..next]));
+        rest = &rest[next..];
+    }
+    out
+}
+
+fn label_html(label: &str) -> &'static str {
+    match label {
+        "proved" => "<span class=\"label\">Proved</span>",
+        "proved-assuming" => "<span class=\"label note\">Proved, assuming what is listed</span>",
+        "not-proved" => "<span class=\"label bad\">Not proved</span>",
+        _ => "<span class=\"label none\">No contract</span>",
+    }
+}
+
+/// What a clause is called on a page.
+fn clause_title(keyword: &str, name: Option<&str>) -> String {
+    let named = |base: &str| match name {
+        Some(n) if n == "io" => format!("{} (IO)", base),
+        Some(n) => format!("{} ({})", base, n),
+        None => String::from(base),
+    };
+    match keyword {
+        "requires" => named("You must ensure"),
+        "ensures" => named("You get"),
+        "always" => named("Always, about IO"),
+        _ => match name {
+            Some(n) => format!("{} {}", keyword, n),
+            None => String::from(keyword),
+        },
+    }
+}
+
+impl<'a> Site<'a> {
+    fn find_crate(&self, name: &str) -> Option<usize> {
+        self.crates.iter().position(|it| it.name.as_str() == name)
+    }
+
+    /// Where a definition of `module` named `name` is, if any crate here has it: (crate, its JSON).
+    fn find_definition(&self, module: &str, name: &str) -> Option<(usize, Json)> {
+        let crate_name = match module.strip_prefix("Rattle.") {
+            Some(rest) => match rest.find('.') {
+                Some(at) => &rest[..at],
+                None => rest,
+            },
+            None => return None,
+        };
+        let index = self.find_crate(crate_name)?;
+        for definition in self.crates[index].doc.list("definitions") {
+            if definition.str("module") == module {
+                if definition.str("name") == name || definition.list("parts").iter().any(|it| it.as_str() == name) {
+                    return Some((index, definition.clone()));
+                }
+            }
+        }
+        None
+    }
+
+    /// The URL of an item `name` in module `path` of crate `index`, from a page in crate `from`, if there is one.
+    fn item_url(&self, from: usize, index: usize, path: &str, name: &str, hops: usize) -> Option<String> {
+        let found = &self.crates[index];
+        for module in found.doc.list("modules") {
+            if module.str("path") != path {
+                continue;
+            }
+            for item in module.list("items") {
+                if item.str("name") == name && item.str("kind") != "use" && item.str("kind") != "impl" {
+                    let mut url = String::new();
+                    if from != index {
+                        url.push_str(UP);
+                        url.push_str(&found.folder());
+                        url.push('/');
+                    }
+                    url.push_str(&module_file(&found.name, path));
+                    url.push('#');
+                    url.push_str(&anchor(name));
+                    return Some(url);
+                }
+            }
+            if hops < 3 {
+                for import in module.list("imports") {
+                    if import.str("name") == name && !import.flag("ghost") {
+                        let target = self.resolve_module(index, path, import.str("module"))?;
+                        return self.item_url(from, target.0, &target.1, import.str("original"), hops + 1);
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// A Rust module path as written in crate `index`'s module `here`: its crate and its whole path.
+    fn resolve_module(&self, index: usize, here: &str, written: &str) -> Option<(usize, String)> {
+        let own = &self.crates[index].name;
+        let mut parts: Vec<&str> = written.split("::").filter(|it| !it.is_empty()).collect();
+        if parts.is_empty() {
+            return None;
+        }
+        if parts[0] == "crate" {
+            parts[0] = own.as_str();
+            return Some((index, parts.join("::")));
+        }
+        if parts[0] == "self" || parts[0] == "super" {
+            let mut base: Vec<&str> = here.split("::").collect();
+            while !parts.is_empty() && (parts[0] == "self" || parts[0] == "super") {
+                if parts[0] == "super" {
+                    base.pop();
+                }
+                parts.remove(0);
+            }
+            base.extend(parts);
+            return Some((index, base.join("::")));
+        }
+        if parts[0] == "$crate" {
+            parts[0] = own.as_str();
+            return Some((index, parts.join("::")));
+        }
+        if let Some(other) = self.find_crate(parts[0]) {
+            return Some((other, parts.join("::")));
+        }
+        // A module of this one, named from here.
+        Some((index, format!("{}::{}", here, parts.join("::"))))
+    }
+
+    /// Rust code with the names that can be found made links.
+    fn code_links(&self, index: usize, module: &Json, code: &str) -> String {
+        let path = module.str("path");
+        let mut out = String::new();
+        let mut last = 0;
+        for (start, end) in text::words(code, false) {
+            let word = &code[start..end];
+            out.push_str(&h(&code[last..start]));
+            last = end;
+            let first = word.as_bytes()[0];
+            let linkable = first >= b'A' && first <= b'Z' && !(start > 0 && code.as_bytes()[start - 1] == b'.');
+            let url = if linkable { self.item_url(index, index, path, word, 0) } else { None };
+            match url {
+                Some(url) => {
+                    out.push_str("<a href=\"");
+                    out.push_str(&h(&url));
+                    out.push_str("\">");
+                    out.push_str(&h(word));
+                    out.push_str("</a>");
+                }
+                None => out.push_str(&h(word)),
+            }
+        }
+        out.push_str(&h(&code[last..]));
+        out
+    }
+
+    /// A contract with each name that it imports made a link, or marked if it can't be found. Gives the HTML and
+    /// the definitions of this crate that it uses.
+    fn contract_links(&self, index: usize, imports: &[Json], code: &str, used: &mut Vec<Json>) -> String {
+        let mut out = String::new();
+        let mut last = 0;
+        for (start, end) in text::words(code, true) {
+            let word = &code[start..end];
+            out.push_str(&h(&code[last..start]));
+            last = end;
+            if start > 0 && code.as_bytes()[start - 1] == b'.' {
+                out.push_str(&h(word));
+                continue;
+            }
+            let import = imports.iter().find(|it| it.str("name") == word);
+            let import = match import {
+                Some(it) => it,
+                None => {
+                    out.push_str(&h(word));
+                    continue;
+                }
+            };
+            let module = import.str("module");
+            let original = import.str("original");
+            if module.ends_with(".types") {
+                // `flow-Window` is the type `Window` of the module `flow`.
+                let (inner, name) = match original.rfind('-') {
+                    Some(at) => (original[..at].replace('-', "::"), &original[at + 1..]),
+                    None => (String::new(), original),
+                };
+                let crate_name = module.trim_start_matches("Rattle.").trim_end_matches(".types");
+                let url = match self.find_crate(crate_name) {
+                    Some(target) => {
+                        let path = if inner.is_empty() { String::from(crate_name) } else { format!("{}::{}", crate_name, inner) };
+                        self.item_url(index, target, &path, name, 0)
+                    }
+                    None => None,
+                };
+                match url {
+                    Some(url) => {
+                        out.push_str(&format!("<a href=\"{}\" title=\"the type {}\">{}</a>", h(&url), h(name), h(word)));
+                    }
+                    None => out.push_str(&format!("<span class=\"from\" title=\"{}\">{}</span>", h(&format!("from {}", module)), h(word))),
+                }
+                continue;
+            }
+            match self.find_definition(module, original) {
+                Some((target, definition)) => {
+                    if target == index {
+                        if !used.iter().any(|it| it.str("name") == definition.str("name") && it.str("module") == definition.str("module")) {
+                            used.push(definition.clone());
+                        }
+                        out.push_str(&format!("<a href=\"#{}{}\">{}</a>", h(&self.local), h(&def_anchor(&definition)), h(word)));
+                    } else {
+                        let url = format!("{}{}/specs.html#{}", UP, self.crates[target].folder(), def_anchor(&definition));
+                        out.push_str(&format!("<a href=\"{}\">{}</a>", h(&url), h(word)));
+                    }
+                }
+                None => {
+                    let own = format!("Rattle.{}.", self.crates[index].name);
+                    let ours = module.starts_with(&own) || self.find_crate(module.trim_start_matches("Rattle.").split('.').next().unwrap_or("")).is_some();
+                    if ours {
+                        out.push_str(&format!("<span class=\"missing\" title=\"{}\">{}</span>", h(&format!("not found in {}", module)), h(word)));
+                    } else {
+                        out.push_str(&format!("<span class=\"from\" title=\"{}\">{}</span>", h(&format!("from {}", module)), h(word)));
+                    }
+                }
+            }
+        }
+        out.push_str(&h(&code[last..]));
+        out
+    }
+
+    fn shown(&self, item: &Json, public_words: &[String]) -> bool {
+        let kind = item.str("kind");
+        if kind == "use" || kind == "mod" {
+            return false;
+        }
+        if kind == "macro" {
+            return item.flag("exported") || self.private == Private::All;
+        }
+        if item.str("visibility") == "pub" {
+            return true;
+        }
+        match self.private {
+            Private::All => true,
+            Private::None => false,
+            Private::Used => public_words.iter().any(|it| it.as_str() == item.str("name")),
+        }
+    }
+
+    fn write_crate(&mut self, index: usize) -> Result<(), String> {
+        let folder = self.out.join(self.crates[index].folder());
+        let modules: Vec<Json> = self.crates[index].doc.list("modules").to_vec();
+        for module in &modules {
+            let page = self.module_page(index, module, &modules);
+            let file = folder.join(module_file(&self.crates[index].name, module.str("path")));
+            write(&file, &page)?;
+        }
+        if modules.is_empty() {
+            // A library of AnTT only: its page is its definitions and theorems.
+            let mut empty = Json::object();
+            empty.set("path", Json::text(&self.crates[index].name.clone()));
+            empty.set("public", Json::Bool(true));
+            empty.set("items", Json::List(Vec::new()));
+            empty.set("antt_only", Json::Bool(true));
+            let page = self.module_page(index, &empty, &[empty.clone()]);
+            write(&folder.join("index.html"), &page)?;
+        }
+        let specs = self.specs_page(index);
+        write(&folder.join("specs.html"), &specs)?;
+        Ok(())
+    }
+
+    fn nav(&self, index: usize, modules: &[Json], current: &str) -> String {
+        let it = &self.crates[index];
+        let mut out = String::from("<nav>\n");
+        out.push_str(&format!("<a href=\"{}index.html\">{}</a>\n", UP, h(self.title)));
+        out.push_str(&format!("<a href=\"index.html\"><b>{}</b></a>\n<span class=\"small\">{} {}</span>\n", h(&it.name), h(&it.library), h(&it.version)));
+        out.push_str("<div class=\"list\">\n<h2>Modules</h2>\n");
+        for module in modules {
+            let path = module.str("path");
+            if !self.module_has_content(module) && path != it.name.as_str() {
+                continue;
+            }
+            let shown = if path == it.name.as_str() { "crate root" } else { &path[it.name.len() + 2..] };
+            let class = if module.flag("public") { "" } else { " class=\"private\"" };
+            let mark = if path == current { " aria-current=\"page\"" } else { "" };
+            out.push_str(&format!("<a href=\"{}\"{}{}>{}</a>\n", h(&module_file(&it.name, path)), class, mark, h(shown)));
+        }
+        out.push_str("<h2>This crate</h2>\n<a href=\"index.html#theorems\">Theorems</a>\n<a href=\"specs.html\">Definitions</a>\n<a href=\"index.html#trust\">What it rests on</a>\n</div>\n</nav>\n");
+        out
+    }
+
+    fn module_has_content(&self, module: &Json) -> bool {
+        module.list("items").iter().any(|it| it.str("visibility") == "pub" && it.str("kind") != "use" && it.str("kind") != "mod" || it.str("kind") == "impl")
+    }
+
+    fn module_page(&mut self, index: usize, module: &Json, modules: &[Json]) -> String {
+        let crate_name = self.crates[index].name.clone();
+        let path = String::from(module.str("path"));
+        let is_root = path == crate_name;
+        let mut out = page_start(&format!("{} — {}", path, self.crates[index].library), UP);
+        out.push_str(&self.nav(index, modules, &path));
+        out.push_str("<main id=\"top\">\n");
+        out.push_str("<input id=\"q\" type=\"search\" placeholder=\"Search all crates\" aria-label=\"Search all crates\">\n<div id=\"results\"></div>\n");
+        out.push_str(&format!("<h1>{} <code>{}</code></h1>\n", if is_root { "Crate" } else { "Module" }, h(&path)));
+        if !module.flag("public") {
+            out.push_str("<p class=\"small\">This module is private. Its public items are reached through the names that other modules give them.</p>\n");
+        }
+        out.push_str(&doc_html(module.str("doc")));
+        if module.flag("antt_only") {
+            out.push_str("<p>This library is written in AnTT alone, so it has no functions or types of Rattle code. Its modules are on <a href=\"specs.html\">the page of its definitions</a>.</p>\n");
+        }
+
+        let items: Vec<Json> = module.list("items").to_vec();
+        let imports: Vec<Json> = module.list("imports").to_vec();
+        // The words of public items, which decide which private ones are shown.
+        let mut public_words: Vec<String> = Vec::new();
+        for item in &items {
+            if item.str("visibility") == "pub" || item.str("kind") == "impl" {
+                collect_words(item, &mut public_words);
+            }
+        }
+
+        let mut functions_total = 0;
+        let mut functions_proved = 0;
+        let mut all_safe = true;
+        for item in &items {
+            for f in functions_of(item) {
+                if f.str("visibility") != "pub" && item.str("trait").is_empty() {
+                    continue;
+                }
+                functions_total += 1;
+                if f.str("label") == "proved" {
+                    functions_proved += 1;
+                }
+                let marks = f.get("marks");
+                if let Some(marks) = marks {
+                    if marks.str("panics") != "never" || marks.str("ends") != "always" {
+                        all_safe = false;
+                    }
+                }
+            }
+        }
+        if functions_total > 0 {
+            out.push_str("<p>");
+            if functions_proved == functions_total {
+                out.push_str(&format!("<span class=\"label\">All {} functions proved</span>", functions_total));
+            } else {
+                out.push_str(&format!("<span class=\"label note\">{} of {} functions proved</span>", functions_proved, functions_total));
+            }
+            if self.crates[index].doc.list("assumptions").is_empty() && self.crates[index].doc.get("build").map(|it| !matches!(it, Json::Null)).unwrap_or(false) {
+                out.push_str("<span class=\"label\">No axioms</span>");
+            }
+            if all_safe {
+                out.push_str("<span class=\"label\">Never panics, always ends</span>");
+            }
+            out.push_str("</p>\n");
+        }
+
+        // Re-exports.
+        let reexports: Vec<&Json> = imports.iter().filter(|it| it.flag("public")).collect();
+        if !reexports.is_empty() {
+            out.push_str("<h2>Re-exports</h2>\n<table>\n");
+            for import in reexports {
+                let target = self.resolve_module(index, &path, import.str("module"));
+                let url = match &target {
+                    Some((other, module_path)) => self.item_url(index, *other, module_path, import.str("original"), 0),
+                    None => None,
+                };
+                let name = import.str("name");
+                let shown = format!("{}::{}", import.str("module"), import.str("original"));
+                let linked = match url {
+                    Some(url) => format!("<a href=\"{}\"><code>{}</code></a>", h(&url), h(&shown)),
+                    None => format!("<code>{}</code>", h(&shown)),
+                };
+                out.push_str(&format!("<tr id=\"{}\"><td><code>{}</code></td><td>{}</td></tr>\n", h(&anchor(name)), h(name), linked));
+                self.search.push((String::from(name), String::from("re-export"), path.clone(), format!("{}/{}#{}", self.crates[index].folder(), module_file(&crate_name, &path), anchor(name)), String::new()));
+            }
+            out.push_str("</table>\n");
+        }
+
+        // Child modules.
+        let prefix = format!("{}::", path);
+        let children: Vec<&Json> = modules.iter().filter(|it| it.str("path").starts_with(&prefix) && !it.str("path")[prefix.len()..].contains("::") && it.flag("public")).collect();
+        if !children.is_empty() {
+            out.push_str("<h2>Modules</h2>\n<table>\n");
+            for child in children {
+                let child_path = child.str("path");
+                out.push_str(&format!(
+                    "<tr><td><a href=\"{}\"><code>{}</code></a></td><td>{}</td></tr>\n",
+                    h(&module_file(&crate_name, child_path)),
+                    h(&child_path[prefix.len()..]),
+                    h(&text::summary(child.str("doc")))
+                ));
+            }
+            out.push_str("</table>\n");
+        }
+
+        let sections: [(&str, &[&str]); 6] = [
+            ("Constants and statics", &["const", "static"]),
+            ("Types", &["struct", "enum", "type"]),
+            ("Traits", &["trait"]),
+            ("Functions", &["fn"]),
+            ("Ghost members", &["ghost"]),
+            ("Macros", &["macro"]),
+        ];
+        for (title, kinds) in sections {
+            let chosen: Vec<&Json> = items.iter().filter(|it| kinds.contains(&it.str("kind")) && self.shown(it, &public_words)).collect();
+            if chosen.is_empty() {
+                continue;
+            }
+            out.push_str(&format!("<h2>{}</h2>\n", title));
+            for item in chosen {
+                let html = self.item_html(index, module, &imports, item, &items, None);
+                out.push_str(&html);
+            }
+        }
+
+        if is_root {
+            out.push_str(&self.theorems_html(index));
+            out.push_str(&self.trust_html(index));
+        }
+        out.push_str(&page_end(UP));
+        out
+    }
+
+    fn item_html(&mut self, index: usize, module: &Json, imports: &[Json], item: &Json, siblings: &[Json], owner: Option<&str>) -> String {
+        let crate_name = self.crates[index].name.clone();
+        let path = String::from(module.str("path"));
+        let name = item.str("name");
+        let id = match owner {
+            Some(owner) => format!("{}.{}", owner, name),
+            None => String::from(name),
+        };
+        let shown_name = match owner {
+            Some(owner) => format!("{}::{}", owner, name),
+            None => String::from(name),
+        };
+        let kind = item.str("kind");
+        self.local = format!("{}~", anchor(&id));
+        let mut out = format!("<div class=\"item\" id=\"{}\">", h(&anchor(&id)));
+        self.search.push((
+            shown_name.clone(),
+            String::from(kind),
+            path.clone(),
+            format!("{}/{}#{}", self.crates[index].folder(), module_file(&crate_name, &path), anchor(&id)),
+            text::summary(item.str("doc")),
+        ));
+        if kind == "fn" {
+            out.push_str(label_html(item.str("label")));
+            if let Some(marks) = item.get("marks") {
+                let panics = marks.str("panics");
+                let ends = marks.str("ends");
+                if panics == "never" && ends == "always" {
+                    // The module's line says so, or the label does.
+                } else {
+                    if panics == "may" {
+                        out.push_str("<span class=\"label bad\">May panic</span>");
+                    } else if panics.starts_with("if ") {
+                        out.push_str(&format!("<span class=\"label note\">Panics only {}</span>", h(panics)));
+                    } else {
+                        out.push_str("<span class=\"label\">Never panics</span>");
+                    }
+                    if ends == "may not" {
+                        out.push_str("<span class=\"label note\">May not end</span>");
+                    } else if ends.starts_with("if ") {
+                        out.push_str(&format!("<span class=\"label note\">Ends {}</span>", h(ends)));
+                    } else {
+                        out.push_str("<span class=\"label\">Always ends</span>");
+                    }
+                }
+                if marks.flag("io") {
+                    out.push_str("<span class=\"label note\">May do IO</span>");
+                }
+            }
+        }
+        out.push_str("<pre><code>");
+        out.push_str(&self.code_links(index, module, item.str("signature")));
+        out.push_str("</code></pre>");
+        if let Some(source) = self.crates[index].doc.get("source") {
+            if let Json::Text(url) = source {
+                out.push_str(&format!(
+                    "<a class=\"src\" href=\"{}/{}#L{}\">source</a>",
+                    h(url.trim_end_matches('/')),
+                    h(item.str("file")),
+                    item.number("line")
+                ));
+            }
+        }
+        out.push_str(&doc_html(item.str("doc")));
+        let mut used: Vec<Json> = Vec::new();
+        for invariant in item.list("invariants") {
+            out.push_str(&format!("<p class=\"part\">Always true of every <code>{}</code></p>", h(name)));
+            let html = self.contract_links(index, imports, &format!("{}: {}", invariant.str("name"), invariant.str("text")), &mut used);
+            out.push_str(&format!("<pre><code>{}</code></pre>", html));
+        }
+        if kind == "fn" {
+            let mut last_title = String::new();
+            for clause in item.list("clauses") {
+                let keyword = clause.str("keyword");
+                if keyword == "panics_only_if" || keyword == "total_if" {
+                    continue;
+                }
+                let clause_name = match clause.get("name") {
+                    Some(Json::Text(n)) => Some(n.as_str()),
+                    _ => None,
+                };
+                let title = clause_title(keyword, if keyword == "ensures" && clause_name != Some("io") { None } else { clause_name });
+                let mut body = String::new();
+                if keyword == "ensures" && clause_name.is_some() && clause_name != Some("io") {
+                    body.push_str(clause_name.unwrap_or(""));
+                    body.push_str(": ");
+                }
+                body.push_str(clause.str("text"));
+                if clause.flag("star") {
+                    body.push_str("    (starred: owns what it describes)");
+                }
+                let html = self.contract_links(index, imports, &body, &mut used);
+                if title == last_title && out.ends_with("</code></pre>") {
+                    out.truncate(out.len() - "</code></pre>".len());
+                    out.push('\n');
+                    out.push_str(&html);
+                    out.push_str("</code></pre>");
+                } else {
+                    out.push_str(&format!("<p class=\"part\">{}</p><pre><code>{}</code></pre>", h(&title), html));
+                }
+                last_title = title;
+            }
+            if item.str("label") == "proved-assuming" {
+                out.push_str("<details><summary>What the proof assumes</summary><ul class=\"small\">");
+                for assumption in self.crates[index].doc.list("assumptions") {
+                    out.push_str(&format!("<li>{}</li>", h(assumption.as_str())));
+                }
+                out.push_str("</ul></details>");
+            }
+        }
+        for definition in &used {
+            out.push_str(&format!(
+                "<details id=\"{}\"><summary>Definition used: {}</summary><pre><code>{}</code></pre>{}<p class=\"small\">In <a href=\"specs.html#{}\">{}</a>.</p></details>",
+                h(&format!("{}~{}", anchor(&id), def_anchor(definition))),
+                h(definition.str("name")),
+                h(definition.str("text")),
+                doc_html(definition.str("doc")),
+                h(&def_anchor(definition)),
+                h(definition.str("file"))
+            ));
+        }
+        if kind == "fn" {
+            let mut not_promised = String::from("Nothing about time. Running out of stack is always possible.");
+            if let Some(marks) = item.get("marks") {
+                if marks.flag("generic") {
+                    not_promised.push_str(" Its marks assume the same of the methods of its bounds.");
+                }
+            }
+            if item.flag("is_async") {
+                not_promised.push_str(" For an async function, “ends” means that each poll returns, and not that the future finishes.");
+            }
+            out.push_str(&format!("<details><summary>What isn’t promised</summary><p class=\"small\">{}</p></details>", h(&not_promised)));
+        }
+        if kind == "trait" {
+            for member in item.list("members") {
+                let member_html = self.item_html(index, module, imports, member, siblings, Some(name));
+                out.push_str("<div class=\"member\">");
+                out.push_str(&member_html);
+                out.push_str("</div>");
+            }
+        }
+        out.push_str("</div>\n");
+        if kind == "struct" || kind == "enum" || kind == "type" {
+            // Its impls in this module: methods first, then traits.
+            let mut traits: Vec<String> = Vec::new();
+            for sibling in siblings {
+                if sibling.str("kind") != "impl" || sibling.str("self_type") != name {
+                    continue;
+                }
+                if sibling.str("trait").is_empty() {
+                    for member in sibling.list("members") {
+                        if member.str("visibility") == "pub" || self.private == Private::All {
+                            let member_html = self.item_html(index, module, imports, member, siblings, Some(name));
+                            out.push_str(&member_html);
+                        }
+                    }
+                } else {
+                    traits.push(String::from(sibling.str("signature")));
+                }
+            }
+            if !traits.is_empty() {
+                out.push_str("<details class=\"impls\"><summary>Traits that it implements</summary><pre><code>");
+                for t in &traits {
+                    out.push_str(&self.code_links(index, module, t));
+                    out.push('\n');
+                }
+                out.push_str("</code></pre></details>\n");
+            }
+        }
+        out
+    }
+
+    fn theorems_html(&mut self, index: usize) -> String {
+        let theorems: Vec<Json> = self.crates[index].doc.list("theorems").to_vec();
+        let mut out = String::from("<h2 id=\"theorems\">Theorems</h2>\n");
+        if theorems.is_empty() {
+            out.push_str("<p class=\"small\">This crate states no theorem of its own beyond its functions’ contracts.</p>\n");
+            return out;
+        }
+        for theorem in &theorems {
+            let name = theorem.str("name");
+            out.push_str(&format!("<div class=\"item\" id=\"t-{}\">{}", h(&anchor(name)), label_html(theorem.str("label"))));
+            out.push_str(&format!("<pre><code>{}</code></pre>", h(theorem.str("statement"))));
+            out.push_str(&doc_html(theorem.str("doc")));
+            out.push_str(&format!("<p class=\"small\">Stated in {}, proved by {}.</p></div>\n", h(theorem.str("file")), h(theorem.str("proof"))));
+            self.search.push((String::from(name), String::from("theorem"), self.crates[index].name.clone(), format!("{}/index.html#t-{}", self.crates[index].folder(), anchor(name)), text::summary(theorem.str("doc"))));
+        }
+        out
+    }
+
+    fn trust_html(&self, index: usize) -> String {
+        let doc = &self.crates[index].doc;
+        let mut out = String::from("<h2 id=\"trust\">What this crate rests on</h2>\n<table>\n");
+        let checked = doc.flag("checked");
+        out.push_str("<tr><td>Checked by</td><td>");
+        if checked {
+            out.push_str("A Bazel build of the crate with its proofs. rattle-doc’s rule takes the crate’s theorem as an input, so these pages could only be made after that check passed, for this very source.");
+        } else if doc.flag("proof_given") {
+            out.push_str("Nothing that counts: a theorem was given, but the build gave no word that the crate is proved. So nothing here is called proved.");
+        } else {
+            out.push_str("Nothing: these pages were made without the crate’s checked theorem, so nothing here is called proved.");
+        }
+        out.push_str("</td></tr>\n");
+        out.push_str("<tr><td>Contracts</td><td>");
+        if doc.flag("contracts_compared") {
+            out.push_str("The text of each contract here was found in the contracts that the build checked.");
+        } else {
+            out.push_str("Not compared with the build’s.");
+        }
+        out.push_str("</td></tr>\n");
+        let build = doc.list("build");
+        let mut axioms = Vec::new();
+        let mut foreign = Vec::new();
+        let mut unproved_here = Vec::new();
+        let mut unproved_below = Vec::new();
+        for (k, crate_facts) in build.iter().enumerate() {
+            for axiom in crate_facts.list("axioms") {
+                axioms.push(format!("{} (in {})", axiom.as_str(), crate_facts.str("name")));
+            }
+            if crate_facts.flag("foreign") {
+                foreign.push(String::from(crate_facts.str("name")));
+            }
+            let count = crate_facts.list("unproved").len();
+            if k == 0 || crate_facts.str("name") == doc.str("crate") {
+                for module in crate_facts.list("unproved") {
+                    unproved_here.push(String::from(module.as_str()));
+                }
+            } else if count > 0 {
+                unproved_below.push(format!("{} has {}", crate_facts.str("name"), count));
+            }
+        }
+        let has_build = !matches!(doc.get("build"), None | Some(Json::Null));
+        let unknown = "Not known: the pages were made without the build’s facts.";
+        out.push_str(&format!("<tr><td>Axioms</td><td>{}</td></tr>\n", if !has_build { String::from(unknown) } else if axioms.is_empty() { String::from("None") } else { h(&axioms.join("; ")) }));
+        out.push_str(&format!(
+            "<tr><td>Foreign functions</td><td>{}</td></tr>\n",
+            if !has_build {
+                String::from(unknown)
+            } else if foreign.is_empty() {
+                String::from("None")
+            } else {
+                h(&format!("{} {} code in another language. A proof takes the contract of each such function as an axiom.", foreign.join(", "), if foreign.len() == 1 { "calls" } else { "call" }))
+            }
+        ));
+        let mut unproved = if !has_build {
+            String::from(unknown)
+        } else if unproved_here.is_empty() {
+            String::from("None in this crate.")
+        } else {
+            h(&format!("In this crate: {}.", unproved_here.join(", ")))
+        };
+        if !unproved_below.is_empty() {
+            unproved.push_str(&h(&format!(" Below it: {}. A program that reaches one of those gets no verdict.", unproved_below.join("; "))));
+        }
+        out.push_str(&format!("<tr><td>Unproved modules</td><td>{}</td></tr>\n", unproved));
+        let mut unsafe_count = 0;
+        for module in doc.list("modules") {
+            for item in module.list("items") {
+                for f in functions_of(item) {
+                    if f.flag("is_unsafe") {
+                        unsafe_count += 1;
+                    }
+                }
+            }
+        }
+        out.push_str(&format!("<tr><td><code>unsafe</code> functions</td><td>{}</td></tr>\n", if unsafe_count == 0 { String::from("None") } else { format!("{}", unsafe_count) }));
+        let deps = doc.list("deps");
+        if !deps.is_empty() {
+            out.push_str("<tr><td>Crates it uses</td><td>");
+            for (k, dep) in deps.iter().enumerate() {
+                if k > 0 {
+                    out.push_str(", ");
+                }
+                let name = dep.str("crate");
+                match self.find_crate(name) {
+                    Some(other) => out.push_str(&format!("<a href=\"{}{}/index.html\">{}</a> ({} {})", UP, h(&self.crates[other].folder()), h(name), h(dep.str("library")), h(dep.str("version")))),
+                    None => out.push_str(&format!("{} ({} {})", h(name), h(dep.str("library")), h(dep.str("version")))),
+                }
+            }
+            out.push_str("</td></tr>\n");
+        }
+        // The crates below it, from the build, other than Rattle's standard library.
+        let mut below = Vec::new();
+        for crate_facts in build.iter().skip(1) {
+            let target = crate_facts.str("target");
+            if target.contains("@rattle+//library/") || target.starts_with("@rattle//library/") {
+                continue;
+            }
+            let name = crate_facts.str("name");
+            let proved = if crate_facts.flag("proved") { "proved" } else { "not proved" };
+            below.push(match self.find_crate(name) {
+                Some(other) => format!("<a href=\"{}{}/index.html\">{}</a> ({} {}, {})", UP, h(&self.crates[other].folder()), h(name), h(&self.crates[other].library), h(&self.crates[other].version), proved),
+                None => format!("{} ({})", h(name), proved),
+            });
+        }
+        if has_build {
+            let shown = if below.is_empty() { String::from("Only Rattle’s standard library") } else { format!("{}, and Rattle’s standard library", below.join(", ")) };
+            out.push_str(&format!("<tr><td>Crates below it</td><td>{}</td></tr>\n", shown));
+        }
+        out.push_str("<tr><td>Always trusted</td><td>Rattle’s front end and proof checker, and its models of x86-64 and Linux</td></tr>\n");
+        out.push_str("<tr><td>Good to know</td><td>A library’s contracts count fully only once a verified program uses them.</td></tr>\n");
+        out.push_str("</table>\n");
+        out
+    }
+
+    fn specs_page(&mut self, index: usize) -> String {
+        let crate_name = self.crates[index].name.clone();
+        let modules: Vec<Json> = self.crates[index].doc.list("modules").to_vec();
+        let mut out = page_start(&format!("Definitions of {}", crate_name), UP);
+        out.push_str(&self.nav(index, &modules, ""));
+        out.push_str("<main id=\"top\">\n<input id=\"q\" type=\"search\" placeholder=\"Search all crates\" aria-label=\"Search all crates\">\n<div id=\"results\"></div>\n");
+        out.push_str(&format!("<h1>Definitions of <code>{}</code></h1>\n<p>What the contracts of this crate are written with, from its <code>specs/</code>.</p>\n", h(&crate_name)));
+        let definitions: Vec<Json> = self.crates[index].doc.list("definitions").to_vec();
+        let mut last_module = String::new();
+        for definition in &definitions {
+            let is_pub = definition.str("modifiers").split_whitespace().any(|it| it == "pub");
+            if !is_pub && self.private != Private::All {
+                continue;
+            }
+            let module = definition.str("module");
+            if module != last_module.as_str() {
+                out.push_str(&format!("<h2>{}</h2>\n", h(module)));
+                last_module = String::from(module);
+            }
+            let id = def_anchor(definition);
+            out.push_str(&format!("<div class=\"item\" id=\"{}\"><pre><code>{}</code></pre>{}", h(&id), h(definition.str("text")), doc_html(definition.str("doc"))));
+            if let Some(Json::Text(url)) = self.crates[index].doc.get("source") {
+                out.push_str(&format!("<a class=\"src\" href=\"{}/{}#L{}\">source</a>", h(url.trim_end_matches('/')), h(definition.str("file")), definition.number("line")));
+            }
+            out.push_str("</div>\n");
+            self.search.push((String::from(definition.str("name")), String::from("definition"), String::from(module), format!("{}/specs.html#{}", self.crates[index].folder(), id), text::summary(definition.str("doc"))));
+        }
+        if definitions.is_empty() {
+            out.push_str("<p class=\"small\">None.</p>\n");
+        }
+        out.push_str(&page_end(UP));
+        out
+    }
+
+    fn write_index(&self) -> Result<(), String> {
+        let mut out = page_start(self.title, "");
+        out.push_str("<nav>\n");
+        out.push_str(&format!("<a href=\"index.html\"><b>{}</b></a>\n<div class=\"list\">\n", h(self.title)));
+        let mut last = String::new();
+        for it in &self.crates {
+            if it.library != last {
+                out.push_str(&format!("<h2>{} {}</h2>\n", h(&it.library), h(&it.version)));
+                last = it.library.clone();
+            }
+            out.push_str(&format!("<a href=\"{}/index.html\">{}</a>\n", h(&it.folder()), h(&it.name)));
+        }
+        out.push_str("</div>\n</nav>\n<main id=\"top\">\n<input id=\"q\" type=\"search\" placeholder=\"Search all crates\" aria-label=\"Search all crates\">\n<div id=\"results\"></div>\n");
+        out.push_str(&format!("<h1>{}</h1>\n", h(self.title)));
+        out.push_str("<p>Libraries written in Rattle, with their contracts and what is proved of them. Each function has one label: <i>proved</i>, <i>proved, assuming</i> what is listed, <i>not proved</i>, or <i>no contract</i>. A page says “proved” only if the build that made it checked the crate’s proofs.</p>\n");
+        out.push_str("<table>\n");
+        let mut last = String::new();
+        for it in &self.crates {
+            let library_cell = if it.library != last { format!("{} {}", h(&it.library), h(&it.version)) } else { String::new() };
+            last = it.library.clone();
+            let mut counts = (0, 0);
+            for module in it.doc.list("modules") {
+                for item in module.list("items") {
+                    for f in functions_of(item) {
+                        if f.str("visibility") == "pub" || !item.str("trait").is_empty() {
+                            counts.1 += 1;
+                            if f.str("label") == "proved" || f.str("label") == "proved-assuming" {
+                                counts.0 += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            let root_doc = it.doc.list("modules").first().map(|m| text::summary(m.str("doc"))).unwrap_or_default();
+            let state = if !it.doc.flag("checked") {
+                String::from("not checked")
+            } else {
+                format!("{} of {} functions proved", counts.0, counts.1)
+            };
+            out.push_str(&format!(
+                "<tr><td>{}</td><td><a href=\"{}/index.html\"><code>{}</code></a></td><td>{}<br><span class=\"small\">{}</span></td></tr>\n",
+                library_cell,
+                h(&it.folder()),
+                h(&it.name),
+                inline(&root_doc),
+                h(&state)
+            ));
+        }
+        out.push_str("</table>\n");
+        out.push_str(&page_end(""));
+        write(&self.out.join("index.html"), &out)
+    }
+}
+
+fn def_anchor(definition: &Json) -> String {
+    let module = definition.str("module");
+    let last = match module.rfind('.') {
+        Some(at) => &module[at + 1..],
+        None => module,
+    };
+    format!("d-{}-{}", anchor(last), anchor(definition.str("name")))
+}
+
+/// The functions of an item: itself, or an impl's or a trait's members.
+fn functions_of(item: &Json) -> Vec<&Json> {
+    let mut out = Vec::new();
+    if item.str("kind") == "fn" {
+        out.push(item);
+    }
+    if item.str("kind") == "impl" || item.str("kind") == "trait" {
+        for member in item.list("members") {
+            if member.str("kind") == "fn" {
+                out.push(member);
+            }
+        }
+    }
+    out
+}
+
+/// The words in an item's signature and clauses, and in its members'.
+fn collect_words(item: &Json, out: &mut Vec<String>) {
+    let mut texts = vec![String::from(item.str("signature"))];
+    for clause in item.list("clauses") {
+        texts.push(String::from(clause.str("text")));
+    }
+    for invariant in item.list("invariants") {
+        texts.push(String::from(invariant.str("text")));
+    }
+    for t in &texts {
+        for (start, end) in text::words(t, false) {
+            let word = String::from(&t[start..end]);
+            if !out.contains(&word) {
+                out.push(word);
+            }
+        }
+    }
+    for member in item.list("members") {
+        if member.str("visibility") == "pub" || !item.str("trait").is_empty() || item.str("kind") == "trait" {
+            collect_words(member, out);
+        }
+    }
+}
+
+const STYLE: &str = r#":root { --bg:#fff; --fg:#1c1c1c; --soft:#5a5a5a; --side:#f5f5f5; --line:#ddd; --code:#f5f5f5; --link:#2a5fa8; --ok:#1c6b3c; --okbg:#e6f4ea; --warn:#7a5200; --warnbg:#fdf3dc; --bad:#8a1c1c; --badbg:#fbe4e4; --nonebg:#ececec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1d20; --fg:#dfdfdf; --soft:#a5a5a5; --side:#24272b; --line:#3a3e44; --code:#26292e; --link:#84b3ee; --ok:#8fd6a8; --okbg:#1e3a29; --warn:#ecc878; --warnbg:#3b3018; --bad:#f0a0a0; --badbg:#3d2020; --nonebg:#33363b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia,"Times New Roman",serif; display:grid; grid-template-columns:240px minmax(0,1fr); }
+nav { background:var(--side); padding:20px 16px; font:14px/1.5 system-ui,sans-serif; border-right:1px solid var(--line); min-height:100vh; }
+nav h2 { font-size:14px; margin:18px 0 4px; } nav a { display:block; padding:3px 0; overflow-wrap:anywhere; } nav a.private { color:var(--soft); } nav a[aria-current] { font-weight:600; }
+main { padding:20px 28px 60px; max-width:920px; min-width:0; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1,h2,h3 { font-family:system-ui,sans-serif; line-height:1.3; } h1 { font-size:24px; margin:12px 0; overflow-wrap:anywhere; } h2 { font-size:19px; border-bottom:1px solid var(--line); padding-bottom:4px; margin-top:34px; }
+pre,code { font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace; font-size:14px; }
+pre { background:var(--code); padding:10px 12px; margin:8px 0; overflow-x:auto; border-radius:4px; line-height:1.45; }
+code { background:var(--code); padding:1px 4px; border-radius:3px; } pre code { padding:0; background:none; }
+input { width:100%; padding:9px 11px; font:16px system-ui,sans-serif; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; }
+#results a { display:block; font:14px/1.6 system-ui,sans-serif; } #results { margin:6px 0 10px; }
+.item { border-top:1px solid var(--line); padding:18px 0 6px; } .member .item { border-top:0; padding-left:16px; }
+.label { display:inline-block; font:600 13px system-ui,sans-serif; padding:2px 9px; border-radius:10px; background:var(--okbg); color:var(--ok); margin:0 6px 4px 0; }
+.label.note { background:var(--warnbg); color:var(--warn); } .label.bad { background:var(--badbg); color:var(--bad); } .label.none { background:var(--nonebg); color:var(--soft); }
+.part { font:600 13px system-ui,sans-serif; color:var(--soft); margin:12px 0 2px; }
+.missing { text-decoration:underline wavy var(--bad); } .from { border-bottom:1px dotted var(--soft); }
+.src { float:right; font:13px system-ui,sans-serif; }
+details { margin:8px 0; } summary { cursor:pointer; font:14px system-ui,sans-serif; color:var(--link); padding:4px 0; }
+.small { font:13px/1.5 system-ui,sans-serif; color:var(--soft); } .foot { margin-top:40px; }
+table { border-collapse:collapse; font:14px/1.5 system-ui,sans-serif; width:100%; } td { border-top:1px solid var(--line); padding:6px 10px 6px 0; vertical-align:top; } td:first-child { width:30%; color:var(--soft); }
+@media (max-width:700px) { body { display:block; } nav { border-right:0; border-bottom:1px solid var(--line); padding:10px 16px; min-height:0; } nav .list { display:none; } main { padding:14px 16px 50px; } }
+"#;
+
+/// Search over every crate, and the page's `details` opened when a link points into one. `UP` is the way to the top.
+const SCRIPT: &str = r#"(function () {
+  var box = document.getElementById('q'), results = document.getElementById('results');
+  function show() {
+    var words = box.value.toLowerCase().trim();
+    results.textContent = '';
+    if (!words || !window.SEARCH) return;
+    var found = 0;
+    for (var i = 0; i < SEARCH.length && found < 40; i++) {
+      var e = SEARCH[i];
+      if ((e[0] + ' ' + e[2] + ' ' + e[4]).toLowerCase().indexOf(words) < 0) continue;
+      var a = document.createElement('a');
+      a.href = 'UP' + e[3];
+      a.textContent = e[0] + ' — ' + e[1] + ' in ' + e[2] + (e[4] ? ': ' + e[4] : '');
+      results.appendChild(a);
+      found++;
+    }
+    if (!found) results.textContent = 'Nothing found.';
+  }
+  box.addEventListener('input', show);
+  function openTarget() { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; }
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+"#;

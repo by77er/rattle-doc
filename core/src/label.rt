@@ -1,0 +1,32 @@
+//! Which label a function gets.
+
+ghost { from Rattle.doc_core.specs.Labels use label_of };
+
+/// What a page says of a function.
+#[derive(Clone, Copy, Drop)]
+pub enum Label {
+    /// The build checked the proof, and it rests on nothing but Rattle.
+    Proved,
+    /// The build checked the proof, which rests on axioms or foreign functions. The page lists them.
+    ProvedAssuming,
+    /// There is a contract, but no checked proof of it.
+    NotProved,
+    /// There is nothing to prove: no clause, and no mark such as `#[total]`.
+    NoContract,
+}
+
+/// The label of a function. `checked` says that the build checked the crate's theorem, and `assumptions` counts
+/// what the proof rests on beyond Rattle.
+pub fn label(has_contract: bool, checked: bool, in_unproved_module: bool, assumptions: usize) -> Label
+    ensures { result ≡ label_of has_contract checked in_unproved_module assumptions }
+{
+    if !has_contract {
+        Label::NoContract
+    } else if !checked || in_unproved_module {
+        Label::NotProved
+    } else if assumptions == 0 {
+        Label::Proved
+    } else {
+        Label::ProvedAssuming
+    }
+}

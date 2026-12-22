@@ -1,0 +1,10 @@
+from RattleGenerated.Prelude use ThisTarget
+from Rattle.doc_core.specs.Labels use label_of
+
+mod Labels ⦃this_target : ThisTarget⦄ where
+from Rattle.doc_core.crate.needs use label-label-returns-goal
+
+-- Each way through the code is one clause of `label_of`.
+pub label-label-returns {𝓁} : label-label-returns-goal {𝓁}
+unfolding label_of
+label-label-returns known = grind

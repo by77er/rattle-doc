@@ -1,0 +1,49 @@
+//! Text into HTML.
+
+ghost { from Rattle.doc_core.specs.Escape use Plain };
+
+/// `text` as it can stand in HTML, between tags or in an attribute's value in double or single quotes. `&`, `<`, `>`,
+/// `"` and `'` are written as entities, and every other byte stays as it is.
+///
+/// What comes out has no `<`, `>`, `"` or `'`, so it can't end an element or a value, or start a tag.
+pub fn escape(text: &[u8]) -> Vec<u8>
+    ensures { Plain result }
+{
+    let mut out: Vec<u8> = Vec::new();
+    let mut i = 0;
+    while i < text.len() {
+        let b = text[i];
+        if b == b'&' {
+            out.push(b'&');
+            out.push(b'a');
+            out.push(b'm');
+            out.push(b'p');
+        } else if b == b'<' {
+            out.push(b'&');
+            out.push(b'l');
+            out.push(b't');
+        } else if b == b'>' {
+            out.push(b'&');
+            out.push(b'g');
+            out.push(b't');
+        } else if b == b'"' {
+            out.push(b'&');
+            out.push(b'q');
+            out.push(b'u');
+            out.push(b'o');
+            out.push(b't');
+        } else if b == b'\'' {
+            out.push(b'&');
+            out.push(b'#');
+            out.push(b'3');
+            out.push(b'9');
+        } else {
+            out.push(b);
+        }
+        if b == b'&' || b == b'<' || b == b'>' || b == b'"' || b == b'\'' {
+            out.push(b';');
+        }
+        i += 1;
+    }
+    out
+}

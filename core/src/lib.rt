@@ -1,0 +1,9 @@
+//! The parts of `rattle-doc` that decide what a page says: which label a function gets, and how text is written
+//! into HTML. Both are proved never to panic and to end.
+
+#![targets("x86_64-linux")]
+#![total]
+#![never_panics]
+
+pub mod escape;
+pub mod label;

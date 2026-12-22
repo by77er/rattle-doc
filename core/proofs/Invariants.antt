@@ -1,0 +1,10 @@
+from RattleGenerated.Prelude use ThisTarget, ℕ, ◌-◌
+from native.List use length
+from Rattle.doc_core.specs.Escape use Plain
+
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.doc_core.crate.given use escape-escape-given
+
+-- What is written so far is plain, and what is left gets shorter.
+abbrev pub escape-escape {𝓁} : escape-escape-given {𝓁, _}
+escape-escape = record { loop-i = λ now. Plain now.out; loop-i-measure = λ now. length now.text - now.i; }

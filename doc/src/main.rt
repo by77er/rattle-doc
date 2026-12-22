@@ -1,0 +1,251 @@
+//! `rattle-doc`: documentation for Rattle libraries, with what is proved and what it rests on.
+//!
+//! `read` turns one crate into a JSON file, and `site` turns the JSON files of many crates into one site.
+
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+mod antt;
+mod json;
+mod read;
+mod site;
+mod text;
+
+use args::{Args, Commands, NonEmpty, Value};
+use std::path::PathBuf;
+
+#[derive(Drop, Args)]
+/// Documentation for Rattle libraries, with what is proved and what it rests on.
+#[command(version = "0.1.0")]
+pub struct Options {
+    #[arg(subcommand)]
+    pub command: Command,
+}
+
+#[derive(Drop, Commands)]
+pub enum Command {
+    /// Read one crate into a JSON file
+    Read(Read),
+    /// Write HTML pages from the JSON files of one or more crates
+    Site(Site),
+}
+
+#[derive(Drop, Args)]
+pub struct Read {
+    /// The crate's name
+    #[arg(long = "crate", value_name = "NAME")]
+    pub name: String,
+
+    /// The Bazel module that the crate belongs to, and its version
+    #[arg(value_name = "NAME@VERSION")]
+    pub library: Library,
+
+    /// The crate's root, such as src/lib.rt. Without it only the specs are read.
+    #[arg(value_name = "FILE")]
+    pub root: Option<PathBuf>,
+
+    /// The crate's contracts, as the build wrote them. Each clause's text has to be in it.
+    #[arg(value_name = "FILE")]
+    pub contracts: Option<PathBuf>,
+
+    /// A folder of definitions that contracts use, such as specs/
+    #[arg(value_name = "DIR")]
+    pub specs: Vec<PathBuf>,
+
+    /// A folder of proofs, such as proofs/, for the theorems that it names
+    #[arg(value_name = "DIR")]
+    pub proofs: Vec<PathBuf>,
+
+    /// The crate's checked theorem. Without it nothing is called proved.
+    #[arg(value_name = "FILE")]
+    pub proof: Option<PathBuf>,
+
+    /// What the build says of this crate and each below it: proofs, unproved modules, axioms, foreign code
+    #[arg(value_name = "FILE")]
+    pub build: Option<PathBuf>,
+
+    /// The JSON file of a crate that this one uses
+    #[arg(value_name = "NAME=FILE")]
+    pub dep: Vec<Dep>,
+
+    /// Where the crate's files can be read online, for links to the source
+    #[arg(value_name = "URL")]
+    pub source: Option<String>,
+
+    /// The file to write
+    #[arg(value_name = "FILE")]
+    pub out: PathBuf,
+}
+
+#[derive(Drop, Args)]
+pub struct Site {
+    /// The site's title
+    #[arg(value_name = "TEXT", default = "Rattle libraries")]
+    pub title: String,
+
+    /// Which private items to show: none, those that public items use, or all
+    #[arg(value_name = "WHICH", default = "used")]
+    pub private: Private,
+
+    /// The folder to write
+    #[arg(value_name = "DIR")]
+    pub out: PathBuf,
+
+    /// The JSON files that `read` wrote
+    #[arg(positional, value_name = "LIBRARY.json")]
+    pub libraries: NonEmpty<PathBuf>,
+}
+
+/// A Bazel module and its version, as `rattle_h2@0.1.0`.
+#[derive(Drop)]
+pub struct Library {
+    pub name: String,
+    pub version: String,
+}
+
+impl Value for Library {
+    fn read(text: &[u8]) -> Option<Library> {
+        let text = match str::from_utf8(text) {
+            Ok(text) => text,
+            Err(_) => return None,
+        };
+        let at = match text.find('@') {
+            Some(at) => at,
+            None => return None,
+        };
+        let name = &text[..at];
+        let version = &text[at + 1..];
+        if name.is_empty() || version.is_empty() || version.contains('@') {
+            return None;
+        }
+        Some(Library { name: String::from(name), version: String::from(version) })
+    }
+
+    fn show(self) -> Vec<u8> {
+        let mut out = self.name.into_bytes();
+        out.push(b'@');
+        out.extend_from_slice(self.version.as_bytes());
+        out
+    }
+}
+
+/// `--dep NAME=FILE`.
+#[derive(Drop)]
+pub struct Dep {
+    pub name: String,
+    pub file: PathBuf,
+}
+
+impl Value for Dep {
+    fn read(text: &[u8]) -> Option<Dep> {
+        let mut at = 0;
+        while at < text.len() && text[at] != b'=' {
+            at += 1;
+        }
+        if at == 0 || at + 1 >= text.len() {
+            return None;
+        }
+        let name = match str::from_utf8(&text[..at]) {
+            Ok(name) => name,
+            Err(_) => return None,
+        };
+        let file = match <PathBuf as Value>::read(&text[at + 1..]) {
+            Some(file) => file,
+            None => return None,
+        };
+        Some(Dep { name: String::from(name), file })
+    }
+
+    fn show(self) -> Vec<u8> {
+        let mut out = self.name.into_bytes();
+        out.push(b'=');
+        out.extend_from_slice(&<PathBuf as Value>::show(self.file));
+        out
+    }
+}
+
+/// Which private items a site shows.
+#[derive(Clone, Copy, Drop, PartialEq)]
+pub enum Private {
+    None,
+    Used,
+    All,
+}
+
+impl Value for Private {
+    fn read(text: &[u8]) -> Option<Private> {
+        if text == b"none" {
+            Some(Private::None)
+        } else if text == b"used" {
+            Some(Private::Used)
+        } else if text == b"all" {
+            Some(Private::All)
+        } else {
+            None
+        }
+    }
+
+    fn show(self) -> Vec<u8> {
+        match self {
+            Private::None => b"none".to_vec(),
+            Private::Used => b"used".to_vec(),
+            Private::All => b"all".to_vec(),
+        }
+    }
+}
+
+/// The version that `--version` prints, which the pages and the JSON files name too.
+pub fn version() -> &'static str {
+    <Options as Args>::TABLE.version
+}
+
+/// Refuses an empty path, as from `--out=$X` with nothing in `X`.
+fn not_empty(path: &PathBuf, option: &str) {
+    if path.as_os_str().is_empty() {
+        args::fail::<Options>(&format!("'{}' needs a path that isn't empty", option));
+    }
+}
+
+#[unconfined]
+fn main() {
+    let options: Options = args::parse();
+    let result = match &options.command {
+        Command::Read(it) => {
+            not_empty(&it.out, "--out");
+            if let Some(root) = &it.root {
+                not_empty(root, "--root");
+            }
+            for folder in it.specs.iter().chain(it.proofs.iter()) {
+                not_empty(folder, "--specs");
+            }
+            for i in 0..it.dep.len() {
+                not_empty(&it.dep[i].file, "--dep");
+                for j in 0..i {
+                    if it.dep[i].name == it.dep[j].name {
+                        args::fail::<Options>(&format!("'--dep' names '{}' twice", it.dep[i].name));
+                    }
+                }
+            }
+            if it.root.is_none() && it.specs.is_empty() {
+                args::fail::<Options>("there is nothing to read: give '--root', '--specs' or both");
+            }
+            read::run(it)
+        }
+        Command::Site(it) => {
+            not_empty(&it.out, "--out");
+            let mut files: Vec<PathBuf> = Vec::new();
+            files.push(it.libraries.first.clone());
+            for file in &it.libraries.rest {
+                files.push(file.clone());
+            }
+            for file in &files {
+                not_empty(file, "<LIBRARY.json>");
+            }
+            site::run(&it.title, it.private, &it.out, &files)
+        }
+    };
+    if let Err(problem) = result {
+        eprintln!("rattle-doc: {}", problem);
+        std::process::exit(1);
+    }
+}

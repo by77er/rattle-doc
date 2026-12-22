@@ -1,0 +1,47 @@
+# The pages of the libraries at their tags, as one site: bazel build //pages:site
+load("//bazel:defs.bzl", "rattle_doc", "rattle_doc_site")
+
+_GITHUB = "https://github.com/by77er/%s/blob/v0.1.0/%s"
+
+rattle_doc(name = "rattle_transport", crate = "@rattle_transport//transport:rattle_transport", library = "rattle_transport", version = "0.1.0", source = _GITHUB % ("rattle-transport", "transport"))
+
+rattle_doc(name = "rattle_service", crate = "@rattle_service//service:rattle_service", library = "rattle_service", version = "0.1.0", source = _GITHUB % ("rattle-service", "service"))
+
+rattle_doc(name = "args", crate = "@rattle_args//args", library = "rattle_args", version = "0.1.0", source = _GITHUB % ("rattle-args", "args"))
+
+rattle_doc(name = "async_core", crate = "@rattle_async//core:async_core", library = "rattle_async", version = "0.1.0", source = _GITHUB % ("rattle-async", "core"))
+
+rattle_doc(name = "rattle_async", crate = "@rattle_async//runtime:rattle_async", library = "rattle_async", version = "0.1.0", source = _GITHUB % ("rattle-async", "runtime"))
+
+rattle_doc(name = "rattle_tls", crate = "@rattle_tls//tls:rattle_tls", library = "rattle_tls", version = "0.1.0", source = _GITHUB % ("rattle-tls", "tls"))
+
+rattle_doc(name = "h2_core", crate = "@rattle_h2//core:h2_core", library = "rattle_h2", version = "0.1.0", source = _GITHUB % ("rattle-h2", "core"))
+
+rattle_doc(name = "rattle_h2", crate = "@rattle_h2//server:rattle_h2", library = "rattle_h2", version = "0.1.0", source = _GITHUB % ("rattle-h2", "server"))
+
+rattle_doc(name = "grpc_core", crate = "@rattle_grpc//core:grpc_core", library = "rattle_grpc", version = "0.1.0", source = _GITHUB % ("rattle-grpc", "core"))
+
+rattle_doc(name = "protobuf", crate = "@rattle_grpc//protobuf", library = "rattle_grpc", version = "0.1.0", source = _GITHUB % ("rattle-grpc", "protobuf"))
+
+rattle_doc(name = "rattle_grpc", crate = "@rattle_grpc//server:rattle_grpc", library = "rattle_grpc", version = "0.1.0", source = _GITHUB % ("rattle-grpc", "server"))
+
+rattle_doc(name = "doc_core", crate = "//core:doc_core", library = "rattle_doc", version = "0.1.0", source = "https://github.com/by77er/rattle-doc/blob/v0.1.0/core")
+
+rattle_doc_site(
+    name = "site",
+    docs = [
+        ":args",
+        ":async_core",
+        ":doc_core",
+        ":grpc_core",
+        ":h2_core",
+        ":protobuf",
+        ":rattle_async",
+        ":rattle_grpc",
+        ":rattle_h2",
+        ":rattle_service",
+        ":rattle_tls",
+        ":rattle_transport",
+    ],
+    jsons = glob(["wasm/*.json"]),
+)

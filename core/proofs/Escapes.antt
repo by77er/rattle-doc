@@ -1,0 +1,26 @@
+from RattleGenerated.Prelude use ThisTarget
+from Rattle.doc_core.specs.Escape use Plain, plain-snoc
+
+mod Escapes ⦃this_target : ThisTarget⦄ where
+from Rattle.doc_core.crate.needs use
+    escape-escape-loop-i-init-goal, escape-escape-in_bounds-text-goal, escape-escape-overflow_add-i-goal,
+    escape-escape-loop-i-preserved-goal, escape-escape-loop-i-smaller-goal, escape-escape-returns-goal
+
+pub escape-escape-loop-i-init {𝓁} : escape-escape-loop-i-init-goal {𝓁}
+unfolding Plain
+escape-escape-loop-i-init known = grind
+
+pub escape-escape-in_bounds-text {𝓁} : escape-escape-in_bounds-text-goal {𝓁}
+escape-escape-in_bounds-text known = grind
+
+pub escape-escape-overflow_add-i {𝓁} : escape-escape-overflow_add-i-goal {𝓁}
+escape-escape-overflow_add-i known = grind
+
+pub escape-escape-loop-i-preserved {𝓁} : escape-escape-loop-i-preserved-goal {𝓁}
+escape-escape-loop-i-preserved known = grind (plain-snoc)
+
+pub escape-escape-loop-i-smaller {𝓁} : escape-escape-loop-i-smaller-goal {𝓁}
+escape-escape-loop-i-smaller known = grind
+
+pub escape-escape-returns {𝓁} : escape-escape-returns-goal {𝓁}
+escape-escape-returns known = grind

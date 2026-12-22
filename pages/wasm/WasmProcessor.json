@@ -1,0 +1,223 @@
+{
+  "format": 1,
+  "generator": "rattle-doc 0.1.0",
+  "crate": "WasmProcessor",
+  "library": "rattle_wasm",
+  "version": "0.1.0",
+  "source": "https://github.com/by77er/rattle-wasm/blob/v0.1.0/processor",
+  "checked": false,
+  "proof_given": false,
+  "contracts_compared": false,
+  "marks": {
+    "total": false,
+    "never_panics": false
+  },
+  "assumptions": [],
+  "build": null,
+  "deps": [],
+  "modules": [],
+  "definitions": [
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 20,
+      "name": "use",
+      "modifiers": "",
+      "type": "",
+      "text": "use Wasm.Syntax as W",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 28,
+      "name": "Registers",
+      "modifiers": "pub record",
+      "type": "Type 0 where",
+      "text": "pub record Registers : Type 0 where\n  pub called : ℕ  -- the function that is being called, which is all a program counter is used for\n  pub pages : ℕ\n  pub history : List Event\n  pub globals : List W.Value  -- the first is the pointer to the stack in linear memory\n  pub locals : List W.Value\n  pub stack : Stack\n  pub code : Code",
+      "doc": "There are no registers to share between functions: the whole state of a thread but its memory.",
+      "parts": [
+        "called",
+        "pages",
+        "history",
+        "globals",
+        "locals",
+        "stack",
+        "code"
+      ]
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 37,
+      "name": "state_of",
+      "modifiers": "abbrev",
+      "type": "Cpu Registers → State",
+      "text": "abbrev state_of : Cpu Registers → State\nstate_of cpu = record {\n  store = record {\n    memory = record { bytes = cpu.bytes; pages = cpu.registers.pages };\n    globals = cpu.registers.globals;\n    history = cpu.registers.history;\n  };\n  locals = cpu.registers.locals;",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 45,
+      "name": "}",
+      "modifiers": "",
+      "type": "",
+      "text": "}",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 47,
+      "name": "bits",
+      "modifiers": "abbrev",
+      "type": "W.Value → ℕ",
+      "text": "abbrev bits : W.Value → ℕ\nbits (i32_of n) = n\nbits (i64_of n) = n\nbits (W.float_of _ n) = n",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 53,
+      "name": "access_of",
+      "modifiers": "abbrev",
+      "type": "Stack → Code → Option Access",
+      "text": "abbrev access_of : Stack → Code → Option Access\naccess_of _ (label _ _ inner code ⨾ _) = access_of inner code\naccess_of _ (frame _ _ inner code ⨾ _) = access_of inner code\naccess_of (address ∷ _) (load _ w _ offset ⨾ _) = some (reads (range (bits address + offset) (size_of w)))\naccess_of (_ ∷ address ∷ _) (store _ w offset ⨾ _) =\n    some (writes (range (bits address + offset) (size_of w)))\naccess_of _ _ = none",
+      "doc": "What the next instruction, inside its labels and frames, accesses.",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 61,
+      "name": "Permits",
+      "modifiers": "abbrev",
+      "type": "Rights → Option Access → Type 0",
+      "text": "abbrev Permits : Rights → Option Access → Type 0\nPermits (plain _ _) none = Unit\nPermits (plain readable _) (some (reads part)) = (i : ℕ) → i \u003c part.size → readable (part.start + i) ≡ true\nPermits (plain _ writable) (some (writes part)) = (i : ℕ) → i \u003c part.size → writable (part.start + i) ≡ true\nPermits (plain _ _) (some (updates _)) = ⊥\nPermits (atomic expected) actual = actual ≡ some expected",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 70,
+      "name": "Goes",
+      "modifiers": "pub data",
+      "type": "Next → Type 0 where",
+      "text": "pub data Goes (image : Image) (before after : Cpu Registers) : Next → Type 0 where\n  to : {s : State} {vs : Stack} {es : Code}\n      → state_of after ≡ s\n      → after.registers.stack ≡ vs\n      → after.registers.code ≡ es\n      → Goes image before after (going s vs es)\n  gives_up : {overflow : ℕ}\n      → image.entry RattleFunction.Processor.overflow ≡ some overflow\n      → after ≡ (record before {\n        registers.called = overflow;\n        registers.code = call overflow ⨾ done;\n      })\n      → Goes image before after exhausted",
+      "doc": "What an engine does when its own stack is full is not up to the code: as if it had called the\nroutine that ends the process.",
+      "parts": [
+        "to",
+        "→",
+        "→",
+        "→",
+        "→",
+        "gives_up",
+        "→",
+        "→",
+        "registers.called",
+        "registers.code",
+        "})",
+        "→"
+      ]
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 85,
+      "name": "Represents",
+      "modifiers": "pub data",
+      "type": "Value → W.Value → Type 0 where",
+      "text": "pub data Represents (encoding : Encoding) : Value → W.Value → Type 0 where\n  nothing : {word : W.Value} → Represents encoding unit word\n  flag : (b : Bool) → Represents encoding (bool b) (i64_of (cond b 1 0))\n  natural : {ty : IntTy} (n : ℕ) → Represents encoding (int ty (pos n)) (i64_of n)\n  reference : (pointer : Pointer)\n      → encoding (byte 0 pointer.provenance) 0\n      → Represents encoding (ptr pointer) (i64_of pointer.address)",
+      "doc": "A MIR value in one WebAssembly value. Pointers are 64 bits wide, as in `compiler`.",
+      "parts": [
+        "nothing",
+        "flag",
+        "natural",
+        "reference",
+        "→",
+        "→"
+      ]
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 94,
+      "name": "Pushed",
+      "modifiers": "pub data",
+      "type": "List Value → (below : Stack) → Stack → Type 0 where",
+      "text": "pub data Pushed (encoding : Encoding) : List Value → (below : Stack) → Stack → Type 0 where\n  none_left : {below : Stack} → Pushed encoding [] below below\n  pushes : {v : Value} {rest : List Value} {w : W.Value} {below top : Stack}\n      → Represents encoding v w\n      → Pushed encoding rest (w ∷ below) top\n      → Pushed encoding (v ∷ rest) below top",
+      "doc": "The last argument is on top.",
+      "parts": [
+        "none_left",
+        "pushes",
+        "→",
+        "→",
+        "→"
+      ]
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 101,
+      "name": "no_tables",
+      "modifiers": "abbrev",
+      "type": "(image : Image) → Cache (Unit {0})",
+      "text": "abbrev no_tables : (image : Image) → Cache (Unit {0})\nno_tables image = record {\n  empty = tt;\n  bytes = λ _ _. 0;\n  Update = λ _ _ _. ⊥;\n  is_fixed = λ _ _. false;\n  -- A function's address would be its place in the table.\n  Describes = λ _ _. ⊥;\n  stays_fixed = λ _ _ _ _ never. absurd never;\n  stays_described = λ _ _ _ _ never. absurd never;",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 111,
+      "name": "}",
+      "modifiers": "",
+      "type": "",
+      "text": "}",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 113,
+      "name": "stack_pointer",
+      "modifiers": "abbrev",
+      "type": "Cpu Registers → ℕ",
+      "text": "abbrev stack_pointer : Cpu Registers → ℕ\nstack_pointer cpu = bits (get_or cpu.registers.globals 0 (i64_of 0))",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 116,
+      "name": "wasm",
+      "modifiers": "abbrev pub",
+      "type": "(m : Module) → Processor",
+      "text": "abbrev pub wasm : (m : Module) → Processor\nwasm m = record {\n  Registers = Registers;\n  program_counter = λ registers. registers.called;\n  MayRun = λ _ rights cpu.\n      Permits rights (access_of cpu.registers.stack cpu.registers.code)\n      × ¬ Step m (state_of cpu) cpu.registers.stack cpu.registers.code trapped;\n  Step = λ image _ before after.\n      (next : Next)\n      × Step m (state_of before) before.registers.stack before.registers.code next\n      × Goes image before after next;\n  Tables = Unit;\n  cache = λ _. no_tables;\n  Passes = λ setting _ encoding _ routine arguments cpu.\n      (below : Stack) × (rest : Code)\n      × (setting.image.entry routine ≡ some cpu.registers.called)\n      × (cpu.registers.code ≡ call cpu.registers.called ⨾ rest)\n      × Pushed encoding arguments below cpu.registers.stack\n      × (setting.stack.start \u003c stack_pointer cpu);\n  -- The caller's locals, globals and the rest of its stack are untouched, and it goes on after the\n  -- call. No convention about registers is needed for it.\n  Returns = λ setting encoding routine arguments start result cpu.\n      (below : Stack) × (rest : Code) × (word : W.Value)\n      × (start.registers.code ≡ call start.registers.called ⨾ rest)\n      × Pushed encoding arguments below start.registers.stack\n      × Represents encoding result word\n      × (cpu.registers.code ≡ rest)\n      × (cpu.registers.stack ≡ word ∷ below)\n      × (cpu.registers.locals ≡ start.registers.locals)\n      × (cpu.registers.globals ≡ start.registers.globals);\n  frame_top = λ _ _ _. stack_pointer;\n  is_lent = λ _ _ _ _ _. false;",
+      "doc": "",
+      "parts": []
+    },
+    {
+      "module": "WasmProcessor.Processor",
+      "file": "src/Processor.antt",
+      "line": 148,
+      "name": "}",
+      "modifiers": "",
+      "type": "",
+      "text": "}",
+      "doc": "",
+      "parts": []
+    }
+  ],
+  "theorems": [],
+  "axioms_declared": [],
+  "files": []
+}

@@ -1,0 +1,413 @@
+//! Definitions in `specs/` and theorems in `proofs/`, read from their text.
+//!
+//! This reads declarations by their layout: one starts at the left edge, and its clauses and indented lines
+//! follow. Comments (`--`) just above one are its description. Nothing is checked here; the build did that.
+
+use crate::json::Json;
+use crate::text;
+use std::path::{Path, PathBuf};
+
+/// Words that may stand before a declaration's name.
+const MODIFIERS: &[&str] = &[
+    "pub", "private", "abbrev", "unfoldable", "opaque", "data", "record", "ruleset", "axiom", "instance", "noncomputable",
+    "mutual", "inductive", "structure", "coinductive", "def",
+];
+
+/// Lines at the left edge that start no declaration.
+const NOT_DECLARATIONS: &[&str] = &["from", "import", "open", "mod", "module", "pub mod", "unfolding", "default_tactic", "where", "end"];
+
+/// One declaration.
+pub struct Declaration {
+    /// As in `Rattle.h2_core.specs.Flow`.
+    pub module: String,
+    /// The file, relative to the crate's folder.
+    pub file: String,
+    pub line: usize,
+    pub name: String,
+    /// The words before the name, such as `abbrev pub`.
+    pub modifiers: String,
+    /// The type, as written after the first `:` of its first line and what continues it.
+    pub ty: String,
+    /// The whole text, its clauses included.
+    pub text: String,
+    pub doc: String,
+    /// Constructors or fields that it brings, such as `granted` for `data Event`.
+    pub parts: Vec<String>,
+}
+
+impl Declaration {
+    pub fn is_pub(&self) -> bool {
+        self.modifiers.split_whitespace().any(|it| it == "pub")
+    }
+
+    pub fn is_axiom(&self) -> bool {
+        self.modifiers.split_whitespace().any(|it| it == "axiom")
+    }
+
+    pub fn to_json(&self) -> Json {
+        let mut it = Json::object();
+        it.set("module", Json::text(&self.module));
+        it.set("file", Json::text(&self.file));
+        it.set("line", Json::Number(self.line as i64));
+        it.set("name", Json::text(&self.name));
+        it.set("modifiers", Json::text(&self.modifiers));
+        it.set("type", Json::text(&self.ty));
+        it.set("text", Json::text(&self.text));
+        it.set("doc", Json::text(&self.doc));
+        let mut parts = Json::List(Vec::new());
+        for part in &self.parts {
+            parts.push(Json::text(part));
+        }
+        it.set("parts", parts);
+        it
+    }
+}
+
+/// Every `.antt` file below a folder, in order of their paths.
+pub fn files_below(folder: &Path) -> Result<Vec<PathBuf>, String> {
+    let mut out = Vec::new();
+    let mut waiting = vec![folder.to_path_buf()];
+    while let Some(dir) = waiting.pop() {
+        let entries = match std::fs::read_dir(&dir) {
+            Ok(it) => it,
+            Err(problem) => return Err(format!("can't read the folder {}: {}", dir.display(), problem)),
+        };
+        for entry in entries {
+            let entry = match entry {
+                Ok(it) => it,
+                Err(problem) => return Err(format!("can't read the folder {}: {}", dir.display(), problem)),
+            };
+            let path = entry.path();
+            if path.is_dir() {
+                waiting.push(path);
+            } else if path.extension().map(|it| it == "antt").unwrap_or(false) {
+                out.push(path);
+            }
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+/// The declarations of all files below `folder`, whose modules are named `Rattle.CRATE.FOLDER.…`.
+pub fn read_folder(crate_name: &str, folder: &Path) -> Result<Vec<Declaration>, String> {
+    let kind = match folder.file_name() {
+        Some(name) => String::from(name.to_string_lossy().as_ref()),
+        None => String::from("specs"),
+    };
+    let base = match folder.parent() {
+        Some(it) => it.to_path_buf(),
+        None => PathBuf::new(),
+    };
+    // A library of AnTT alone names its modules after its project, as `Wasm.Syntax` for `src/Syntax.antt`.
+    let project = match std::fs::read_to_string(base.join("antt-project.json")) {
+        Ok(text) => match crate::json::parse(&text) {
+            Ok(it) if !it.str("name").is_empty() => Some(String::from(it.str("name"))),
+            _ => None,
+        },
+        Err(_) => None,
+    };
+    let mut out = Vec::new();
+    for file in files_below(folder)? {
+        let relative = match file.strip_prefix(folder) {
+            Ok(it) => it.to_path_buf(),
+            Err(_) => file.clone(),
+        };
+        let mut module = match &project {
+            Some(name) => name.clone(),
+            None => format!("Rattle.{}.{}", crate_name, kind),
+        };
+        for part in relative.with_extension("").components() {
+            module.push('.');
+            module.push_str(&part.as_os_str().to_string_lossy());
+        }
+        let shown = match file.strip_prefix(&base) {
+            Ok(it) => String::from(it.to_string_lossy().as_ref()),
+            Err(_) => String::from(file.to_string_lossy().as_ref()),
+        };
+        let source = match std::fs::read_to_string(&file) {
+            Ok(it) => it,
+            Err(problem) => return Err(format!("can't read {}: {}", file.display(), problem)),
+        };
+        read_text(&source, &module, &shown, &mut out);
+    }
+    Ok(out)
+}
+
+fn starts_declaration(line: &str) -> bool {
+    if line.is_empty() || line.starts_with(' ') || line.starts_with('\t') || line.starts_with("--") {
+        return false;
+    }
+    for word in NOT_DECLARATIONS {
+        if line == *word || line.starts_with(&format!("{} ", word)) {
+            return false;
+        }
+    }
+    true
+}
+
+/// The name of a declaration from its first line, and the words before it.
+fn name_of(line: &str) -> (String, String, String) {
+    let mut modifiers = String::new();
+    let mut rest = line.trim();
+    loop {
+        let word_end = rest.find(|c: char| c == ' ' || c == '\t').unwrap_or(rest.len());
+        let word = &rest[..word_end];
+        if MODIFIERS.contains(&word) && word_end < rest.len() {
+            if !modifiers.is_empty() {
+                modifiers.push(' ');
+            }
+            modifiers.push_str(word);
+            rest = rest[word_end..].trim_start();
+        } else {
+            break;
+        }
+    }
+    // A name ends at white space, `:`, or a bracket.
+    let mut end = 0;
+    let bytes = rest.as_bytes();
+    if rest.starts_with('«') {
+        end = match rest.find('»') {
+            Some(at) => at + '»'.len_utf8(),
+            None => rest.len(),
+        };
+    } else {
+        while end < bytes.len() && !(bytes[end] == b' ' || bytes[end] == b':' || bytes[end] == b'{' || bytes[end] == b'(' || bytes[end] == b'\t' || bytes[end] == b'=' || bytes[end] == b'[' || rest[end..].starts_with('⦃')) {
+            end += 1;
+            while end < bytes.len() && !rest.is_char_boundary(end) {
+                end += 1;
+            }
+        }
+    }
+    let name = String::from(&rest[..end]);
+    let after = &rest[end..];
+    let ty = match top_colon(after) {
+        Some(at) => String::from(after[at + 1..].trim()),
+        None => String::new(),
+    };
+    (name, modifiers, ty)
+}
+
+/// The first `:` outside brackets, which ends a declaration's parameters.
+fn top_colon(text: &str) -> Option<usize> {
+    let mut depth = 0i32;
+    for (at, c) in text.char_indices() {
+        match c {
+            '(' | '{' | '[' | '⦃' => depth += 1,
+            ')' | '}' | ']' | '⦄' => depth -= 1,
+            ':' if depth <= 0 => {
+                let next = text[at + 1..].chars().next();
+                if next != Some('=') && next != Some(':') {
+                    return Some(at);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn read_text(source: &str, module: &str, file: &str, out: &mut Vec<Declaration>) {
+    let mut numbered: Vec<(usize, String)> = Vec::new();
+    let mut n = 1;
+    for line in source.lines() {
+        numbered.push((n, String::from(line)));
+        n += 1;
+    }
+    read_lines(&numbered, module, file, out);
+}
+
+/// Lines with their numbers. A block `module … where` or `mod … where` whose lines are indented is read as if they
+/// weren't, since its declarations are the file's module's too.
+fn read_lines(numbered: &[(usize, String)], module: &str, file: &str, out: &mut Vec<Declaration>) {
+    let mut plain: Vec<(usize, String)> = Vec::new();
+    let mut k = 0;
+    while k < numbered.len() {
+        let line = &numbered[k].1;
+        let opens = !line.starts_with(' ') && !line.starts_with('\t')
+            && (line.starts_with("module ") || line.starts_with("mod ")) && line.trim_end().ends_with("where");
+        if !opens {
+            plain.push(numbered[k].clone());
+            k += 1;
+            continue;
+        }
+        k += 1;
+        let mut body: Vec<(usize, String)> = Vec::new();
+        while k < numbered.len() && (numbered[k].1.trim().is_empty() || numbered[k].1.starts_with(' ') || numbered[k].1.starts_with('\t')) {
+            body.push(numbered[k].clone());
+            k += 1;
+        }
+        let mut indent = usize::MAX;
+        for (_, text) in &body {
+            if !text.trim().is_empty() {
+                let this = text.len() - text.trim_start().len();
+                if this < indent {
+                    indent = this;
+                }
+            }
+        }
+        if indent != usize::MAX && !body.is_empty() {
+            let mut moved: Vec<(usize, String)> = Vec::new();
+            for (number, text) in &body {
+                moved.push((*number, if text.len() >= indent { String::from(&text[indent..]) } else { String::new() }));
+            }
+            read_lines(&moved, module, file, out);
+        }
+        plain.push((0, String::new()));
+    }
+    let lines: Vec<&str> = plain.iter().map(|(_, text)| text.as_str()).collect();
+    let numbers: Vec<usize> = plain.iter().map(|(number, _)| *number).collect();
+    let mut i = 0;
+    let mut current: Option<Declaration> = None;
+    while i < lines.len() {
+        let line = lines[i].trim_end();
+        let continues = match &current {
+            Some(it) => {
+                line.starts_with(' ') || line.starts_with('\t')
+                    || line.starts_with(&format!("{} ", it.name)) || line == it.name.as_str()
+                    || line.starts_with("unfolding ")
+            }
+            None => false,
+        };
+        if continues {
+            if let Some(it) = &mut current {
+                // A blank line or a comment ends it only if no indented line follows.
+                it.text.push('\n');
+                it.text.push_str(line);
+                if (line.starts_with("  ") || line.starts_with('\t')) && it.modifiers.contains("data") {
+                    let (part, _, _) = name_of(line.trim());
+                    if !part.is_empty() && !part.starts_with("--") {
+                        it.parts.push(part);
+                    }
+                }
+                if (line.starts_with("  ") || line.starts_with('\t')) && it.modifiers.contains("record") {
+                    let (part, _, _) = name_of(line.trim());
+                    if !part.is_empty() && !part.starts_with("--") && part != "constructor" {
+                        it.parts.push(part);
+                    }
+                }
+            }
+            i += 1;
+            continue;
+        }
+        if line.is_empty() || line.starts_with("--") {
+            // Blank lines and comments inside an indented block stay with it, if the block goes on.
+            if let Some(it) = &current {
+                let mut j = i;
+                while j < lines.len() && (lines[j].trim().is_empty() || lines[j].trim_start().starts_with("--") && (lines[j].starts_with(' ') || lines[j].starts_with('\t'))) {
+                    j += 1;
+                }
+                let goes_on = j < lines.len() && j > i && (lines[j].starts_with(' ') || lines[j].starts_with('\t')) && lines[j].trim().len() > 0
+                    && !lines[i].starts_with("--");
+                if goes_on && !it.text.is_empty() {
+                    if let Some(it) = &mut current {
+                        for k in i..j {
+                            it.text.push('\n');
+                            it.text.push_str(lines[k].trim_end());
+                        }
+                    }
+                    i = j;
+                    continue;
+                }
+            }
+            if let Some(done) = current.take() {
+                out.push(finish(done));
+            }
+            i += 1;
+            continue;
+        }
+        if let Some(done) = current.take() {
+            out.push(finish(done));
+        }
+        if !starts_declaration(line) {
+            i += 1;
+            continue;
+        }
+        // The comments just above, with no blank line between.
+        let mut doc_lines: Vec<&str> = Vec::new();
+        let mut j = i;
+        while j > 0 && lines[j - 1].trim_start().starts_with("--") && !lines[j - 1].starts_with(' ') {
+            j -= 1;
+            doc_lines.push(lines[j].trim_start()[2..].trim_start_matches('|'));
+        }
+        doc_lines.reverse();
+        let (name, modifiers, ty) = name_of(line);
+        if name.is_empty() {
+            i += 1;
+            continue;
+        }
+        current = Some(Declaration {
+            module: String::from(module),
+            file: String::from(file),
+            line: numbers[i],
+            name,
+            modifiers,
+            ty,
+            text: String::from(line),
+            doc: text::join_doc(&doc_lines),
+            parts: Vec::new(),
+        });
+        i += 1;
+    }
+    if let Some(done) = current.take() {
+        out.push(finish(done));
+    }
+}
+
+fn finish(mut it: Declaration) -> Declaration {
+    it.text = String::from(it.text.trim_end());
+    // A type that goes on over the next lines, up to the first clause.
+    if let Some(first_break) = it.text.find('\n') {
+        let mut ty = it.ty.clone();
+        for line in it.text[first_break + 1..].lines() {
+            if line.starts_with(' ') || line.starts_with('\t') {
+                if it.modifiers.contains("data") || it.modifiers.contains("record") || line.trim_start().starts_with("--") {
+                    break;
+                }
+                ty.push(' ');
+                ty.push_str(line.trim());
+            } else {
+                break;
+            }
+        }
+        it.ty = text::one_line(&ty);
+    }
+    it
+}
+
+/// The names that `ghost { from M use a, b as c };` and `from M use a, b` bring, with the module of each.
+/// Gives (name as used, name in its module, module).
+pub fn imports(text: &str) -> Vec<(String, String, String)> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while let Some(found) = text[at..].find("from ") {
+        let start = at + found;
+        at = start + 5;
+        if start > 0 && text::is_name_byte(text.as_bytes()[start - 1]) {
+            continue;
+        }
+        let rest = &text[at..];
+        let module_end = match rest.find(" use ") {
+            Some(it) => it,
+            None => continue,
+        };
+        let module = rest[..module_end].trim();
+        if module.contains('\n') || module.contains('{') {
+            continue;
+        }
+        let names_start = module_end + 5;
+        let names_end = rest[names_start..].find(|c: char| c == '}' || c == ';' || c == '\n').map(|it| names_start + it).unwrap_or(rest.len());
+        for name in rest[names_start..names_end].split(',') {
+            let name = name.trim();
+            if name.is_empty() {
+                continue;
+            }
+            match name.find(" as ") {
+                Some(split) => out.push((String::from(name[split + 4..].trim()), String::from(name[..split].trim()), String::from(module))),
+                None => out.push((String::from(name), String::from(name), String::from(module))),
+            }
+        }
+        at = at + names_end;
+    }
+    out
+}

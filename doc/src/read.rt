@@ -1,0 +1,838 @@
+//! `rattle-doc read`: one crate into one JSON file.
+
+use crate::antt::{self, Declaration};
+use crate::json::{self, Json};
+use crate::text;
+use crate::Read;
+use base::SourceFile;
+use doc_core::label::{Label, label};
+use std::path::{Path, PathBuf};
+use syntax::{Clause, Fields, FieldKind, Item, ItemKind, List, Visibility, parse_borrowed};
+
+/// The format of the JSON file. A site refuses any other.
+pub const FORMAT: i64 = 1;
+
+/// What the build says of one crate.
+struct Facts {
+    name: String,
+    proved: bool,
+    unproved: Vec<String>,
+    axioms: Vec<String>,
+    foreign: bool,
+    target: String,
+}
+
+/// What the reader knows while it goes through the crate.
+struct Context<'r> {
+    crate_name: String,
+    /// The crate's theorem was given, and the build says that the crate is proved.
+    checked: bool,
+    total: bool,
+    total_derives_only: bool,
+    never_panics: bool,
+    /// What every proof in this crate rests on, beyond Rattle itself.
+    assumptions: Vec<String>,
+    unproved_modules: Vec<String>,
+    contracts: Option<Vec<u8>>,
+    /// Clauses whose text isn't in the contracts file.
+    mismatches: Vec<String>,
+    options: &'r Read,
+    source_files: Vec<String>,
+}
+
+pub fn run(options: &Read) -> Result<(), String> {
+    let facts = match &options.build {
+        Some(file) => read_facts(file)?,
+        None => Vec::new(),
+    };
+    let own = facts.iter().find(|it| it.name == options.name);
+    let mut assumptions: Vec<String> = Vec::new();
+    for crate_facts in &facts {
+        for axiom in &crate_facts.axioms {
+            assumptions.push(format!("the axiom {} (allowed in {})", axiom, crate_facts.name));
+        }
+        if crate_facts.foreign {
+            assumptions.push(format!("the contracts of the foreign functions that {} calls", crate_facts.name));
+        }
+    }
+    // A theorem with no word from the build about the crate counts for nothing.
+    let checked = options.proof.is_some() && own.map(|it| it.proved).unwrap_or(false);
+    if let Some(proof) = &options.proof {
+        let header = match std::fs::read(proof) {
+            Ok(bytes) => bytes,
+            Err(problem) => return Err(format!("can't read the theorem {}: {}", proof.display(), problem)),
+        };
+        if !header.starts_with(b"rattle ") {
+            return Err(format!("{} is no theorem that Rattle wrote", proof.display()));
+        }
+    }
+    let contracts = match &options.contracts {
+        Some(file) => match std::fs::read(file) {
+            Ok(bytes) => Some(bytes),
+            Err(problem) => return Err(format!("can't read the contracts {}: {}", file.display(), problem)),
+        },
+        None => None,
+    };
+    let mut context = Context {
+        crate_name: options.name.clone(),
+        checked,
+        total: false,
+        total_derives_only: false,
+        never_panics: false,
+        assumptions,
+        unproved_modules: own.map(|it| it.unproved.clone()).unwrap_or_default(),
+        contracts,
+        mismatches: Vec::new(),
+        options,
+        source_files: Vec::new(),
+    };
+
+    let mut modules = Json::List(Vec::new());
+    let mut uses_all = Vec::new();
+    if let Some(root) = &options.root {
+        read_module(&mut context, root, true, &options.name, true, &mut modules, &mut uses_all)?;
+    }
+    if !context.mismatches.is_empty() {
+        let mut message = String::from("these clauses aren't in the contracts that the build checked, so the source changed after the check:");
+        for it in context.mismatches.iter().take(20) {
+            message.push_str("\n  ");
+            message.push_str(it);
+        }
+        if context.mismatches.len() > 20 {
+            message.push_str(&format!("\n  and {} more", context.mismatches.len() - 20));
+        }
+        return Err(message);
+    }
+
+    let mut definitions: Vec<Declaration> = Vec::new();
+    for folder in &options.specs {
+        definitions.append(&mut antt::read_folder(&options.name, folder)?);
+    }
+    let mut proofs: Vec<Declaration> = Vec::new();
+    for folder in &options.proofs {
+        proofs.append(&mut antt::read_folder(&options.name, folder)?);
+    }
+
+    let mut out = Json::object();
+    out.set("format", Json::Number(FORMAT));
+    out.set("generator", Json::text(&format!("rattle-doc {}", crate::version())));
+    out.set("crate", Json::text(&options.name));
+    out.set("library", Json::text(&options.library.name));
+    out.set("version", Json::text(&options.library.version));
+    out.set("source", match &options.source {
+        Some(url) => Json::text(url),
+        None => Json::Null,
+    });
+    out.set("checked", Json::Bool(checked));
+    out.set("proof_given", Json::Bool(options.proof.is_some()));
+    out.set("contracts_compared", Json::Bool(context.contracts.is_some()));
+    let mut marks = Json::object();
+    marks.set("total", Json::Bool(context.total && !context.total_derives_only));
+    marks.set("never_panics", Json::Bool(context.never_panics || context.total));
+    out.set("marks", marks);
+    out.set("assumptions", strings(&context.assumptions));
+    let mut build = Json::List(Vec::new());
+    for crate_facts in &facts {
+        let mut it = Json::object();
+        it.set("name", Json::text(&crate_facts.name));
+        it.set("proved", Json::Bool(crate_facts.proved));
+        it.set("unproved", strings(&crate_facts.unproved));
+        it.set("axioms", strings(&crate_facts.axioms));
+        it.set("foreign", Json::Bool(crate_facts.foreign));
+        it.set("target", Json::text(&crate_facts.target));
+        build.push(it);
+    }
+    out.set("build", if options.build.is_some() { build } else { Json::Null });
+    let mut deps = Json::List(Vec::new());
+    for dep in &options.dep {
+        let text = match std::fs::read_to_string(&dep.file) {
+            Ok(it) => it,
+            Err(problem) => return Err(format!("can't read {}: {}", dep.file.display(), problem)),
+        };
+        let other = json::parse(&text).map_err(|it| format!("{}: {}", dep.file.display(), it))?;
+        if other.number("format") != FORMAT {
+            return Err(format!("{} was written by another version of rattle-doc", dep.file.display()));
+        }
+        if other.str("crate") != dep.name.as_str() {
+            return Err(format!("{} is the crate {}, and not {}", dep.file.display(), other.str("crate"), dep.name));
+        }
+        let mut it = Json::object();
+        it.set("crate", Json::text(other.str("crate")));
+        it.set("library", Json::text(other.str("library")));
+        it.set("version", Json::text(other.str("version")));
+        deps.push(it);
+    }
+    out.set("deps", deps);
+    out.set("modules", modules);
+    let mut specs = Json::List(Vec::new());
+    for definition in &definitions {
+        specs.push(definition.to_json());
+    }
+    out.set("definitions", specs);
+    out.set("theorems", theorems(&definitions, &proofs, &context));
+    let mut axioms = Json::List(Vec::new());
+    for declaration in definitions.iter().chain(proofs.iter()) {
+        if declaration.is_axiom() {
+            axioms.push(Json::text(&format!("{}.{}", declaration.module, declaration.name)));
+        }
+    }
+    out.set("axioms_declared", axioms);
+    out.set("files", strings(&context.source_files));
+
+    let mut written = String::new();
+    out.write(&mut written, 0);
+    written.push('\n');
+    match std::fs::write(&options.out, written) {
+        Ok(()) => Ok(()),
+        Err(problem) => Err(format!("can't write {}: {}", options.out.display(), problem)),
+    }
+}
+
+fn strings(list: &[String]) -> Json {
+    let mut out = Json::List(Vec::new());
+    for it in list {
+        out.push(Json::text(it));
+    }
+    out
+}
+
+/// The `--build` file, which the Bazel rule writes: `{"crates": [{"name", "proved", "unproved", "axioms", "foreign"}]}`.
+fn read_facts(file: &Path) -> Result<Vec<Facts>, String> {
+    let text = match std::fs::read_to_string(file) {
+        Ok(it) => it,
+        Err(problem) => return Err(format!("can't read {}: {}", file.display(), problem)),
+    };
+    let whole = json::parse(&text).map_err(|it| format!("{}: {}", file.display(), it))?;
+    let mut out = Vec::new();
+    for it in whole.list("crates") {
+        let mut unproved = Vec::new();
+        for module in it.list("unproved") {
+            unproved.push(String::from(module.as_str()));
+        }
+        let mut axioms = Vec::new();
+        for axiom in it.list("axioms") {
+            axioms.push(String::from(axiom.as_str()));
+        }
+        out.push(Facts {
+            name: String::from(it.str("name")),
+            proved: it.flag("proved"),
+            unproved,
+            axioms,
+            foreign: it.flag("foreign"),
+            target: String::from(it.str("target")),
+        });
+    }
+    Ok(out)
+}
+
+/// The file of `mod name;` in a file at `parent`.
+fn module_file(parent: &Path, is_root: bool, name: &str) -> Option<PathBuf> {
+    let folder = if is_root {
+        match parent.parent() {
+            Some(it) => it.to_path_buf(),
+            None => PathBuf::new(),
+        }
+    } else {
+        parent.with_extension("")
+    };
+    for candidate in [folder.join(format!("{}.rt", name)), folder.join(name).join("mod.rt"), folder.join(format!("{}.rs", name))] {
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
+}
+
+fn read_module(
+    context: &mut Context,
+    file: &Path,
+    is_root: bool,
+    path: &str,
+    public: bool,
+    modules: &mut Json,
+    uses_all: &mut Vec<String>,
+) -> Result<(), String> {
+    let text = match std::fs::read_to_string(file) {
+        Ok(it) => it,
+        Err(problem) => return Err(format!("can't read {}: {}", file.display(), problem)),
+    };
+    let shown = shown_path(context, file);
+    context.source_files.push(shown.clone());
+    let source = match SourceFile::new(text.clone()) {
+        Ok(it) => it,
+        Err(_) => return Err(format!("{} is too large for Rattle", file.display())),
+    };
+    let parsed = parse_borrowed(&source);
+    if !parsed.errors().is_empty() {
+        let (span, _) = parsed.errors()[0];
+        return Err(format!("{}:{}: Rattle can't parse this; build the crate first", file.display(), text::line_of(&text, span.start() as usize)));
+    }
+    let items = parsed.items();
+    if is_root {
+        for i in 0..items.len() {
+            if let ItemKind::InnerAttribute(attribute) = items.element(i).kind() {
+                let name = attribute.name().as_str();
+                if name == "total" {
+                    context.total = true;
+                    if !attribute.arguments().is_empty() {
+                        context.total_derives_only = true;
+                    }
+                } else if name == "never_panics" {
+                    context.never_panics = true;
+                }
+            }
+        }
+    }
+    let mut module = Json::object();
+    module.set("path", Json::text(path));
+    module.set("file", Json::text(&shown));
+    module.set("doc", Json::text(&text::inner_doc(&text)));
+    module.set("public", Json::Bool(public));
+    module.set("unproved", Json::Bool(is_unproved(context, path)));
+    let mut out = Json::List(Vec::new());
+    let mut children: Vec<(String, bool, Option<PathBuf>)> = Vec::new();
+    let mut imports = Json::List(Vec::new());
+    read_items(context, &text, items, path, &mut out, &mut children, &mut imports, &shown)?;
+    module.set("items", out);
+    module.set("imports", imports);
+    modules.push(module);
+    for (name, is_pub, child) in children {
+        let child_path = format!("{}::{}", path, name);
+        match child {
+            Some(child) => read_module(context, &child, false, &child_path, public && is_pub, modules, uses_all)?,
+            None => match module_file(file, is_root, &name) {
+                Some(child) => read_module(context, &child, false, &child_path, public && is_pub, modules, uses_all)?,
+                None => return Err(format!("{}: there is no file for `mod {};`", file.display(), name)),
+            },
+        }
+    }
+    Ok(())
+}
+
+fn shown_path(context: &Context, file: &Path) -> String {
+    let base = match &context.options.root {
+        Some(root) => match root.parent().and_then(|it| it.parent()) {
+            Some(it) => it.to_path_buf(),
+            None => PathBuf::new(),
+        },
+        None => PathBuf::new(),
+    };
+    match file.strip_prefix(&base) {
+        Ok(it) => String::from(it.to_string_lossy().as_ref()),
+        Err(_) => String::from(file.to_string_lossy().as_ref()),
+    }
+}
+
+fn is_unproved(context: &Context, path: &str) -> bool {
+    // Rattle's rule names `io::error` as `io-error`.
+    let inside = match path.find("::") {
+        Some(at) => path[at + 2..].replace("::", "-"),
+        None => String::new(),
+    };
+    for module in &context.unproved_modules {
+        let module = module.as_str();
+        if inside == module || (inside.starts_with(module) && inside[module.len()..].starts_with('-')) {
+            return true;
+        }
+    }
+    false
+}
+
+fn visibility(item: Item<'_>) -> &'static str {
+    match item.visibility() {
+        Visibility::Public => "pub",
+        Visibility::Restricted(_) => "restricted",
+        Visibility::Private => "private",
+    }
+}
+
+fn read_items(
+    context: &mut Context,
+    text: &str,
+    items: List<'_, Item<'_>>,
+    path: &str,
+    out: &mut Json,
+    children: &mut Vec<(String, bool, Option<PathBuf>)>,
+    imports: &mut Json,
+    file: &str,
+) -> Result<(), String> {
+    for i in 0..items.len() {
+        let item = items.element(i);
+        let span = item.span();
+        let start = span.start() as usize;
+        let end = start + span.len() as usize;
+        let own = text::skip_prefix(text, start, end);
+        let doc = {
+            let above = text::comment_above(text, start);
+            let inside = text::comment_above(text, own);
+            if inside.is_empty() || inside == above { above } else if above.is_empty() { inside } else { format!("{}\n{}", above, inside) }
+        };
+        let public = matches!(item.visibility(), Visibility::Public);
+        let mut entry = Json::object();
+        let kind: &str;
+        let mut name = String::new();
+        let mut signature = String::new();
+        match item.kind() {
+            ItemKind::Function(f) => {
+                kind = "fn";
+                name = String::from(f.name().as_str());
+                read_function(context, text, item, f.clauses(), f.body().map(|it| it.span().start() as usize), own, end, &mut entry, path, &name);
+            }
+            ItemKind::Struct(s) => {
+                kind = "struct";
+                name = String::from(s.name().as_str());
+                let header_end = text::find_top(text, s.name().span().start() as usize, end, b"{(;");
+                signature = String::from(text[own..header_end].trim_end());
+                let mut invariants = Json::List(Vec::new());
+                let mut shown_fields = Vec::new();
+                let mut hidden = 0;
+                let fields = s.fields();
+                let (list, named) = match fields {
+                    Fields::Unit => (None, false),
+                    Fields::Tuple(list) => (Some(list), false),
+                    Fields::Named(list) => (Some(list), true),
+                };
+                if let Some(list) = list {
+                    for k in 0..list.len() {
+                        let field = list.element(k);
+                        match field.kind() {
+                            FieldKind::Real { name: field_name, ty, .. } => {
+                                let ty_text = &text[ty.span().start() as usize..(ty.span().start() + ty.span().len()) as usize];
+                                if matches!(field.visibility(), Visibility::Public) {
+                                    let shown = match field_name {
+                                        Some(n) => format!("pub {}: {}", n.as_str(), text::one_line(ty_text)),
+                                        None => format!("pub {}", text::one_line(ty_text)),
+                                    };
+                                    shown_fields.push(shown);
+                                } else {
+                                    hidden += 1;
+                                }
+                            }
+                            FieldKind::Ghost { name: ghost_name, ty } => {
+                                let mut it = Json::object();
+                                it.set("name", Json::text(ghost_name.as_str()));
+                                it.set("text", Json::text(&text::dedent(ty.as_str().trim())));
+                                invariants.push(it);
+                            }
+                        }
+                    }
+                }
+                if named {
+                    if shown_fields.is_empty() && hidden > 0 {
+                        signature.push_str(" { /* private fields */ }");
+                    } else {
+                        signature.push_str(" {\n");
+                        for f in &shown_fields {
+                            signature.push_str("    ");
+                            signature.push_str(f);
+                            signature.push_str(",\n");
+                        }
+                        if hidden > 0 {
+                            signature.push_str("    /* private fields */\n");
+                        }
+                        signature.push('}');
+                    }
+                } else if list.is_some() {
+                    signature.push('(');
+                    let mut first = true;
+                    for f in &shown_fields {
+                        if !first {
+                            signature.push_str(", ");
+                        }
+                        first = false;
+                        signature.push_str(f);
+                    }
+                    for _ in 0..hidden {
+                        if !first {
+                            signature.push_str(", ");
+                        }
+                        first = false;
+                        signature.push('_');
+                    }
+                    signature.push_str(");");
+                } else {
+                    signature.push(';');
+                }
+                entry.set("invariants", invariants);
+            }
+            ItemKind::Enum(e) => {
+                kind = "enum";
+                name = String::from(e.name().as_str());
+                signature = text::dedent(text[own..end].trim_end());
+            }
+            ItemKind::Trait(t) => {
+                kind = "trait";
+                name = String::from(t.name().as_str());
+                let header_end = text::find_top(text, t.name().span().start() as usize, end, b"{;");
+                signature = String::from(text[own..header_end].trim_end());
+                let mut members = Json::List(Vec::new());
+                let mut none = Vec::new();
+                let mut no_imports = Json::List(Vec::new());
+                read_items(context, text, t.members(), path, &mut members, &mut none, &mut no_imports, file)?;
+                entry.set("members", members);
+            }
+            ItemKind::Impl(it) => {
+                kind = "impl";
+                let header_end = text::find_top(text, it.self_type().span().start() as usize, end, b"{;");
+                signature = text::one_line(text[own..header_end].trim_end());
+                let ty = it.self_type();
+                let ty_text = &text[ty.span().start() as usize..(ty.span().start() + ty.span().len()) as usize];
+                entry.set("self_type", Json::text(&base_name(ty_text)));
+                match it.trait_path() {
+                    Some(p) => {
+                        let p_text = &text[p.span().start() as usize..(p.span().start() + p.span().len()) as usize];
+                        entry.set("trait", Json::text(&text::one_line(p_text)));
+                    }
+                    None => entry.set("trait", Json::Null),
+                }
+                let mut members = Json::List(Vec::new());
+                let mut none = Vec::new();
+                let mut no_imports = Json::List(Vec::new());
+                read_items(context, text, it.members(), path, &mut members, &mut none, &mut no_imports, file)?;
+                entry.set("members", members);
+            }
+            ItemKind::TypeAlias { name: n, .. } => {
+                kind = "type";
+                name = String::from(n.as_str());
+                signature = text::dedent(text[own..end].trim_end());
+            }
+            ItemKind::Const { name: n, .. } => {
+                kind = "const";
+                name = String::from(n.as_str());
+                signature = String::from(text[own..end].trim_end().trim_end_matches(';'));
+            }
+            ItemKind::Static { name: n, .. } => {
+                kind = "static";
+                name = String::from(n.as_str());
+                signature = String::from(text[own..end].trim_end().trim_end_matches(';'));
+            }
+            ItemKind::Module { name: n, items: inner } => {
+                kind = "mod";
+                name = String::from(n.as_str());
+                match inner {
+                    Some(inner) => {
+                        // An inline module: its items go into a module of its own.
+                        let mut module_items = Json::List(Vec::new());
+                        let mut inner_children = Vec::new();
+                        let mut inner_imports = Json::List(Vec::new());
+                        let child_path = format!("{}::{}", path, name);
+                        read_items(context, text, inner, &child_path, &mut module_items, &mut inner_children, &mut inner_imports, file)?;
+                        entry.set("inline_items", module_items);
+                        entry.set("inline_imports", inner_imports);
+                    }
+                    None => children.push((name.clone(), public, None)),
+                }
+            }
+            ItemKind::Ghost { name: n, ty, value } => {
+                kind = "ghost";
+                name = String::from(n.as_str());
+                let mut shown = format!("ghost {}", name);
+                if let Some(ty) = ty {
+                    shown.push_str(": { ");
+                    shown.push_str(&text::one_line(ty.as_str()));
+                    shown.push_str(" }");
+                }
+                if let Some(value) = value {
+                    shown.push_str(" = { ");
+                    shown.push_str(&text::one_line(value.as_str()));
+                    shown.push_str(" }");
+                }
+                signature = shown;
+            }
+            ItemKind::GhostUse(term) => {
+                kind = "ghost_use";
+                for (used, original, module) in antt::imports(&format!("{}", term.as_str())) {
+                    let mut it = Json::object();
+                    it.set("name", Json::text(&used));
+                    it.set("original", Json::text(&original));
+                    it.set("module", Json::text(&module));
+                    it.set("ghost", Json::Bool(true));
+                    imports.push(it);
+                }
+                let _ = term;
+            }
+            ItemKind::MacroRules { name: n, .. } => {
+                kind = "macro";
+                name = String::from(n.as_str());
+                let exported = item.attributes().len() > 0 && attribute_names(item).iter().any(|it| it == "macro_export");
+                entry.set("exported", Json::Bool(exported));
+                signature = format!("macro_rules! {} {{ … }}", name);
+            }
+            ItemKind::Use(_) => {
+                kind = "use";
+                signature = text::one_line(text[own..end].trim_end().trim_end_matches(';'));
+                for (used, original, module) in rust_imports(&signature) {
+                    let mut it = Json::object();
+                    it.set("name", Json::text(&used));
+                    it.set("original", Json::text(&original));
+                    it.set("module", Json::text(&module));
+                    it.set("ghost", Json::Bool(false));
+                    it.set("public", Json::Bool(public));
+                    imports.push(it);
+                }
+            }
+            _ => {
+                continue;
+            }
+        }
+        if kind == "ghost_use" {
+            continue;
+        }
+        entry.set("kind", Json::text(kind));
+        entry.set("name", Json::text(&name));
+        entry.set("visibility", Json::text(visibility(item)));
+        entry.set("doc", Json::text(&doc));
+        entry.set("file", Json::text(file));
+        entry.set("line", Json::Number(text::line_of(text, own) as i64));
+        entry.set("attributes", strings(&attribute_names(item)));
+        if kind != "fn" {
+            entry.set("signature", Json::text(&signature));
+        }
+        out.push(entry);
+    }
+    Ok(())
+}
+
+fn attribute_names(item: Item<'_>) -> Vec<String> {
+    let mut out = Vec::new();
+    let attributes = item.attributes();
+    for i in 0..attributes.len() {
+        out.push(String::from(attributes.element(i).name().as_str()));
+    }
+    out
+}
+
+/// `Window<T>` is `Window`, and `&mut [u8]` stays as it is.
+fn base_name(ty: &str) -> String {
+    let ty = ty.trim();
+    let end = ty.find('<').unwrap_or(ty.len());
+    let name = ty[..end].trim();
+    let name = match name.rfind("::") {
+        Some(at) => &name[at + 2..],
+        None => name,
+    };
+    String::from(name)
+}
+
+/// The names that a `use` brings: (name as used, original name, path of its module).
+fn rust_imports(text: &str) -> Vec<(String, String, String)> {
+    let body = text.trim();
+    let body = match body.strip_prefix("pub use ") {
+        Some(rest) => rest,
+        None => match body.strip_prefix("use ") {
+            Some(rest) => rest,
+            None => match body.find(" use ") {
+                Some(at) => &body[at + 5..],
+                None => return Vec::new(),
+            },
+        },
+    };
+    let mut out = Vec::new();
+    expand_use("", body.trim(), &mut out);
+    out
+}
+
+fn expand_use(prefix: &str, tree: &str, out: &mut Vec<(String, String, String)>) {
+    let tree = tree.trim();
+    if let Some(open) = tree.find('{') {
+        let base = tree[..open].trim().trim_end_matches("::");
+        let base = if prefix.is_empty() { String::from(base) } else if base.is_empty() { String::from(prefix) } else { format!("{}::{}", prefix, base) };
+        let inner = &tree[open + 1..tree.rfind('}').unwrap_or(tree.len())];
+        let mut depth = 0;
+        let mut start = 0;
+        let bytes = inner.as_bytes();
+        for k in 0..bytes.len() {
+            match bytes[k] {
+                b'{' => depth += 1,
+                b'}' => depth -= 1,
+                b',' if depth == 0 => {
+                    expand_use(&base, &inner[start..k], out);
+                    start = k + 1;
+                }
+                _ => {}
+            }
+        }
+        expand_use(&base, &inner[start..], out);
+        return;
+    }
+    if tree.is_empty() {
+        return;
+    }
+    let (path, alias) = match tree.find(" as ") {
+        Some(at) => (tree[..at].trim(), Some(tree[at + 4..].trim())),
+        None => (tree, None),
+    };
+    let full = if prefix.is_empty() { String::from(path) } else { format!("{}::{}", prefix, path) };
+    let (module, last) = match full.rfind("::") {
+        Some(at) => (String::from(&full[..at]), String::from(&full[at + 2..])),
+        None => (String::new(), full.clone()),
+    };
+    if last == "self" {
+        let name = match module.rfind("::") {
+            Some(at) => String::from(&module[at + 2..]),
+            None => module.clone(),
+        };
+        out.push((String::from(alias.unwrap_or(&name)), name, module));
+        return;
+    }
+    out.push((String::from(alias.unwrap_or(&last)), last, module));
+}
+
+fn read_function(
+    context: &mut Context,
+    text: &str,
+    item: Item<'_>,
+    clauses: List<'_, Clause<'_>>,
+    body_start: Option<usize>,
+    own: usize,
+    end: usize,
+    entry: &mut Json,
+    path: &str,
+    name: &str,
+) {
+    let mut signature_end = match body_start {
+        Some(at) => at,
+        None => end,
+    };
+    let mut list = Json::List(Vec::new());
+    let mut has_contract = false;
+    let mut panics_only_if: Option<String> = None;
+    let mut total_if: Option<String> = None;
+    let mut io = false;
+    for i in 0..clauses.len() {
+        let clause = clauses.element(i);
+        let keyword = clause.keyword();
+        if (keyword.span().start() as usize) < signature_end {
+            signature_end = keyword.span().start() as usize;
+        }
+        let keyword = String::from(keyword.as_str());
+        let clause_name = clause.name().map(|it| String::from(it.as_str()));
+        let body = clause.text().as_str();
+        if matches!(item.visibility(), Visibility::Public) {
+            check_contract(context, &text::one_line(body), &format!("{}::{} {}", path, name, keyword));
+        }
+        let shown = text::dedent(body.trim());
+        if keyword == "panics_only_if" {
+            panics_only_if = Some(text::one_line(&shown));
+        } else if keyword == "total_if" {
+            total_if = Some(text::one_line(&shown));
+        } else {
+            has_contract = true;
+        }
+        if clause_name.as_deref() == Some("io") || keyword == "always" {
+            io = true;
+        }
+        let mut it = Json::object();
+        it.set("keyword", Json::text(&keyword));
+        it.set("name", match &clause_name {
+            Some(n) => Json::text(n),
+            None => Json::Null,
+        });
+        it.set("star", Json::Bool(clause.has_star()));
+        it.set("text", Json::text(&shown));
+        list.push(it);
+    }
+    let attributes = attribute_names(item);
+    let has = |name: &str| attributes.iter().any(|it| it == name);
+    if has("unconfined") {
+        io = true;
+    }
+    let crate_total = context.total && !context.total_derives_only && !has("partial");
+    let never_panics_mark = context.never_panics || context.total && !context.total_derives_only || has("never_panics") || has("total");
+    let panics = match &panics_only_if {
+        Some(condition) if condition == "⊥" => String::from("never"),
+        Some(condition) => format!("if {}", condition),
+        None => String::from(if never_panics_mark { "never" } else { "may" }),
+    };
+    let ends = match &total_if {
+        Some(condition) if condition == "⊤" => String::from("always"),
+        Some(condition) => format!("if {}", condition),
+        None => String::from(if crate_total || has("total") { "always" } else { "may not" }),
+    };
+    if panics == "never" || ends == "always" {
+        has_contract = true;
+    }
+    let mut marks = Json::object();
+    marks.set("panics", Json::text(&panics));
+    marks.set("ends", Json::text(&ends));
+    marks.set("io", Json::Bool(io));
+    marks.set("generic", Json::Bool(text[own..signature_end].contains('<') && text[own..signature_end].find('<') < text[own..signature_end].find('(')));
+    let in_unproved = is_unproved(context, path);
+    let chosen = label(has_contract, context.checked, in_unproved, context.assumptions.len());
+    entry.set("signature", Json::text(&text::dedent(text[own..signature_end].trim_end())));
+    entry.set("clauses", list);
+    entry.set("marks", marks);
+    entry.set("label", Json::text(match chosen {
+        Label::Proved => "proved",
+        Label::ProvedAssuming => "proved-assuming",
+        Label::NotProved => "not-proved",
+        Label::NoContract => "no-contract",
+    }));
+    entry.set("is_async", Json::Bool(item.is_async()));
+    entry.set("is_const", Json::Bool(item.is_const()));
+    entry.set("is_unsafe", Json::Bool(item.is_unsafe()));
+}
+
+/// Each clause's text has to be in the file of contracts that the build checked.
+fn check_contract(context: &mut Context, body: &str, place: &str) {
+    let contracts = match &context.contracts {
+        Some(it) => it,
+        None => return,
+    };
+    let needle = body.trim().as_bytes();
+    if needle.is_empty() || contains(contracts, needle) {
+        return;
+    }
+    context.mismatches.push(String::from(place));
+}
+
+fn contains(haystack: &[u8], needle: &[u8]) -> bool {
+    if needle.len() > haystack.len() {
+        return false;
+    }
+    let first = needle[0];
+    let last = haystack.len() - needle.len();
+    let mut at = 0;
+    while at <= last {
+        if haystack[at] == first && &haystack[at..at + needle.len()] == needle {
+            return true;
+        }
+        at += 1;
+    }
+    false
+}
+
+/// A theorem is a `pub` declaration in `proofs/` whose type is a definition of `specs/` that is a type.
+fn theorems(definitions: &[Declaration], proofs: &[Declaration], context: &Context) -> Json {
+    let mut out = Json::List(Vec::new());
+    for proof in proofs {
+        if !proof.is_pub() || proof.name.ends_with("-goal") {
+            continue;
+        }
+        let ty = proof.ty.trim();
+        if ty.is_empty() || ty.contains(' ') {
+            continue;
+        }
+        let statement = match definitions.iter().find(|it| it.name.as_str() == ty && it.ty.starts_with("Type")) {
+            Some(it) => it,
+            None => continue,
+        };
+        let mut it = Json::object();
+        it.set("name", Json::text(&statement.name));
+        it.set("statement", Json::text(&statement.text));
+        it.set("doc", Json::text(&statement.doc));
+        it.set("file", Json::text(&statement.file));
+        it.set("line", Json::Number(statement.line as i64));
+        it.set("proof", Json::text(&format!("{} in {}", proof.name, proof.file)));
+        let proved = context.checked && !statement.is_axiom();
+        it.set("label", Json::text(if !proved {
+            "not-proved"
+        } else if context.assumptions.is_empty() {
+            "proved"
+        } else {
+            "proved-assuming"
+        }));
+        out.push(it);
+    }
+    out
+}

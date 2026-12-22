@@ -1,0 +1,20 @@
+-- Text that can stand in HTML: it can't end an element or an attribute's value, or start a tag.
+from RattleGenerated.Prelude use ℕ, ⊤, ◌≡◌
+from native.Bool use eqb
+from std.Bool use false
+from std.List use List, [], ◌∷◌, ◌++◌
+
+-- Not `"` (34), `'` (39), `<` (60) or `>` (62).
+abbrev pub Safe : ℕ → Type 0
+Safe b = (eqb b 34 ≡ false) × (eqb b 39 ≡ false) × (eqb b 60 ≡ false) × (eqb b 62 ≡ false)
+
+-- Every byte is safe.
+unfoldable pub Plain : List ℕ → Type 0
+Plain [] = ⊤
+Plain (b ∷ rest) = Safe b × Plain rest
+
+-- A safe byte at the end keeps a text plain.
+pub plain-snoc : (bytes : List ℕ) (b : ℕ) → Plain bytes → Safe b → Plain (bytes ++ [ b ])
+unfolding Plain
+plain-snoc [] b _ safe = (safe, tt)
+plain-snoc (first ∷ rest) b (safe_first, plain_rest) safe = (safe_first, plain-snoc rest b plain_rest safe)

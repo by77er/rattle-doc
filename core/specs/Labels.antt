@@ -1,0 +1,14 @@
+-- Which label a function gets: no contract, not proved, proved, or proved with assumptions.
+from Rattle.doc_core.types use label-Label, Proved, ProvedAssuming, NotProved, NoContract
+from RattleGenerated.Prelude use ℕ
+from Prim.Native.Nat use suc, zero
+from std.Bool use Bool, true, false
+
+-- Nothing to prove; then a proof that wasn't checked, or a module that its theorem leaves out; then what the
+-- proof rests on.
+unfoldable pub label_of : Bool → Bool → Bool → ℕ → label-Label
+label_of false checked unproved count = NoContract
+label_of true false unproved count = NotProved
+label_of true true true count = NotProved
+label_of true true false zero = Proved
+label_of true true false (suc count) = ProvedAssuming
