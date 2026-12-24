@@ -14,7 +14,7 @@ local_path_override(
 bazel_dep(name = "derive_args", version = "0.2.0")
 git_override(
     module_name = "derive_args",
-    commit = "03e354b15aa76b0fb6eccb84f4d341e4e8e82ac0",
+    commit = "f5b5688359b262a40f6843d64061cbf9b8599a02",
     remote = "https://github.com/by77er/rattle-args.git",
 )
 
