@@ -1,0 +1,6 @@
+[package]
+name = "doc_core"
+version = "0.1.0"
+description = "What decides the words on rattle-doc's pages: the label that a function gets, and how text is written into HTML"
+license = "Apache-2.0"
+repository = "https://github.com/by77er/rattle-doc"
