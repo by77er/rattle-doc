@@ -85,7 +85,7 @@ It needs a checkout of Rattle at commit `3237c1496` of `anthropics/rattle`, buil
 ```
 bazel build //doc:rattle_doc     # the program
 bazel build //core:doc_core      # the proved part, with its proofs
-bazel build //pages:site         # the pages of our libraries at their v0.1.0 tags, which proves each of them
+bazel build //pages:site         # the pages of our libraries at their release tags, which proves each of them
 ```
 
 The last one fetches the libraries from GitHub and proves them all, which takes a while and several GB of memory.
