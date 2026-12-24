@@ -10,11 +10,11 @@ local_path_override(
     path = "../ext/rattle/rattle",
 )
 
-# Our own argument parser, at its v0.1.0 tag. For a checkout: --override_module=rattle_args=$HOME/Code/rattle-args
-bazel_dep(name = "rattle_args", version = "0.1.0")
+# Our own argument parser, at version 0.2.0. For a checkout: --override_module=derive_args=$HOME/Code/rattle-args
+bazel_dep(name = "derive_args", version = "0.2.0")
 git_override(
-    module_name = "rattle_args",
-    commit = "97f0966e71d65ae46fed816f3193ac46de754d04",
+    module_name = "derive_args",
+    commit = "03e354b15aa76b0fb6eccb84f4d341e4e8e82ac0",
     remote = "https://github.com/by77er/rattle-args.git",
 )
 

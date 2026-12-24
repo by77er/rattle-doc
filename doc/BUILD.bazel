@@ -9,9 +9,9 @@ rattle_binary(
     visibility = ["//visibility:public"],
     deps = [
         "//core:doc_core",
+        "@derive_args//args",
         "@rattle//compiler/base",
         "@rattle//compiler/syntax",
         "@rattle//library/std",
-        "@rattle_args//args",
     ],
 )

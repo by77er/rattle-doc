@@ -7,7 +7,7 @@ rattle_doc(name = "rattle_transport", crate = "@rattle_transport//transport:ratt
 
 rattle_doc(name = "rattle_service", crate = "@rattle_service//service:rattle_service", library = "rattle_service", version = "0.1.0", source = _GITHUB % ("rattle-service", "service"))
 
-rattle_doc(name = "args", crate = "@rattle_args//args", library = "rattle_args", version = "0.1.0", source = _GITHUB % ("rattle-args", "args"))
+rattle_doc(name = "args", crate = "@derive_args//args", library = "derive_args", version = "0.2.0", source = "https://github.com/by77er/rattle-args/blob/v0.2.0/args")
 
 rattle_doc(name = "async_core", crate = "@rattle_async//core:async_core", library = "rattle_async", version = "0.1.0", source = _GITHUB % ("rattle-async", "core"))
 
