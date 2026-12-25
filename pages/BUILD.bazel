@@ -2,16 +2,17 @@
 load("//bazel:defs.bzl", "rattle_doc", "rattle_doc_site")
 
 _GITHUB = "https://github.com/by77er/%s/blob/v0.1.0/%s"
+_GITHUB_0_2 = "https://github.com/by77er/%s/blob/v0.2.0/%s"
 
 rattle_doc(name = "rattle_transport", crate = "@rattle_transport//transport:rattle_transport", library = "rattle_transport", version = "0.1.0", source = _GITHUB % ("rattle-transport", "transport"))
 
-rattle_doc(name = "rattle_service", crate = "@rattle_service//service:rattle_service", library = "rattle_service", version = "0.1.0", source = _GITHUB % ("rattle-service", "service"))
+rattle_doc(name = "rattle_service", crate = "@rattle_service//service:rattle_service", library = "rattle_service", version = "0.2.0", source = _GITHUB_0_2 % ("rattle-service", "service"))
 
 rattle_doc(name = "args", crate = "@derive_args//args", library = "derive_args", version = "0.2.0", source = "https://github.com/by77er/rattle-args/blob/v0.2.0/args")
 
-rattle_doc(name = "async_core", crate = "@rattle_async//core:async_core", library = "rattle_async", version = "0.1.0", source = _GITHUB % ("rattle-async", "core"))
+rattle_doc(name = "async_core", crate = "@rattle_async//core:async_core", library = "rattle_async", version = "0.2.0", source = _GITHUB_0_2 % ("rattle-async", "core"))
 
-rattle_doc(name = "rattle_async", crate = "@rattle_async//runtime:rattle_async", library = "rattle_async", version = "0.1.0", source = _GITHUB % ("rattle-async", "runtime"))
+rattle_doc(name = "rattle_async", crate = "@rattle_async//runtime:rattle_async", library = "rattle_async", version = "0.2.0", source = _GITHUB_0_2 % ("rattle-async", "runtime"))
 
 rattle_doc(name = "rattle_tls", crate = "@rattle_tls//tls:rattle_tls", library = "rattle_tls", version = "0.1.0", source = _GITHUB % ("rattle-tls", "tls"))
 

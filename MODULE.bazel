@@ -39,7 +39,7 @@ register_toolchains(
     dev_dependency = True,
 )
 
-# The libraries whose pages pages/ makes, each at its tag v0.1.0. Only for this repository's own build of those pages.
+# The libraries whose pages pages/ makes, each at its release tag. Only for this repository's own build of those pages.
 bazel_dep(name = "rattle_transport", version = "0.1.0", dev_dependency = True)
 git_override(
     module_name = "rattle_transport",
@@ -47,18 +47,18 @@ git_override(
     remote = "https://github.com/by77er/rattle-transport.git",
 )
 
-bazel_dep(name = "rattle_service", version = "0.1.0", dev_dependency = True)
+bazel_dep(name = "rattle_service", version = "0.2.0", dev_dependency = True)
 git_override(
     module_name = "rattle_service",
-    commit = "f86928c4741c59a4b781b893d7dea9b27965756a",
     remote = "https://github.com/by77er/rattle-service.git",
+    commit = "6cebd48b3a0faced7472a4afd1797ce2e08f28d6",  # v0.2.0
 )
 
-bazel_dep(name = "rattle_async", version = "0.1.0", dev_dependency = True)
+bazel_dep(name = "rattle_async", version = "0.2.0", dev_dependency = True)
 git_override(
     module_name = "rattle_async",
-    commit = "bfcc4d7996ac7172c4ad74274b31e0018e0dab51",
     remote = "https://github.com/by77er/rattle-async.git",
+    commit = "b3e9dbb2e6fc472162be2df2112baa20f6716a5a",  # v0.2.0
 )
 
 bazel_dep(name = "rattle_tls", version = "0.1.0", dev_dependency = True)
